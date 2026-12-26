@@ -13,7 +13,7 @@ jogadores. Nenhum sistema novo é necessário.
 | 1 | Teste com 5 a 10 pessoas que nunca viram o jogo | O equilíbrio só foi medido com jogador automático (`tests/sim.html`). Ninguém de fora confirmou se o começo é claro ou onde cansa | Você convida; anotar onde cada um trava e quando para |
 | 2 | Nome definitivo | "Project Infinity Idle" parece nome provisório e mistura inglês com um jogo em português | Você |
 | 3 | Onde publicar | itch.io aceita o jogo como está. Steam pede cadastro, taxa e página de loja. Celular pede empacotar | Você |
-| 4 | Licença e direitos das artes | O repositório é público e não tem `LICENSE`. Confirmar os termos de uso comercial das ferramentas que geraram as artes | Você decide; o arquivo é rápido |
+| 4 | ~~Licença e direitos das artes~~ **Resolvido (2026-12-26):** as artes foram geradas com a IA da Canva (confirmado pelo autor). Pelo texto da Canva, imagens geradas por IA ficam fora do Acordo de Licença de Conteúdo e podem ser vendidas para qualquer uso legal, desde que sigam os Termos de Produtos de IA. Pendente: ler os Termos de Produtos de IA (https://www.canva.com/policies/ai-product-terms/) e confirmar que não proíbem jogo vendido; confirmar que os 11 ícones repetidos também são da Canva IA; o repositório segue sem `LICENSE` | Você |
 | 5 | Ícone próprio no .exe | Usa o ícone padrão do Electron. A arte já existe em `img/app-512.png` | Técnico |
 
 ## 2. Importante, mas não bloqueia
