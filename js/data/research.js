@@ -43,8 +43,8 @@ const RESEARCH = [
   { id: 'autocomprador', cat: 'auto', name: 'Autocomprador',       icon: '🤖', time: 7200,   cost: { know: 90, goldMult: 30 },                desc: 'Compra automaticamente o gerador mais barato a cada 10s (liga/desliga em Ajustes)', unlock: 'autobuy' },
   { id: 'autoclique',   cat: 'auto',  name: 'Mão Fantasma',        icon: '👻', time: 28800,  cost: { know: 160, goldMult: 80 }, req: ['autocomprador'], desc: 'Uma mão espectral clica na moeda por você (50% do seu clique, 1×/s)', unlock: 'autoclick' },
   // Economia
-  { id: 'comercio',     cat: 'eco',   name: 'Rotas de Comércio',   icon: '⚖️', time: 1800,   cost: { know: 40, goldMult: 15 },  req: ['metodos'],   desc: 'Desbloqueia o MERCADO — compre e venda recursos com preços vivos', unlock: 'market' },
-  { id: 'cidade',       cat: 'eco',   name: 'Distrito da Cidade',  icon: '🏘️', time: 7200,   cost: { know: 90, madeira: 400, pedra: 300 }, req: ['comercio'], desc: 'Desbloqueia a CIDADE e seus 5 moradores (mercador, ferreira, mago, alquimista, colecionador)', unlock: 'npcs' },
+  { id: 'comercio',     cat: 'eco',   name: 'Rotas de Comércio',   icon: '⚖️', time: 1800,   cost: { know: 40, goldMult: 15 },  req: ['metodos'],   desc: 'Abre o Mercado, para comprar e vender recursos', unlock: 'market' },
+  { id: 'cidade',       cat: 'eco',   name: 'Distrito da Cidade',  icon: '🏘️', time: 7200,   cost: { know: 90, madeira: 400, pedra: 300 }, req: ['comercio'], desc: 'Abre a Cidade e seus 5 moradores (mercador, ferreira, mago, alquimista, colecionador)', unlock: 'npcs' },
   { id: 'especulacao',  cat: 'eco',   name: 'Especulação',         icon: '📈', time: 28800,  cost: { know: 200, goldMult: 90 }, req: ['cidade'],    desc: 'Taxas do Mercado caem pela metade', fee: 0.5 },
   // Ramo exclusivo (#5): dois caminhos opostos após Especulação — só um pode ser concluído por run.
   { id: 'monopolio',    cat: 'eco',   name: 'Monopólio Mercantil', icon: '👑', time: 86400,  cost: { know: 400, goldMult: 200 }, req: ['especulacao'], exclusiveWith: ['redistribuicao'],
@@ -57,7 +57,7 @@ const RESEARCH = [
   { id: 'alquimia',     cat: 'magic', name: 'Alquimia Maior',      icon: '⚗️', time: 28800,  cost: { know: 180, cristal: 8 },   req: ['cidade'],    desc: 'Poções da Alquimista duram o dobro', potion: 2 },
   // Universo
   { id: 'astronomia',   cat: 'cosmos', name: 'Astronomia',         icon: '🔭', time: 1800,   cost: { know: 45 },                              desc: 'Prevê o próximo clima no calendário do mundo', unlock: 'forecast' },
-  { id: 'portais',      cat: 'cosmos', name: 'Portais Estelares',  icon: '🌀', time: 259200, cost: { know: 800, goldMult: 400, cristal: 20 }, req: ['astronomia', 'alma'], desc: 'Chefes derrotados durante um ECLIPSE dão +1 ✦ Essência', unlock: 'eclipseBoss' },
+  { id: 'portais',      cat: 'cosmos', name: 'Portais Estelares',  icon: '🌀', time: 259200, cost: { know: 800, goldMult: 400, cristal: 20 }, req: ['astronomia', 'alma'], desc: 'Chefes derrotados durante um eclipse dão +1 ✦ Essência', unlock: 'eclipseBoss' },
 ];
 const RESEARCH_BY_ID = byId(RESEARCH);
 

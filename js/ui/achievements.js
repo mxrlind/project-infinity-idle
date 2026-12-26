@@ -5,21 +5,38 @@ Object.assign(UI, {
   renderAch(c) {
     const total = ACHIEVEMENTS.length, got = Object.keys(S.ach).length;
     this.tabHeader(c, { title: 'Conquistas', count: `${got}/${total}`, line: `Cada uma dá +1% de produção. Bônus atual: <b class="sec-ok">+${got}%</b>.` });
-    const cats = [...new Set(ACHIEVEMENTS.map(a => a.cat))];
-    for (const cat of cats) {
-      c.appendChild(this.el('h3', 'section-title', cat));
-      const grid = this.el('div', 'ach-grid');
-      for (const a of ACHIEVEMENTS.filter(x => x.cat === cat)) {
-        const done = !!S.ach[a.id];
-        const hidden = a.secret && !done;
-        const card = this.el('div', 'ach-card' + (done ? ' done' : '') + (hidden ? ' secret' : ''));
-        card.innerHTML = hidden
-          ? `<div class="ach-icon">❓</div><div class="ach-name">???</div><div class="ach-desc">Segredo...</div>`
-          : `${this.iconImgHtml(`img/achievements/${a.id}.jpg`, a.icon, 'ach-icon', 'div')}<div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div>`;
-        card.title = hidden ? 'Uma conquista secreta aguarda...' : a.desc;
-        grid.appendChild(card);
-      }
-      c.appendChild(grid);
+    // duas listas, uma por vez: o que falta (com o quanto falta) e a parede de medalhas
+    const box = this.el('div');
+    const lists = [
+      ['todo', 'Faltam', total - got, a => !S.ach[a.id]],
+      ['done', 'Conquistadas', got, a => S.ach[a.id]],
+    ];
+    const D = Game.derived(), pct = {};
+    for (const a of ACHIEVEMENTS) {
+      if (S.ach[a.id] || !a.progress) continue;
+      try { const [now, goal] = a.progress(S, D); if (goal > 1) pct[a.id] = Math.max(0, Math.min(99, Math.floor(now / goal * 100))); } catch (e) { /* sem barra */ }
     }
+    for (const [id, title, n, has] of lists) {
+      const body = this.section(box, { id: 'ach.' + id, title, summary: String(n), open: id === 'todo' });
+      if (!n) body.appendChild(this.el('div', 'empty-hint', id === 'done' ? 'Nenhuma ainda.' : 'Você conquistou tudo.'));
+      for (const cat of new Set(ACHIEVEMENTS.map(a => a.cat))) {
+        const list = ACHIEVEMENTS.filter(a => a.cat === cat && has(a)).sort((a, b) => (pct[b.id] || 0) - (pct[a.id] || 0));   // a mais perto primeiro
+        if (!list.length) continue;
+        body.appendChild(this.el('h3', 'section-title', cat));
+        const grid = this.el('div', 'ach-grid');
+        for (const a of list.filter(x => id === 'done' || !x.secret)) grid.appendChild(this.achCard(a, id === 'done', pct[a.id]));
+        const hidden = id === 'todo' ? list.filter(a => a.secret).length : 0;
+        if (hidden) grid.appendChild(this.el('article', 'tile ach-card', `<div class="ach-icon">❓</div><div><h4>${hidden === 1 ? '1 secreta' : `${hidden} secretas`}</h4><p>Continue explorando.</p></div>`));
+        body.appendChild(grid);
+      }
+    }
+    this.sectionsAsPanels(box, 'ach');
+    c.appendChild(box);
+  },
+
+  achCard(a, done, pct) {
+    return this.el('article', 'tile ach-card' + (done ? ' done' : ''), `<div class="ach-icon">${a.icon}</div>
+      <div><h4>${a.name}</h4><p>${a.desc}</p>
+      ${pct === undefined ? '' : `<div class="ach-prog"><div class="bar"><div style="width:${pct}%"></div></div>${pct}%</div>`}</div>`);
   },
 });

@@ -2,6 +2,17 @@
 
 ## Não lançado
 
+### 1.3.1: cartas de Mascotes, Pesquisa, Guilda e Conquistas (2026-12-26)
+
+- **Mascotes:** retrato grande; os que faltam aparecem como silhueta, com o que fazer para tê-los. O bônus
+  mostrado agora sobe na hora ao alimentar (antes só o nível mudava).
+- **Pesquisa:** o que dá para começar vem primeiro, em cartas. Cada ramo virou uma trilha: tocar numa
+  tecnologia mostra o que ela faz e o que falta (antes isso só aparecia ao passar o mouse).
+- **Guilda:** emblema do reino, rostos dos heróis no grupo e na estrada, e o papel que já está coberto
+  fica verde em cada destino.
+- **Conquistas:** duas listas, Faltam e Conquistadas. O que falta mostra a porcentagem, da mais perto
+  para a mais longe.
+
 ### 1.3.0: telas refeitas (2026-12-26)
 
 **História**

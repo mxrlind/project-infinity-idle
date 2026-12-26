@@ -13,67 +13,47 @@ Object.assign(UI, {
     const grid = this.el('div', 'pet-grid');
     this.R.pets = [];
     for (const def of PETS) {
-      const p = S.pets.owned[def.id];
+      const p = S.pets.owned[def.id], art = `<div class="pet-art" style="background-image:url('img/pets/${def.id}.jpg')">`;
       if (!p) {
-        const card = this.el('div', 'pet-card pet-locked');
-        card.innerHTML = `<div class="pet-icon">❔</div><div class="pet-name">???</div>
-          <div class="pet-desc">${def.unlockText}</div>`;
-        grid.appendChild(card);
+        grid.appendChild(this.el('article', 'tile pet-card pet-locked', `${art}</div><h3>???</h3><p>${def.unlockText}</p>`));
         continue;
       }
-      const stage = Game.petStage(p.lvl);
-      const active = S.pets.active.includes(def.id);
-      const rar = RARITIES[def.rarity];
-      const card = this.el('div', 'pet-card' + (active ? ' pet-active' : '') + (this.isNewRow('pets', def.id) ? ' row-enter' : ''));
-      card.style.borderColor = active ? rar.color : '';
-      const bonusHtml = Object.keys(def.bonus).map((k, i) => {
-        const val = def.bonus[k] * p.lvl * PET_EVO_MULTS[stage];
-        const label = { dps: '⚔️ Dano', crit: '🎯 Crítico', knowledge: '📘 Conhecimento', research: '🔬 Pesquisa', gold: '💰 Ouro', drop: '💎 Itens', essence: '✦ Essência', keep: '🪺 Ninho de ouro' }[k] || k;
-        return `<div class="pet-bonus" title="${def.bonusTip[i] || ''}">${label}: <b>+${dec((val * 100), 1)}%</b></div>`;
-      }).join('');
-      card.innerHTML = `
-        <div class="pet-head">
-          ${this.iconImgHtml(`img/pets/${def.id}.jpg`, def.icon, 'pet-icon', 'span', 'pet-portrait')}
-          <div>
-            <div class="pet-name" style="color:${rar.color}">${def.evo[stage]}</div>
-            <div class="pet-rar" style="color:${rar.color}">${rar.name}${active ? ' · <b>ATIVO</b>' : ''}</div>
-          </div>
-        </div>
-        <div class="pet-desc">${def.desc}</div>
-        <div class="pet-lvl">Nível <b class="pl-num">${p.lvl}</b>/${PET_MAX_LVL}</div>
-        <div class="pet-xp-bar"><div class="pet-xp-fill"></div></div>
-        ${bonusHtml}
-        <div class="pet-actions">
-          <button class="buy-btn pet-feed"></button>
-          <button class="cfg-btn pet-toggle">${active ? '💤 Descansar' : '✨ Ativar'}</button>
-        </div>`;
-      card.querySelector('.pet-toggle').onclick = () => { Game.togglePetActive(def.id); this.dirty.pets = true; this.renderActive(); };
-      card.querySelector('.pet-feed').onclick = () => {
-        if (Game.feedPet(def.id)) { this.updateDynamic(); }
+      const stage = Game.petStage(p.lvl), active = S.pets.active.includes(def.id), rar = RARITIES[def.rarity];
+      const card = this.el('article', 'tile pet-card' + (active ? ' tile-on' : '') + (this.isNewRow('pets', def.id) ? ' row-enter' : ''));
+      card.title = def.desc;
+      card.innerHTML = `${art}<span class="pet-lvl"></span>${active ? '<span class="pet-on">Ativo</span>' : ''}</div>
+        <h3 style="color:${rar.color}">${def.evo[stage]}</h3>
+        <div class="bar"><div></div></div>
+        <p class="pet-next">${PET_EVO_LEVELS[stage] ? `Evolui no nível ${PET_EVO_LEVELS[stage]}` : 'Forma final'}</p>
+        <div class="pet-bonus"></div>
+        <button class="cfg-btn pet-toggle">${active ? 'Descansar' : 'Ativar'}</button>
+        <button class="buy-btn pet-feed"></button>`;
+      const q = (sel) => card.querySelector(sel);
+      q('.pet-toggle').onclick = () => { Game.togglePetActive(def.id); this.dirty.pets = true; this.renderActive(); };
+      q('.pet-feed').onclick = () => {
+        if (Game.feedPet(def.id)) this.updateDynamic();
         else Sound.play('error');
       };
       grid.appendChild(card);
-      this.R.pets.push({
-        id: def.id,
-        lvlEl: card.querySelector('.pl-num'),
-        fillEl: card.querySelector('.pet-xp-fill'),
-        feedBtn: card.querySelector('.pet-feed'),
-      });
+      this.R.pets.push({ def, stage, lvlEl: q('.pet-lvl'), fillEl: q('.bar div'), bonusEl: q('.pet-bonus'), feedBtn: q('.pet-feed') });
     }
     c.appendChild(grid);
   },
 
+  PET_BONUS_LABELS: { dps: '⚔️ dano', crit: '🎯 crítico', knowledge: '📘 conhecimento', research: '🔬 pesquisa', gold: '💰 ouro', drop: '💎 itens', essence: '✦ Essência', keep: '🪺 ouro ao renascer' },
+
   updatePets() {
-    for (const ref of this.R.pets) {
-      const p = S.pets.owned[ref.id];
+    for (const { def, stage, lvlEl, fillEl, bonusEl, feedBtn } of this.R.pets) {
+      const p = S.pets.owned[def.id];
       if (!p) continue;
-      ref.lvlEl.textContent = p.lvl;
-      const need = Game.petXpNeed(ref.id);
-      ref.fillEl.style.width = (p.lvl >= PET_MAX_LVL ? 100 : Math.min(100, (p.xp / need) * 100)) + '%';
-      const cost = Game.petFeedCost(ref.id);
-      const ok = p.lvl < PET_MAX_LVL && (S.res[cost.res] || 0) >= cost.amount;
-      ref.feedBtn.innerHTML = p.lvl >= PET_MAX_LVL ? 'MÁXIMO' : `🍖 Alimentar<br><span class="btn-cost">${fmt(cost.amount)} ${COST_ICONS[cost.res] || cost.res}</span>`;
-      this.setAfford(ref.feedBtn, ok);
+      if (Game.petStage(p.lvl) !== stage) this.dirty.pets = true;   // evoluiu: nome novo
+      const max = p.lvl >= PET_MAX_LVL, cost = Game.petFeedCost(def.id);
+      this.put(lvlEl, `Nv ${p.lvl}`);
+      fillEl.style.width = (max ? 100 : Math.min(100, p.xp / Game.petXpNeed(def.id) * 100)) + '%';
+      this.put(bonusEl, Object.keys(def.bonus).map(k =>
+        `<span><b>+${dec(def.bonus[k] * p.lvl * PET_EVO_MULTS[Game.petStage(p.lvl)] * 100, 1)}%</b> ${this.PET_BONUS_LABELS[k]}</span>`).join(''));
+      this.put(feedBtn, max ? 'Nível máximo' : `Alimentar<br><span class="btn-cost">${fmt(cost.amount)} ${COST_ICONS[cost.res] || cost.res}</span>`);
+      this.setAfford(feedBtn, !max && (S.res[cost.res] || 0) >= cost.amount);
     }
   },
 });

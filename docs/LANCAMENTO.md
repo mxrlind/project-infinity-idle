@@ -1,6 +1,6 @@
 # Plano de lançamento
 
-Situação em 2026-12-26: versão 1.3.0, publicada no site.
+Situação em 2026-12-26: versão 1.3.1, publicada no site.
 
 **Resumo:** o jogo está completo e estável o bastante para um teste com gente de fora. Para um
 lançamento de verdade faltam decisões (nome, onde publicar, licença) e uma rodada de testes com
@@ -50,7 +50,7 @@ jogadores. Nenhum sistema novo é necessário.
 - Seção "Sobre" em Ajustes: versão, autor, canal de problemas e privacidade.
 - Descrição, imagem de compartilhamento, ícone e manifesto, para o link e a tela inicial do celular.
 
-## 5. Conferido (1.3.0)
+## 5. Conferido (1.3.1)
 
 - `node tests/run.js`: 91/91. No navegador: 90/90 (um teste lê arquivos e só roda no Node).
 - As 14 abas, o Códex, o calendário e o "bem-vindo de volta", em 1280x800, 390x844, 844x390, 768x1024
@@ -66,7 +66,7 @@ jogadores. Nenhum sistema novo é necessário.
 
 ## 6. Ordem sugerida
 
-1. Chamar os testadores para a 1.3.0.
+1. Chamar os testadores para a 1.3.1.
 2. Corrigir o que travar mais de uma pessoa.
 3. Fechar nome, licença e loja.
 4. Ícone do .exe e página da loja.

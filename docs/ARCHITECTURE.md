@@ -54,6 +54,9 @@ Fora isso, `UI.updateDynamic()` roda a cada tick e só atualiza **texto/classe/l
 Todo `render<Aba>` começa com `UI.tabHeader(c, {title, count, line, more, side})`: título, uma frase e a
 explicação longa atrás do "?". Para trocar HTML a cada tick use `UI.put(el, html)`, que só escreve se mudou.
 
+Cartas usam a classe `tile` (`css/world.css`); `tile-on` é a escolhida ou ativa, `tile-ico` o ícone grande e
+`bar` a barra de progresso.
+
 ### Cenas de história
 
 `UI.showScene({kicker, title, lines, art, reward, cta, onCta})` (`js/ui/story.js`, `css/story.css`). O texto

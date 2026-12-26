@@ -37,104 +37,62 @@
 .codex-cat-n { font-family: var(--font-num); color: var(--text-dim); font-size: 11px; width: 44px; text-align: right; flex-shrink: 0; }
 .lore-found { display: flex; align-items: center; gap: 6px; }
 
+/* ---- Carta comum: Mascotes, Pesquisa, Guilda e Conquistas ---- */
+.tile { background: var(--panel2); border-radius: 14px; box-shadow: 0 0 0 1px var(--border); }
+.tile-on { box-shadow: 0 0 0 2px var(--gold); }
+.tile h3 { font: 600 20px/1.15 var(--font-display); color: var(--text); }
+.tile p { font-size: 14px; line-height: 1.4; color: var(--text-dim); }
+.tile p b { color: var(--text); }
+.tile .buy-btn { width: 100%; min-width: 0; margin-top: auto; }
+.tile-ico .ico { display: block; width: 60px; height: 60px; margin: 0; }
+.bar { height: 7px; border-radius: 4px; overflow: hidden; background: rgba(0, 0, 0, 0.4); }
+.bar div { height: 100%; border-radius: 4px; background: var(--gold); transition: width .3s; }
+
 /* ---- Mascotes ---- */
-.pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-.pet-card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px;
-  display: flex; flex-direction: column; gap: 6px;
-}
-.pet-card.pet-active { box-shadow: 0 0 14px rgba(232,163,61,.18); }
-.pet-card.pet-locked .pet-icon { opacity: .45; }
-.pet-card.pet-locked { align-items: center; text-align: center; justify-content: center; min-height: 160px; }
-.pet-head { display: flex; align-items: center; gap: 10px; }
-.pet-icon { font-size: 34px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
-.pet-portrait { flex: none; width: 84px; height: 84px; border-radius: 12px; object-fit: cover; }
-.pet-name { font-family: var(--font-display); font-size: 18px; }
-.pet-rar { font-size: 13px; }
-.pet-desc { color: var(--text-dim); font-size: 14px; font-style: italic; }
-.pet-lvl { font-size: 14px; }
-.pet-xp-bar { height: 7px; background: rgba(255,255,255,.06); border-radius: 4px; overflow: hidden; }
-.pet-xp-fill { height: 100%; background: linear-gradient(90deg, var(--arcane), var(--gold)); border-radius: 4px; transition: width .3s; }
-.pet-bonus { font-size: 14px; color: var(--text); }
-.pet-actions { display: flex; gap: 6px; margin-top: 4px; }
-.pet-actions .buy-btn { flex: 1; }
-.pet-actions .cfg-btn { flex: 1; margin: 0; font-size: 12px; padding: 6px; text-align: center; }
+.pet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(155px, 22%), 1fr)); gap: 14px; }
+.pet-card { display: flex; flex-direction: column; gap: 7px; padding: 0 12px 12px; overflow: hidden; }
+.pet-art { position: relative; aspect-ratio: 1; margin: 0 -12px 2px; background: #0b0a10 center / cover; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
+.pet-card h3 { font-size: 23px; }
+.pet-lvl, .pet-on { position: absolute; top: 8px; left: 8px; padding: 3px 7px; border-radius: 6px; font: 700 12px var(--font-num); background: rgba(8, 6, 12, 0.78); }
+.pet-on { left: auto; right: 8px; color: #1b1206; background: var(--gold); font-family: var(--font-body); }
+.pet-bonus { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; font-size: 15px; }
+.pet-bonus .ico { margin-left: 4px; }
+.pet-toggle { margin: auto 0 0; text-align: center; }
+.tile .pet-feed { margin-top: 0; }
+.pet-locked .pet-art { filter: grayscale(1) brightness(0.4); }
+.pet-locked h3 { color: var(--text-dim); }
 
 /* ---- Pesquisa ---- */
-.rq-box { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-.rq-row {
-  display: flex; align-items: center; gap: 10px;
-  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
-}
-.rq-row.rq-current { border-color: var(--green); }
-.rq-icon { font-size: 20px; }
-.rq-info { flex: 1; min-width: 0; }
-.rq-name { font-size: 14px; }
-.rq-wait { color: var(--text-dim); font-size: 11px; font-style: italic; }
-.rq-bar { height: 6px; background: rgba(255,255,255,.06); border-radius: 4px; overflow: hidden; margin: 4px 0 2px; }
-.rq-fill { height: 100%; background: var(--green); border-radius: 4px; transition: width .3s linear; }
-.rq-time { font-family: var(--font-num); font-size: 11px; color: var(--text-dim); }
-.research-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.rq-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; margin-bottom: 10px; }
+.rq-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.rq-time { font: 700 15px var(--font-num); white-space: nowrap; }
+.rq-row .cfg-btn, .rq-row .buy-btn { width: auto; margin: 0; }
+.tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 14px; }
+.tech-card { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; padding: 14px; align-content: space-between; }
+.tech-text { display: flex; flex-direction: column; gap: 3px; }
+.tech-cost { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; font: 14px var(--font-num); }
+.tech-card .buy-btn { grid-column: 1 / -1; }
+.rc-branch-tag, .tile .rc-branch-tag { font-size: 13px; color: var(--ember-hi); font-weight: 700; }
+.talent-card.rc-branch { border-color: rgba(255, 107, 94, 0.35); }
 
-/* Painéis de categoria da Pesquisa, lado a lado. A separação por ramo é o que orienta um jogador
-   novo ("existem nove áreas, e cada uma faz isto"); o que estava errado antes era empilhar nove
-   cabeçalhos na vertical numa tela larga. Cada ramo agora tem moldura própria e eles fluem. */
-.research-cats {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-  gap: 14px; align-items: start;
+/* cada ramo é uma trilha de tecnologias; o texto embaixo é da escolhida */
+.path-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.path { padding: 14px; }
+.path header { display: flex; justify-content: space-between; align-items: baseline; }
+.path-line { display: flex; margin: 12px 0; }
+.path-node {
+  position: relative; flex: none; width: 48px; height: 48px; padding: 0; margin-right: 14px; border: none; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; background: var(--bg2); box-shadow: 0 0 0 1px var(--border-hi);
 }
-.rcat {
-  border: 1px solid var(--border); border-radius: 12px;
-  background: linear-gradient(180deg, var(--panel2), var(--panel));
-  overflow: hidden;
-}
-.rcat-full { border-color: rgba(232,163,61,0.4); }
-.rcat-head {
-  display: flex; align-items: center; gap: 8px;
-  padding: 9px 12px; border-bottom: 1px solid var(--border);
-  background: rgba(255,255,255,0.03);
-}
-.rcat-ico { font-size: 16px; }
-.rcat-name { font-family: var(--font-display); font-size: 16px; color: var(--gold); flex: 1 1 auto; }
-.rcat-prog { font-family: var(--font-num); font-size: 12px; color: var(--text-dim); }
-.rcat-full .rcat-prog { color: var(--gold-hi); }
-.rcat-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-.rcat-body .research-card { background: var(--bg2); }
-
-/* Bloqueadas / concluídas / na fila: uma linha de altura. Continuam visíveis porque é o que mostra
-   que o ramo tem continuação — mas sem competir com o card da tecnologia que dá pra pesquisar AGORA. */
-.rrow {
-  display: flex; align-items: center; gap: 7px;
-  font-size: 12px; padding: 3px 4px; border-radius: 6px;
-}
-.rrow-ico { flex: 0 0 auto; font-size: 11px; }
-.rrow-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rrow-tag {
-  flex: 0 1 auto; min-width: 0; font-family: var(--font-num); font-size: 11px;
-  color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.rrow-locked { color: var(--text-dim); opacity: 0.75; }
-.rrow-done { color: var(--green); opacity: 0.7; }
-.rrow-queue { color: var(--gold); background: rgba(232,163,61,0.07); }
-.research-card {
-  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
-  display: flex; flex-direction: column; gap: 5px;
-}
-.rc-head { font-size: 16px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-.rc-time { margin-left: auto; font-family: var(--font-num); font-size: 12px; color: var(--text-dim); }
-.rc-desc { color: var(--text-dim); font-size: 14px; flex: 1; }
-.rc-cost { font-family: var(--font-num); font-size: 13px; }
-.rc-start { align-self: stretch; }
-
-/* Pesquisa 2.0 (#5): ramos exclusivos */
-.research-card.rc-branch, .talent-card.rc-branch { border-color: rgba(255,107,94,0.35); }
-.rc-branch-tag { font-size: 13px; color: var(--ember-hi); font-weight: 700; letter-spacing: 0.02em; }
-.research-card.rc-locked { opacity: 0.55; border-color: var(--border); background: rgba(0,0,0,0.15); }
-.rc-lock-note { font-size: 12px; color: var(--ember-hi); }
+.path-node:last-child { margin-right: 0; }
+.path-node .ico { width: 34px; height: 34px; margin: 0; }
+.path-node:not(:last-child)::after { content: ''; position: absolute; left: calc(100% + 2px); top: 50%; width: 10px; height: 2px; background: var(--border-hi); }
+.path-locked .ico { filter: grayscale(1); opacity: 0.45; }
+.path-done { box-shadow: 0 0 0 2px var(--green); }
+.path-queue { box-shadow: 0 0 0 2px var(--gold); }
+.path-node[aria-pressed="true"] { background: #3a3056; }
+.path-text { min-height: 66px; font-size: 15px; }
+.path-text small { font-size: 13px; color: var(--gold); }
 
 /* ---- Mercado ---- */
 .market-list { display: flex; flex-direction: column; gap: 10px; }
@@ -203,7 +161,6 @@
   .market-row { flex-direction: column; align-items: stretch; }
   .mkt-actions .buy-btn { flex: 1; }
   .npc-friend { min-width: 70px; }
-  .pet-grid, .research-grid { grid-template-columns: 1fr; }
 }
 
 /* ===================================================================== */
@@ -448,24 +405,33 @@
 }
 
 /* ---- Guilda ---- */
-.guild-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.guild-card {
-  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-  padding: 12px 14px; display: flex; flex-direction: column; gap: 7px;
+.guild-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 14px; margin-bottom: 16px; }
+.guild-head { display: flex; align-items: center; gap: 16px; padding: 16px; background: linear-gradient(100deg, color-mix(in srgb, var(--kingdom) 28%, var(--panel2)), var(--panel2) 70%); }
+.guild-head .tile-ico .ico { width: 84px; height: 84px; }
+.guild-head h3 { font-size: 26px; }
+.guild-head .bar div { background: var(--kingdom); }
+.banner-card { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-top: 4px solid var(--kingdom); }
+.faces { display: flex; }
+.faces img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; object-position: 50% 10%; border: 2px solid var(--panel2); margin-left: -12px; }
+.faces img:first-child { margin-left: 0; }
+.banner-card .faces img { width: 64px; height: 64px; }
+.loot { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.tile .loot b { font: 700 15px var(--font-num); }
+.party { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px; }
+.party-card { display: flex; flex-direction: column; align-items: center; padding: 0 4px 10px; overflow: hidden; border: none; cursor: pointer; color: var(--text); font: 14px var(--font-body); }
+.party-card img { width: calc(100% + 8px); aspect-ratio: 1; object-fit: cover; object-position: 50% 10%; margin-bottom: 6px; }
+.party-card b { font: 600 19px/1.1 var(--font-display); }
+.party-card small { font-size: 13px; color: var(--gold); }
+.dest-card { display: flex; flex-direction: column; gap: 9px; padding: 14px; }
+.dest-card header { display: flex; align-items: center; gap: 12px; }
+.dest-locked { align-self: start; }
+.dest-locked .ico { filter: grayscale(1); opacity: 0.45; }
+.roles span { white-space: nowrap; margin-right: 4px; }
+.roles .on { color: var(--green-hi); font-weight: 700; }
+
+/* fila e expedições no celular: tempo e botão descem para a linha de baixo */
+@media (max-width: 620px) {
+  .rq-row { flex-wrap: wrap; }
+  .rq-info { flex-basis: calc(100% - 80px); }
+  .rq-time { margin-right: auto; }
 }
-.guild-card .buy-btn { margin-top: auto; }
-.guild-current { border-color: var(--kingdom); }
-.guild-head { margin-bottom: 16px; }
-.guild-locked { opacity: .55; }
-.guild-name { font-family: var(--font-display); font-size: 16px; }
-.guild-text { font-size: 14px; line-height: 1.45; }
-.guild-text.dim, .guild-time { color: var(--text-dim); }
-.guild-bar { height: 6px; background: rgba(255,255,255,.06); border-radius: 4px; overflow: hidden; }
-.guild-bar div { height: 100%; background: var(--gold); border-radius: 4px; }
-.guild-trip { flex-direction: row; align-items: center; gap: 14px; margin-bottom: 10px; }
-.guild-trip-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-.guild-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.guild-time { font-family: var(--font-num); font-size: 12px; }
-.guild-done { border-color: var(--green); }
-.guild-party { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.guild-chip.on { border-color: var(--gold); background: rgba(232,163,61,.14); }

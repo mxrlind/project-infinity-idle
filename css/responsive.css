@@ -75,7 +75,6 @@
   .base-name { font-size: 11px; }
   .base-build { font-size: 11px; padding: 4px 1px; letter-spacing: -0.4px; }
   .base-build .ico { width: 13px; height: 13px; }
-  .ach-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
   .field-grid { grid-template-columns: 1fr 1fr; gap: 8px; }   /* 4 vagas = 2x2 */
   .bench-grid { grid-template-columns: 1fr; }
   .bag-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }

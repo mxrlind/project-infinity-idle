@@ -1,6 +1,6 @@
 // ===== Estado do jogo + persistência =====
 const SAVE_KEY = 'project-infinity-idle-save';
-const GAME_VERSION = '1.3.0';   // a que o jogador vê em Ajustes; mudar junto com o CHANGELOG
+const GAME_VERSION = '1.3.1';   // a que o jogador vê em Ajustes; mudar junto com o CHANGELOG
 const SAVE_VERSION = 3;   // v3: loadGame() passou a usar deepMerge() genérico (ver comentário lá)
 
 function isPlainObject(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }

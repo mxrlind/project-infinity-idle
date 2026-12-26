@@ -9,128 +9,94 @@ Object.assign(UI, {
       more: `Dá para deixar até ${RESEARCH_QUEUE_MAX} na fila. Cancelar devolve metade do custo.`,
     });
 
-    // fila
-    const queueBox = this.el('div', 'rq-box');
     this.R.research = { queue: [], cards: [] };
-    if (!S.research.queue.length) {
-      queueBox.appendChild(this.el('div', 'empty-hint', 'Nada em andamento. Escolha uma tecnologia abaixo.'));
-    }
     S.research.queue.forEach((q, i) => {
       const def = Game.researchDef(q.id);
-      const row = this.el('div', 'rq-row' + (i === 0 ? ' rq-current' : ''));
-      row.innerHTML = `${this.iconImgHtml(`img/research/${def.id}.jpg`, def.icon, 'rq-icon')}
-        <div class="rq-info">
-          <div class="rq-name"><b>${def.name}</b> ${i > 0 ? '<span class="rq-wait">na fila</span>' : ''}</div>
-          <div class="rq-bar"><div class="rq-fill"></div></div>
-          <div class="rq-time"></div>
-        </div>`;
-      const cancel = this.el('button', 'bc-scrap', '✕');
-      cancel.title = 'Cancelar (devolve 50%)';
+      const row = this.el('div', 'tile rq-row' + (i === 0 ? ' tile-on' : ''), `<div class="tile-ico">${def.icon}</div>
+        <div class="rq-info"><h3>${def.name}</h3><p>${def.desc}</p>
+          ${i === 0 ? '<div class="bar"><div></div></div>' : ''}</div>
+        <span class="rq-time"></span>`);
+      const cancel = this.el('button', 'cfg-btn', 'Cancelar');
+      cancel.title = 'Devolve metade do custo';
       cancel.onclick = () => { Game.cancelResearch(i); this.dirty.research = true; this.renderActive(); };
       row.appendChild(cancel);
-      queueBox.appendChild(row);
-      this.R.research.queue.push({ def, q, fillEl: row.querySelector('.rq-fill'), timeEl: row.querySelector('.rq-time') });
+      c.appendChild(row);
+      this.R.research.queue.push({ def, q, first: i === 0, fillEl: row.querySelector('.bar div'), timeEl: row.querySelector('.rq-time') });
     });
-    c.appendChild(queueBox);
 
-    // ----- as categorias, lado a lado -----
-    // A aba SEMPRE foi separada por categoria, e isso é bom: um jogador novo precisa ver que existem
-    // nove ramos de pesquisa e o que cada um faz. O que estava errado era a DISTRIBUIÇÃO — nove
-    // cabeçalhos `<h3>` empilhados na vertical, cada um seguido de uma grade que quase sempre continha
-    // um card só (porque só aparece a tecnologia cujos pré-requisitos já foram cumpridos). Dava 1710px
-    // de rolagem para mostrar 8 cartas numa coluna estreita, com a tela larga vazia à direita.
-    // Agora cada categoria é um PAINEL, e os painéis fluem numa grade que ocupa a largura toda: a
-    // separação continua (mais forte, inclusive — cada ramo tem moldura própria), mas você vê vários
-    // ramos de uma vez em vez de rolar por eles.
-    const wrap = this.el('div', 'research-cats');
-    const queuedIds = new Set(S.research.queue.map(q => q.id));
-
-    for (const catId in RESEARCH_CATS) {
-      const cat = RESEARCH_CATS[catId];
-      const all = RESEARCH.filter(r => r.cat === catId);
-      const done = all.filter(r => S.research.done[r.id]);
-      const avail = all.filter(r => !S.research.done[r.id] && !queuedIds.has(r.id) && Game.researchReqMet(r));
-      const locked = all.filter(r => !S.research.done[r.id] && !queuedIds.has(r.id) && !Game.researchReqMet(r));
-      const inQueue = all.filter(r => queuedIds.has(r.id));
-
-      const panel = this.el('section', 'rcat' + (done.length === all.length ? ' rcat-full' : ''));
-      const head = this.el('header', 'rcat-head');
-      head.innerHTML = `<span class="rcat-ico">${cat.icon}</span><span class="rcat-name">${cat.name}</span>` +
-        `<span class="rcat-prog"><b>${done.length}</b>/${all.length}</span>`;
-      panel.appendChild(head);
-
-      const body = this.el('div', 'rcat-body');
-
-      // 1) o que dá pra começar agora — card completo, com botão
-      for (const def of avail) body.appendChild(this.researchCard(def));
-
-      // 2) o que está na fila
-      for (const def of inQueue) {
-        body.appendChild(this.el('div', 'rrow rrow-queue',
-          `<span class="rrow-ico">⏳</span><span class="rrow-name">${def.name}</span><span class="rrow-tag">na fila</span>`));
-      }
-
-      // 3) o que ainda vem — fica VISÍVEL de propósito: é o que mostra ao jogador novo que o ramo
-      //    continua, e o que cada passo exige. Compacto, para informar sem competir com o que é ação.
-      for (const def of locked) {
-        const faltam = (def.req || []).filter(id => !S.research.done[id]).map(id => Game.researchDef(id).name).join(' + ');
-        const row = this.el('div', 'rrow rrow-locked',
-          `<span class="rrow-ico">🔒</span><span class="rrow-name">${def.name}</span>` +
-          `<span class="rrow-tag">após ${this.esc(faltam || '—')}</span>`);
-        row.title = `${def.name} — ${def.desc}
-⏱️ ${fmtTime(def.time)}`;
-        body.appendChild(row);
-      }
-
-      // 4) o que já foi feito
-      for (const def of done) {
-        const row = this.el('div', 'rrow rrow-done',
-          `<span class="rrow-ico">✓</span><span class="rrow-name">${def.name}</span>`);
-        row.title = def.desc;
-        body.appendChild(row);
-      }
-
-      panel.appendChild(body);
-      wrap.appendChild(panel);
+    // o que dá para começar: as que cabem no bolso primeiro, depois as mais rápidas
+    const can = (d) => Game.canStartResearch(d.id) ? 0 : 1;
+    const avail = Game.researchAvailable().filter(d => !Game.researchExclusionBlocker(d)).sort((a, b) => can(a) - can(b) || a.time - b.time);
+    if (avail.length) {
+      c.appendChild(this.el('h3', 'section-title', `Para pesquisar <span class="bag-count">${avail.length}</span>`));
+      const grid = this.el('div', 'tech-grid');
+      for (const def of avail) grid.appendChild(this.researchCard(def));
+      c.appendChild(grid);
     }
+
+    c.appendChild(this.el('h3', 'section-title', `Caminhos <span class="bag-count">${Object.keys(S.research.done).length}/${RESEARCH.length}</span>`));
+    const wrap = this.el('div', 'path-grid');
+    for (const catId in RESEARCH_CATS) wrap.appendChild(this.researchPath(catId));
     c.appendChild(wrap);
   },
 
-  // Card completo de uma tecnologia disponível: é o único item da aba que tem AÇÃO, então é o único
-  // que ganha peso visual. Bloqueadas e concluídas são linhas de uma altura só.
   researchCard(def) {
-    // Pesquisa 2.0 (#5): ramo exclusivo — mostra o galho travado em vez de escondê-lo
-    const blocker = Game.researchExclusionBlocker(def);
-    const card = this.el('div', 'research-card' + (blocker ? ' rc-locked' : '') + (def.exclusiveWith ? ' rc-branch' : '') + (this.isNewRow('research', def.id) ? ' row-enter' : ''));
-    card.innerHTML = `
-      ${def.exclusiveWith ? `<div class="rc-branch-tag">⚔️ Ramo exclusivo — só um dos dois</div>` : ''}
-      <div class="rc-head"><b>${def.name}</b> <span class="rc-time">⏱️ ${fmtTime(def.time)}</span></div>
-      <div class="rc-desc">${def.desc}</div>
-      ${blocker ? `<div class="rc-lock-note">🔒 Bloqueado — você já escolheu <b>${this.esc(Game.researchDef(blocker).name)}</b> neste ramo.</div>` : ''}
-      <div class="rc-cost"></div>`;
-    const btn = this.el('button', 'buy-btn rc-start', blocker ? 'Bloqueado' : 'Pesquisar');
-    if (blocker) btn.disabled = true;
+    const rival = def.exclusiveWith && Game.researchDef(def.exclusiveWith[0]);
+    const card = this.el('article', 'tile tech-card' + (this.isNewRow('research', def.id) ? ' row-enter' : ''), `<div class="tile-ico">${def.icon}</div>
+      <div class="tech-text"><h3>${def.name}</h3><p>${def.desc}</p>
+        ${rival ? `<p class="rc-branch-tag">Escolher esta fecha ${rival.name}</p>` : ''}</div>
+      <div class="tech-cost"><span>⏱️ ${fmtTime(def.time / Game.researchSpeed())}</span><span class="rc-cost"></span></div>`);
+    const btn = this.el('button', 'buy-btn', 'Pesquisar');
     btn.onclick = () => { if (Game.startResearch(def.id)) { this.dirty.research = true; this.renderActive(); } else Sound.play('error'); };
     card.appendChild(btn);
     this.R.research.cards.push({ def, btn, costEl: card.querySelector('.rc-cost') });
     return card;
   },
 
-  researchCostHtml(def) {
-    return this.costHtml(Game.researchCost(def), COST_ICONS, new Set(['conhecimento']));
+  _pathNode: {},   // tecnologia escolhida em cada caminho
+
+  // Um ramo inteiro em uma trilha. Tocar numa tecnologia mostra o que ela faz e o que falta para ela.
+  researchPath(catId) {
+    const cat = RESEARCH_CATS[catId], all = RESEARCH.filter(r => r.cat === catId);
+    const isDone = (d) => !!S.research.done[d.id];
+    const box = this.el('section', 'tile path', `<header><h3>${cat.icon} ${cat.name}</h3><span class="bag-count">${all.filter(isDone).length}/${all.length}</span></header>
+      <div class="path-line"></div><div class="path-text" aria-live="polite"></div>`);
+    const line = box.querySelector('.path-line'), text = box.querySelector('.path-text');
+    const status = (d) => {
+      const blocker = Game.researchExclusionBlocker(d);
+      if (isDone(d)) return ['done', 'Concluída'];
+      if (S.research.queue.some(q => q.id === d.id)) return ['queue', 'Em pesquisa'];
+      if (blocker) return ['locked', `Fechada: você escolheu ${Game.researchDef(blocker).name}`];
+      if (Game.researchReqMet(d)) return ['open', 'Disponível agora'];
+      return ['locked', 'Depois de ' + d.req.filter(id => !S.research.done[id]).map(id => Game.researchDef(id).name).join(' e ')];
+    };
+    const show = (d) => {
+      for (const b of line.children) b.setAttribute('aria-pressed', String(b.dataset.id === d.id));
+      text.innerHTML = `<b>${d.name}</b><p>${d.desc}</p><small>${status(d)[1]}</small>`;
+    };
+    for (const d of all) {
+      const b = this.el('button', 'path-node path-' + status(d)[0], d.icon);
+      b.dataset.id = d.id;
+      b.setAttribute('aria-label', d.name);
+      b.onclick = () => { this._pathNode[catId] = d.id; show(d); };
+      line.appendChild(b);
+    }
+    show(all.find(d => d.id === this._pathNode[catId]) || all.find(d => !isDone(d)) || all[0]);
+    return box;
   },
 
   updateResearch() {
-    for (const ref of this.R.research.queue) {
-      const pct = ref.q === S.research.queue[0] ? (1 - ref.q.left / ref.def.time) * 100 : 0;
-      ref.fillEl.style.width = Math.max(0, Math.min(100, pct)) + '%';
-      ref.timeEl.textContent = '⏱️ ' + fmtTime(ref.q.left / Game.researchSpeed());
-    }
     // fila terminou um item? re-renderiza
     if (this.R.research.queue.length !== S.research.queue.length) { this.dirty.research = true; this.renderActive(); return; }
-    for (const ref of this.R.research.cards) {
-      ref.costEl.innerHTML = this.researchCostHtml(ref.def);
-      this.setAfford(ref.btn, Game.canStartResearch(ref.def.id));
+    for (const { def, q, first, fillEl, timeEl } of this.R.research.queue) {
+      if (fillEl) fillEl.style.width = Math.max(0, Math.min(100, (1 - q.left / def.time) * 100)) + '%';
+      this.put(timeEl, `${first ? '' : 'na fila, '}${fmtTime(q.left / Game.researchSpeed())}`);
+    }
+    const full = S.research.queue.length >= RESEARCH_QUEUE_MAX;
+    for (const { def, btn, costEl } of this.R.research.cards) {
+      this.put(costEl, this.costHtml(Game.researchCost(def), COST_ICONS, new Set(['conhecimento'])));
+      this.put(btn, full ? 'Fila cheia' : 'Pesquisar');
+      this.setAfford(btn, Game.canStartResearch(def.id));
     }
   },
 });
