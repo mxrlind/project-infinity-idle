@@ -18,6 +18,7 @@ Idle game em JS puro, 100% client-side, publicado no GitHub Pages a partir da br
 - Scripts clássicos, nunca módulos ES: o .exe portátil abre o jogo por `file://`.
 - `js/monetization.js` não está carregado e **não** deve ir para produção como está.
 - Emoji no código é só o nome do ícone: emoji novo = uma linha em `js/data/icons.js` (arte nova: `python tools/gen-icons.py`). Detalhes em ARCHITECTURE, "Ícones".
+- Texto na tela: só português (dano, vida, item, melhoria, vaga, jornada, morador) e decimal com vírgula via `dec()`/`num()`/`fmt()`; `toFixed()` puro só em CSS.
 - Versão que o jogador vê: `GAME_VERSION` em `js/core/state.js`, junto com o CHANGELOG.
 - Strings vindas de save/import passam por `UI.esc()`.
 

@@ -146,7 +146,7 @@ Object.assign(Game, {
     const have = Math.max(1, this.teamDps());
     const short = need / have;
     UI.log(`⏳ O chefe da onda <b>${c.wave}</b> resistiu! O time recua para treinar (5 abates).`);
-    UI.log(`📊 Faltou <b>×${short < 10 ? short.toFixed(1) : fmt(short)}</b> de DPS — suba níveis de herói, forje armas ou melhore o Quartel.`);
+    UI.log(`📊 Faltou <b>×${short < 10 ? dec(short, 1) : fmt(short)}</b> de dano — suba níveis de herói, forje armas ou melhore o Quartel.`);
     c.bossTries = (c.bossTries || 0) + 1;
     const study = Math.min(BOSS_STUDY_MAX, 1 + BOSS_STUDY_PER_TRY * c.bossTries);
     if (study < BOSS_STUDY_MAX) {

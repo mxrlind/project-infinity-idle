@@ -18,7 +18,7 @@ Object.assign(UI, {
     c.appendChild(this.el('h3', 'section-title', '📈 Mercado'));
     c.appendChild(this.el('p', 'tab-intro',
       `Os preços <b>vivem</b>: mudam a cada hora do mundo com estações, climas e o acaso. Compre na baixa, ` +
-      `estoque e venda na alta. Taxa atual: <b>${(fee * 100).toFixed(1)}%</b>` +
+      `estoque e venda na alta. Taxa atual: <b>${dec((fee * 100), 1)}%</b>` +
       (Game.npcLevel('mercador') > 0 ? ` (amizade com Dorian já desconta)` : '') + '.'));
 
     // seletor de quantidade
@@ -49,7 +49,7 @@ Object.assign(UI, {
       row.innerHTML = `
         <div class="mkt-good">${this.iconImgHtml(`img/materials/${g.id}.jpg`, g.icon, 'mkt-icon', 'span', 'mkt-thumb')}<div><b>${g.name}</b><div class="mkt-owned">você tem <b class="mo-num">${fmt(S.res[g.id] || 0)}</b></div></div></div>
         <div class="mkt-chart">${this.marketSpark(g.id)}
-          <div class="mkt-idx">índice <b>${idx.toFixed(2)}</b> <span class="${delta >= 0 ? 'mkt-up' : 'mkt-down'}">${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta).toFixed(1)}%</span></div>
+          <div class="mkt-idx">índice <b>${dec(idx, 2)}</b> <span class="${delta >= 0 ? 'mkt-up' : 'mkt-down'}">${delta >= 0 ? '▲' : '▼'} ${dec(Math.abs(delta), 1)}%</span></div>
           <div class="mkt-badges">${badges.join(' ')}</div>
         </div>
         <div class="mkt-actions">

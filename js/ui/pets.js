@@ -27,8 +27,8 @@ Object.assign(UI, {
       card.style.borderColor = active ? rar.color : '';
       const bonusHtml = Object.keys(def.bonus).map((k, i) => {
         const val = def.bonus[k] * p.lvl * PET_EVO_MULTS[stage];
-        const label = { dps: '⚔️ DPS', crit: '🎯 Crítico', knowledge: '📘 Conhecimento', research: '🔬 Pesquisa', gold: '💰 Ouro', drop: '💎 Drop', essence: '✦ Essência', keep: '🪺 Ninho de ouro' }[k] || k;
-        return `<div class="pet-bonus" title="${def.bonusTip[i] || ''}">${label}: <b>+${(val * 100).toFixed(1)}%</b></div>`;
+        const label = { dps: '⚔️ Dano', crit: '🎯 Crítico', knowledge: '📘 Conhecimento', research: '🔬 Pesquisa', gold: '💰 Ouro', drop: '💎 Itens', essence: '✦ Essência', keep: '🪺 Ninho de ouro' }[k] || k;
+        return `<div class="pet-bonus" title="${def.bonusTip[i] || ''}">${label}: <b>+${dec((val * 100), 1)}%</b></div>`;
       }).join('');
       card.innerHTML = `
         <div class="pet-head">

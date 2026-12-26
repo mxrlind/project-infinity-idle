@@ -68,7 +68,7 @@ Object.assign(Game, {
       UI.log('🧙 O pacto foi selado: <b>produção ×3 por 4 minutos</b>!');
     } else if (roll < 0.8) {
       this.addBuff('pactoDps', 'Lâmina do Mercador', '🧙', 240, { dps: 4 });
-      UI.log('🧙 O pacto foi selado: <b>DPS ×4 por 4 minutos</b>!');
+      UI.log('🧙 O pacto foi selado: <b>dano ×4 por 4 minutos</b>!');
     } else {
       this.awardGear();
       UI.log('🧙 O mercador entregou um <b>equipamento misterioso</b>!');

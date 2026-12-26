@@ -21,11 +21,11 @@ Object.assign(UI, {
     box.appendChild(this.el('div', 'prestige-sigil worldtree-sigil', stage.icon));
     box.appendChild(this.el('h2', 'prestige-title worldtree-title', `Árvore do Mundo — ${stage.name}`));
     box.appendChild(this.el('p', 'prestige-text',
-      `Meta-construção permanente: consome <b>Essência</b> e <b>Conhecimento</b> acumulados (nunca são perdidos, sobrevivem a Prestígio e Ascensão) além de <b>Madeira</b>/<b>Cristal</b> desta run. ` +
-      `Cada nível dá <b>+${(WORLD_TREE.bonusPerLevel * 100).toFixed(0)}% de produção, DPS e Essência para sempre</b>. Ao florescer num novo estágio, ela presenteia <b>Pontos de Ascensão ⬟</b>.`));
+      `Ela nunca se perde, nem no Prestígio nem na Ascensão. Para crescer, consome <b>Essência</b>, <b>Conhecimento</b>, <b>Madeira</b> e <b>Cristal</b>. ` +
+      `Cada nível dá <b>+${dec((WORLD_TREE.bonusPerLevel * 100), 0)}% de produção, dano e Essência para sempre</b>. Ao florescer num novo estágio, ela presenteia <b>Pontos de Ascensão ⬟</b>.`));
 
     box.appendChild(this.el('div', 'prestige-current',
-      `Nível: <b>${fmt(S.worldTree.level)}</b>${Game.worldTreeMaxed() ? ' (MÁXIMO)' : ' / ' + fmt(WORLD_TREE.maxLevel)} — bônus atual ×${Game.worldTreeMult().toFixed(2)}`));
+      `Nível: <b>${fmt(S.worldTree.level)}</b>${Game.worldTreeMaxed() ? ' (MÁXIMO)' : ' / ' + fmt(WORLD_TREE.maxLevel)} — bônus atual ×${dec(Game.worldTreeMult(), 2)}`));
 
     if (next) {
       const pct = Math.min(100, ((S.worldTree.level - stage.at) / (next.at - stage.at)) * 100);

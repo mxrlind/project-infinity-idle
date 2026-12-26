@@ -80,7 +80,7 @@ const ADVISOR_TIPS = {
 const PHASE1_FLAVOR = [
   { id: 'p1_50',   earned: 50,   line: 'O tilintar já está bom. Tudo o que você juntar agora, o Aprendiz Coletor multiplica sozinho.' },
   { id: 'p1_300',  earned: 300,  line: 'Vejo geradores girando por conta própria. Você mal precisa clicar... mas sei que vai clicar mesmo assim.' },
-  { id: 'p1_1200', earned: 1200, line: 'O ouro se acumula rápido agora. Já ouço tambores ao longe — não vai demorar pra precisarmos de espadas.' },
+  { id: 'p1_1200', earned: 1200, line: 'O ouro se acumula rápido agora. Já ouço tambores ao longe — não vai demorar para precisarmos de espadas.' },
 ];
 
 

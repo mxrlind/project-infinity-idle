@@ -44,7 +44,7 @@ Object.assign(UI, {
     const parts = [];
     for (const k in obj) {
       if (k === 'special') continue;
-      if (k === 'dps' || k === 'team') parts.push(`+${Math.round(obj[k] * 100)}% DPS`);
+      if (k === 'dps' || k === 'team') parts.push(`+${Math.round(obj[k] * 100)}% de dano`);
       else if (k === 'crit') parts.push(`+${Math.round(obj[k] * 100)}% crítico`);
     }
     return parts.join(' · ') || '—';

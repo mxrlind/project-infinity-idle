@@ -106,7 +106,7 @@ Object.assign(UI, {
     const np = Game.nextPhaseProgress();
     if (np) {
       progFill.style.width = (np.pct * 100) + '%';
-      const desc = `Rumo à Fase ${np.next.id} — ${np.next.name}: ${fmt(S.earned)} / ${fmt(np.next.at)} ouro (nesta run)`;
+      const desc = `Rumo à Fase ${np.next.id} — ${np.next.name}: ${fmt(S.earned)} / ${fmt(np.next.at)} ouro (nesta jornada)`;
       progFill.parentElement.title = desc;
       progFill.parentElement.setAttribute('aria-valuenow', Math.round(np.pct * 100));
       progFill.parentElement.setAttribute('aria-valuetext', desc);

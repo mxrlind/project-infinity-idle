@@ -45,7 +45,8 @@ Object.assign(Game, {
     const restantes = pool.slice();
     while (escolhidas.length < DAILY_COUNT && restantes.length) {
       const def = restantes.splice(Math.floor(rng() * restantes.length), 1)[0];
-      const need = Math.ceil(def.n[0] + rng() * (def.n[1] - def.n[0]));
+      const passo = def.n[1] >= 100 ? 10 : def.n[1] >= 20 ? 5 : 1;   // números redondos: 180, não 177
+      const need = Math.round((def.n[0] + rng() * (def.n[1] - def.n[0])) / passo) * passo;
       escolhidas.push({ id: def.id, need, prog: 0, claimed: false });
     }
     return escolhidas;
@@ -134,7 +135,7 @@ Object.assign(Game, {
     }
     const reward = this.dailyBonusReward();
     this.gainGold(reward);
-    UI.log(`🎯 <b>Todas as Metas do Dia cumpridas!</b> Bônus de <b>+${fmt(reward)}</b> ouro · sequência de <b>${S.daily.streak}</b> dia${S.daily.streak > 1 ? 's' : ''} (×${this.dailyStreakMult().toFixed(1)} nas recompensas).`);
+    UI.log(`🎯 <b>Todas as Metas do Dia cumpridas!</b> Bônus de <b>+${fmt(reward)}</b> ouro · sequência de <b>${S.daily.streak}</b> dia${S.daily.streak > 1 ? 's' : ''} (×${dec(this.dailyStreakMult(), 1)} nas recompensas).`);
     UI.toast(`🎯 Sequência: ${S.daily.streak} dias!`, '#e8a33d', true);
     UI.legendaryFlash('#e8a33d', true);
     Sound.play('prestige');

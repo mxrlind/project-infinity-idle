@@ -18,7 +18,7 @@ const GUILD_HERO_KINGDOM = 0.15;     // mesmo reino do estandarte
 // Estandarte = um dos reinos dos heróis. `bonus` lista o que ele multiplica (ver Game.guildMult).
 const KINGDOMS = [
   { id: 'solar',    name: 'Reino Solar',    icon: '☀️', color: '#e8a33d', bonus: ['gold'],                  bonusText: 'produção de ouro' },
-  { id: 'selvagem', name: 'Reino Selvagem', icon: '🐺', color: '#7ec98a', bonus: ['dps'],                   bonusText: 'DPS do time' },
+  { id: 'selvagem', name: 'Reino Selvagem', icon: '🐺', color: '#7ec98a', bonus: ['dps'],                   bonusText: 'dano do time' },
   { id: 'arcano',   name: 'Reino Arcano',   icon: '🔮', color: '#8f6fd8', bonus: ['knowledge', 'research'], bonusText: 'conhecimento e velocidade de pesquisa' },
 ];
 const KINGDOMS_BY_ID = byId(KINGDOMS);

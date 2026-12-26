@@ -81,7 +81,7 @@ Object.assign(Game, {
       try { ok = a.check(S, D); } catch (e) {} // 1 conquista com `check` quebrado (save corrompido/antigo) não pode travar as outras ~65
       if (ok) {
         S.ach[a.id] = true;
-        UI.log(`🏅 Conquista: <b>${a.name}</b> — ${a.desc} <span class="ach-bonus">(+1% produção)</span>`);
+        UI.log(`🏅 Conquista: <b>${a.name}</b> — ${a.desc} <span class="ach-bonus">(+1% de produção)</span>`);
         UI.toast(`🏅 ${a.name}`, '#e8a33d', true);
         UI.confettiBurst();
         Sound.play('achievement');

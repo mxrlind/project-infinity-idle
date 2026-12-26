@@ -30,7 +30,7 @@ Object.assign(Game, {
     this.onPrestigeExt(prevEarned);            // mesmos hooks de reset da Fênix/Memória Persistente
     this.spawnEnemy();
     UI.log(`🌌 <b>ASCENSÃO ${S.layers.ascensions}!</b> Você transcende o Prestígio com <b>+${gain} ⬟ Pontos de Ascensão</b> ` +
-      `(agora ${S.layers.ascPoints} — produção/DPS/essência ×${this.ascMult().toFixed(2)}). Essência e Prestígios reiniciam.`);
+      `(agora ${S.layers.ascPoints} — produção/dano/essência ×${dec(this.ascMult(), 2)}). Essência e Prestígios reiniciam.`);
     UI.toast(`⬟ +${gain} Ascensão!`, '#b06fd8', true);
     UI.legendaryFlash('#b06fd8', true);
     Sound.play('prestige');

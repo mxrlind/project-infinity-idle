@@ -20,11 +20,17 @@ const PHASES = [
 // ---- Progressão em Camadas (roadmap #13) — Ascensão acima do Prestígio ----
 // Run → Prestígio (existente) → Ascensão (aqui). Cada camada superior reseta a de baixo em troca
 // de uma moeda mais rara e permanente. Config centralizada aqui; motor em engine/layers.js.
+const ESSENCE_BONUS = 0.02;          // +2% de produção por ponto de Essência
+// Freio do ganho: por volta de 2h de jogo todos os geradores destravam juntos e o ouro salta ~300×. Sem
+// ele, os renascimentos viravam uma avalanche (um a cada 2 min, 4× a Essência cada). O freio fica no ganho,
+// não no bônus, para não tirar nada de quem já tem Essência. Medido com Sim.run({ prestige: 1 }).
+const ESSENCE_GAIN_KNEE = 100;       // até aqui o ganho é normal; daí em diante, raiz quadrada do excedente
+
 const ASCENSION_ESSENCE_REQ = 50;    // essência mínima acumulada pra ganhar >=1 ponto de ascensão
 
 const ASCENSION_PRESTIGE_REQ = 10;   // prestígios necessários (na camada atual) pra liberar o botão
 
-const ASCENSION_BONUS_PER_POINT = 0.05; // +5% produção/DPS/essência por ⬟, permanente — nunca reseta
+const ASCENSION_BONUS_PER_POINT = 0.05; // +5% de produção/DPS/essência por ⬟, permanente — nunca reseta
 
 const LAYERS = [
   { id: 'prestige', name: 'Prestígio', icon: '🌅', currency: 'essence', currencyIcon: '✦' },
@@ -45,7 +51,7 @@ const WORLD_TREE = {
   // realista (essenceGain = (earned/1e8)^0.45). Bases achatadas (~1.06-1.10) e estágios reposicionados
   // (0/5/15/40/80/150) deixam o estágio final (🌌 Cósmica) difícil de alcançar, não impossível.
   maxLevel: 150,
-  bonusPerLevel: 0.01,   // +1% produção/DPS/essência por nível, cumulativo
+  bonusPerLevel: 0.01,   // +1% de produção/DPS/essência por nível, cumulativo
   costAt(lvl) {
     return {
       essence:      Math.floor(1   * Math.pow(1.06,  lvl)),

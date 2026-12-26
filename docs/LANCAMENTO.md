@@ -1,6 +1,6 @@
 # Plano de lançamento
 
-Situação em 2026-12-26, versão 1.2.0, publicada no site.
+Situação em 2026-12-26: versão 1.2.1, publicada no site.
 
 **Resumo:** o jogo está completo e estável o bastante para um teste com gente de fora. Para um
 lançamento de verdade faltam decisões (nome, onde publicar, licença) e uma rodada de testes com
@@ -18,17 +18,12 @@ jogadores. Nenhum sistema novo é necessário.
 
 ## 2. Importante, mas não bloqueia
 
-- **Fontes no .exe:** vêm do Google Fonts; sem internet o jogo cai na fonte padrão. Guardar os
-  arquivos em `css/` resolve.
 - **Aviso do Windows:** o .exe não é assinado, então o SmartScreen avisa ao abrir. Certificado é pago.
 - **Artes que ainda repetem outra:** broto, trevo, flor, chuva, tempestade, neve, urso polar, mochila,
-  alerta, yin-yang, mapa. Usam a arte mais próxima. Gerar as próprias quando houver créditos.
-- **Fim de jogo generoso:** a Essência soma +2% por ponto sem limite, e a Ascensão paga bem.
-  Medir em `tests/sim.html` antes de mexer.
-- **Textos do Prestígio:** usam termos técnicos ("expoente 0.45", "run").
-- **Progresso só no aparelho:** limpar o navegador apaga tudo. O Exportar save cobre isso; um lembrete
-  periódico ajudaria.
-- **Peso dos inimigos:** `img/enemies/` soma 2,5 MB em PNG. Em WebP deve cair bastante.
+  alerta, yin-yang, mapa. Usam a arte mais próxima. Os créditos do Canva voltam no dia 1º de cada mês
+  no plano grátis (31/12 às 21h de Brasília), ou no dia da cobrança no plano pago.
+- **Progresso só no aparelho:** limpar o navegador apaga tudo. Há exportação e lembrete quinzenal;
+  salvar na nuvem exigiria servidor.
 - **Inglês:** o público de idle games é grande fora do Brasil. Os textos estão espalhados no código,
   então traduzir é um projeto próprio.
 - **Monetização:** `js/monetization.js` não está ligado e não deve ir para produção como está.
@@ -42,8 +37,9 @@ jogadores. Nenhum sistema novo é necessário.
 | Letras | Sim. De 28 tamanhos para 13, com mínimo de 11px |
 | Cantos | Sim. De 12 medidas para 6 |
 | Custos nos botões | Sim. Todos saem de `UI.costHtml` com os ícones de `COST_ICONS` |
-| Cores | Em parte. A paleta está em `css/base.css`, mas há 61 cores escritas direto no CSS |
-| Estilos soltos | Em parte. Há 21 `style="` nas telas |
+| Textos | Sim. Um vocabulário só, em português; números com vírgula |
+| Cores | Em parte. As repetidas são variáveis de `css/base.css`; os tons de uso único seguem no lugar |
+| Estilos no HTML | Sim. Só valores calculados (largura de barra, cor da raridade) |
 
 ## 4. Feito nesta versão
 
@@ -54,18 +50,24 @@ jogadores. Nenhum sistema novo é necessário.
 - Seção "Sobre" em Ajustes: versão, autor, canal de problemas e privacidade.
 - Descrição, imagem de compartilhamento, ícone e manifesto, para o link e a tela inicial do celular.
 
-## 5. Conferido
+## 5. Conferido (1.2.1)
 
-`node tests/run.js`: 87/87. No navegador: 86/86 (um teste lê arquivos e só roda no Node). As 14 abas em
-1280x800 e 390x844: sem emoji, sem erro de JavaScript, sem corte lateral. Códex, calendário,
-"bem-vindo de volta" e a confirmação de reset: só no computador.
+- `node tests/run.js`: 89/89. No navegador: 88/88 (um teste lê arquivos e só roda no Node).
+- As 14 abas, o Códex, o calendário e o "bem-vindo de volta", em 1280x800, 390x844, 844x390, 768x1024
+  e 360x640: sem termo técnico, número fora do padrão, texto cortado, imagem quebrada, botão pequeno ou
+  rodapé escondido. Contraste mínimo de 3:1 nos textos (menos nos botões com fundo em degradê, que a
+  medição automática não lê, e no "+" decorativo da Base).
+- Ritmo no simulador: as 7 fases abrem na primeira hora. Os chefes das ondas 30 e 40 seguram o jogador
+  de 10 a 18 minutos. O primeiro renascimento vem por volta de 1h; os seguintes, a cada 5 a 20 minutos
+  até 2h45, e depois cada vez mais espaçados.
+- Fontes: carregadas do próprio jogo, sem nenhum pedido à internet.
 
 **Não conferido:** celular físico, Safari/iPhone, leitor de tela, e o .exe com esta versão.
 
 ## 6. Ordem sugerida
 
-1. Chamar os testadores para a 1.2.0.
+1. Chamar os testadores para a 1.2.1.
 2. Corrigir o que travar mais de uma pessoa.
 3. Fechar nome, licença e loja.
-4. Ícone do .exe, fontes locais e página da loja.
+4. Ícone do .exe e página da loja.
 5. Lançar.

@@ -261,7 +261,7 @@ Object.assign(Game, {
     h.lvl += count;
     if (Math.floor(h.lvl / HERO_MILESTONE) > Math.floor(before / HERO_MILESTONE)) {
       const def = HEROES_BY_ID[heroId];
-      UI.log(`${def.icon} <b>${def.name}</b> nível ${h.lvl} — DPS <b>×2</b>!`);
+      UI.log(`${def.icon} <b>${def.name}</b> nível ${h.lvl} — dano <b>×2</b>!`);
       const line = def.lines[Math.floor(Math.random() * def.lines.length)];
       UI.log(`${def.icon} <b>${def.name}:</b> <i>"${line}"</i>`);
     }

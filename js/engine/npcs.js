@@ -129,7 +129,7 @@ Object.assign(Game, {
         S.npcs.request[npc.id] = { res: r.res, need: rneed, claimed: false };
       }
     }
-    if (this.npcsUnlocked()) UI.log(`🏘️ A Cidade acordou: estoques e missões dos NPCs foram renovados.`);
+    if (this.npcsUnlocked()) UI.log(`🏘️ A Cidade acordou: estoques e missões dos moradores foram renovados.`);
     UI.dirty.city = true;
   },
 
@@ -149,21 +149,21 @@ Object.assign(Game, {
       case 'temper':
         return { o, label: `🔥 <b>Temperar</b>: +10% no poder-base de um item equipado aleatório`, cost: { gold: Math.ceil(eg * 25), ferro: 40 } };
       case 'reroll':
-        return { o, label: `🎲 <b>Reforjar</b>: re-rola os afixos de uma carta aleatória da Bolsa`, cost: { gold: Math.ceil(eg * 15), cristal: 1 } };
+        return { o, label: `🎲 <b>Reforjar</b>: sorteia de novo os afixos de uma carta aleatória da Bolsa`, cost: { gold: Math.ceil(eg * 15), cristal: 1 } };
       case 'enchant':
         return { o, label: `🪄 <b>Encantamento Arcano</b>: reforja os afixos do item mais raro da Bolsa com rolagem <b>perfeita</b> (sempre no topo do intervalo)`, cost: { gold: Math.ceil(eg * 40), cristal: 3, conhecimento: 40 } };
       // AUDIT B4: o.icon/o.name normalmente vêm de NPC_MISSIONS/potions hardcoded, mas S.npcs.offers
       // sobrevive a export/import — um save importado pode trazer uma oferta com HTML malicioso.
       case 'buff':
-        return { o, label: `${UI.esc(o.icon)} <b>${UI.esc(o.name)}</b>: ${o.buff === 'prod' ? 'produção' : o.buff === 'dps' ? 'DPS' : 'clique'} ×${o.mult} por ${fmtTime(o.dur)}`, cost: { gold: Math.ceil(eg * 30 * magoDisc) } };
+        return { o, label: `${UI.esc(o.icon)} <b>${UI.esc(o.name)}</b>: ${o.buff === 'prod' ? 'produção' : o.buff === 'dps' ? 'dano' : 'clique'} ${fmtMult(o.mult)} por ${fmtTime(o.dur)}`, cost: { gold: Math.ceil(eg * 30 * magoDisc) } };
       case 'potion': {
         const dur = o.dur * this.researchFactor('potion');
         const power = 1 + 0.05 * this.npcLevel('alquimista');
-        const buffNames = { know: 'conhecimento', prod: 'produção', dps: 'DPS', click: 'clique' };
+        const buffNames = { know: 'conhecimento', prod: 'produção', dps: 'dano', click: 'clique' };
         const effs = [];
-        if (o.buff) effs.push(`${buffNames[o.buff] || o.buff} ×${(o.mult * power).toFixed(1)}`);
-        if (o.drop) effs.push(`drop +${Math.round(o.drop * power * 100)}%`);
-        if (o.petxp) effs.push(`XP de mascote ×${(o.petxp * power).toFixed(1)}`);
+        if (o.buff) effs.push(`${buffNames[o.buff] || o.buff} ×${dec((o.mult * power), 1)}`);
+        if (o.drop) effs.push(`chance de item +${Math.round(o.drop * power * 100)}%`);
+        if (o.petxp) effs.push(`XP de mascote ×${dec((o.petxp * power), 1)}`);
         return { o, label: `${UI.esc(o.icon)} <b>${UI.esc(o.name)}</b>: ${effs.join(' · ')} por ${fmtTime(dur)}`, cost: Object.assign({}, o.mats) };
       }
       case 'relic': {
@@ -209,7 +209,7 @@ Object.assign(Game, {
         item.mult *= 1.10;
         this._gearDirty = true;
         const hdef = HEROES_BY_ID[t.hid];
-        UI.log(`${def.icon} ${def.name} temperou ${item.icon} de <b>${hdef.name}</b>: agora +${Math.round(item.mult * 100)}% DPS!`);
+        UI.log(`${def.icon} ${def.name} temperou ${item.icon} de <b>${hdef.name}</b>: agora +${Math.round(item.mult * 100)}% de dano!`);
         UI.dirty.heroes = true;
         break;
       }

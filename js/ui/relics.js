@@ -6,7 +6,7 @@ Object.assign(UI, {
 
   RELIC_EFFECT_META: {
     gold:      { label: 'Ouro',                 kind: 'mult', goodAbove1: true },
-    dps:       { label: 'DPS do time',          kind: 'mult', goodAbove1: true },
+    dps:       { label: 'Dano do time',          kind: 'mult', goodAbove1: true },
     killGold:  { label: 'Ouro por abate',       kind: 'mult', goodAbove1: true },
     essence:   { label: 'Ganho de Essência',    kind: 'mult', goodAbove1: true },
     material:  { label: 'Materiais',            kind: 'mult', goodAbove1: true },
@@ -14,9 +14,9 @@ Object.assign(UI, {
     heroCost:  { label: 'Custo de heróis',      kind: 'mult', goodAbove1: false },
     genCost:   { label: 'Custo de geradores',   kind: 'mult', goodAbove1: false },
     roomCost:  { label: 'Custo de salas',       kind: 'mult', goodAbove1: false },
-    bossHp:    { label: 'HP de chefes',         kind: 'mult', goodAbove1: false },
+    bossHp:    { label: 'Vida dos chefes',         kind: 'mult', goodAbove1: false },
     eventFreq: { label: 'Frequência de eventos', kind: 'mult', goodAbove1: true },
-    drop:      { label: 'Chance de drop',       kind: 'add',  goodAbove1: true },
+    drop:      { label: 'Chance de item',       kind: 'add',  goodAbove1: true },
   },
 
   relicEffectChips(def) {
@@ -66,7 +66,7 @@ Object.assign(UI, {
         slot.title = def.desc + '\nClique para desequipar.';
         slot.onclick = () => { Game.unequipRelicSlot(i); this.dirty.heroes = true; this.renderActive(); };
       } else {
-        slot.innerHTML = `<div class="relic-slot-icon relic-slot-empty">✦</div><div class="relic-slot-name">Slot ${i + 1}</div>`;
+        slot.innerHTML = `<div class="relic-slot-icon relic-slot-empty">✦</div><div class="relic-slot-name">Vaga ${i + 1}</div>`;
         slot.title = 'Vazio — equipe uma relíquia do inventário abaixo.';
       }
       slots.appendChild(slot);
@@ -113,7 +113,7 @@ Object.assign(UI, {
       <button class="buy-btn rc-equip">Equipar</button>`;
     card.title = def.desc;
     card.querySelector('.rc-equip').onclick = () => {
-      if (!Game.equipRelicFirstFree(relicId)) { this.toast('🔮 Todos os slots ocupados — desequipe uma primeiro.', '#ff6b5e'); return; }
+      if (!Game.equipRelicFirstFree(relicId)) { this.toast('🔮 Todas as vagas ocupadas — desequipe uma antes.', '#ff6b5e'); return; }
       this.dirty.heroes = true;
       this.renderActive();
     };

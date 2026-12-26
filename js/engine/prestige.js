@@ -4,10 +4,14 @@ Object.assign(Game, {
 
   essenceGain() {
     if (S.earned < 1e8) return 0;
-    let g = Math.floor(Math.pow(S.earned / 1e8, 0.45));
+    let g = Math.pow(S.earned / 1e8, 0.45);
+    if (g > ESSENCE_GAIN_KNEE) g = Math.sqrt(g * ESSENCE_GAIN_KNEE);
+    g = Math.floor(g);
     g = Math.floor(g * (1 + 0.05 * this.talentLvl('transcend')) * this.extEssenceMult());  // + Fênix + pesquisa
     return g;
   },
+
+  essenceMult() { return 1 + ESSENCE_BONUS * S.essence; },
 
   // reseta a run — mantém: essência, prestígios, conquistas, talentos, fases desbloqueadas.
   // Compartilhado por doPrestige e Game.doAscend (layers.js, roadmap #13), que resetam também
@@ -42,7 +46,7 @@ Object.assign(Game, {
     this._gearDirty = true; this._fieldDirty = true;   // gear zerado + heróis resetados → recalcula ambos os caches
     this.onPrestigeExt(prevEarned);            // Fênix (ninho de ouro) + Memória Persistente
     this.spawnEnemy();
-    UI.log(`🌅 <b>PRESTÍGIO ${S.prestiges}!</b> Você renasce com <b>+${gain} ✦ Essência</b> (agora ${S.essence} — produção global ×${(1 + 0.02 * S.essence).toFixed(2)})`);
+    UI.log(`🌅 <b>PRESTÍGIO ${S.prestiges}!</b> Você renasce com <b>+${gain} ✦ Essência</b> (agora ${S.essence} — produção global ×${dec(this.essenceMult(), 2)})`);
     UI.toast(`✦ +${gain} Essência!`, '#e8a33d');
     Sound.play('prestige');
     UI.dirtyAll();
@@ -58,7 +62,7 @@ Object.assign(Game, {
       const nest = prevEarned * frac;
       if (nest >= 1) {
         this.gainGold(nest);
-        UI.log(`🔥 A Fênix protegeu um <b>ninho de ouro</b>: +${fmt(nest)} (${Math.round(frac * 100)}% da run anterior)!`);
+        UI.log(`🔥 A Fênix protegeu um <b>ninho de ouro</b>: +${fmt(nest)} (${Math.round(frac * 100)}% da jornada anterior)!`);
       }
     }
     if (this.hasResearch('memoria')) {

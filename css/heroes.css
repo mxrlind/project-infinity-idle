@@ -39,7 +39,7 @@
 }
 .hp-fill {
   height: 100%;
-  background: linear-gradient(90deg, #c93b30, #ff6b5e);
+  background: linear-gradient(90deg, #c93b30, var(--ember));
   transition: width 0.15s linear;
 }
 .hp-fill.flash { animation: hpFlash 0.35s ease; }
@@ -112,7 +112,7 @@
   border: 1px solid; border-radius: 6px;
   padding: 2px 8px;
 }
-.gear-empty { border-color: var(--border); color: #55506a; }
+.gear-empty { border-color: var(--border); color: var(--text-dim); }
 
 /* ===== Classes, Campo de Batalha, Reserva e Bolsa ===== */
 .hero-class-tag { font-size: 11px; font-family: var(--font-num); margin-left: 6px; }

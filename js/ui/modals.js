@@ -11,12 +11,19 @@ Object.assign(UI, {
     // em vez de mostrá-las.
     layer.dataset.loreOpen = '';
     const box = this.el('div', 'modal-box', html);
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.tabIndex = -1;
     if (closable) {
       const x = this.el('button', 'modal-close', '✕');
+      x.setAttribute('aria-label', 'Fechar');
       x.onclick = () => this.closeModal();
       box.appendChild(x);
     }
     layer.appendChild(box);
+    // teclado e leitor de tela entram na janela, e voltam para onde estavam ao fechar
+    if (!this._focusBack) this._focusBack = document.activeElement;
+    box.focus({ preventScroll: true });
     layer.onclick = (e) => { if (e.target === layer && closable) this.closeModal(); };
     this._modalClosable = !!closable;
     return box;
@@ -29,6 +36,8 @@ Object.assign(UI, {
     layer.classList.add('hidden');
     layer.dataset.loreOpen = '';
     layer.innerHTML = '';
+    if (this._focusBack && this._focusBack.isConnected) this._focusBack.focus({ preventScroll: true });
+    this._focusBack = null;
     clearInterval(this._typewriteT); // AUDIT B10: fechar no meio da digitação não parava o setInterval
   },
 

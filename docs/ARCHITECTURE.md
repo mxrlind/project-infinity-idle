@@ -1,6 +1,6 @@
 # Arquitetura — Project Infinity Idle
 
-Sem framework, sem build step, sem dependências externas além de fontes do Google Fonts. Tudo roda com `<script>` tags carregadas em ordem no `index.html`.
+Sem framework, sem build step, sem dependências externas: até as fontes ficam no jogo (`css/fonts.css` e `css/fonts/`, licença OFL). Tudo roda com `<script>` tags carregadas em ordem no `index.html`.
 
 > Ver [AUDIT.md](AUDIT.md) para a auditoria técnica/design/produto completa (2026-07-05) — bugs conhecidos, backlog priorizado (🔴 crítico → 🟢 polimento) e plano de evolução curto/médio/longo prazo. O plano de curto prazo já foi executado (ver [CHANGELOG.md](CHANGELOG.md)); o restante é backlog de referência para execução futura.
 
@@ -98,8 +98,8 @@ img/share.jpg          — imagem que aparece ao compartilhar o link
 img/icons.webp         — folha única com os ícones pintados (gerada; não editar)
 img/_staging/          — artes-fonte da folha; o jogo não carrega
 img/heroes/{id}.jpg    — retrato de cada herói (mesmo id de HEROES em data/heroes.js), 7 arquivos
-img/enemies/e1.png…e8.png — 8 inimigos comuns que se alternam por onda (cb.wave % 8)
-img/enemies/boss.png   — inimigo exibido quando cb.boss === true
+img/enemies/e1.webp…e8.webp — 8 inimigos comuns que se alternam por onda (cb.wave % 8)
+img/enemies/boss.webp  — inimigo exibido quando cb.boss === true
 ```
 
 ### Ícones: o emoji é só o nome
@@ -166,7 +166,7 @@ energyBoost()          = 1 + 8%×nível(Gerador)
 
 talentCost(t)          = ⌈baseCost × 1.9^nível_atual⌉
 
-essenceGain()           = ⌊(ouro_ganho_na_run / 1e8)^0.45⌋ × (1+5%×Transcendência),  0 se ouro < 1e8
+essenceGain()           = g = (ouro_ganho_na_run / 1e8)^0.45; se g > 100, g = √(100g); ⌊g⌋ × (1+5%×Transcendência),  0 se ouro < 1e8
 
 guilda: estandarte = +10% + 4%×(nível−1);  renome p/ o próximo nível = ⌈25 × nível^1.7⌉
 

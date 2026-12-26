@@ -21,7 +21,7 @@ const Game = {
   globalProdMult() {
     let m = 1;
     m *= 1 + 0.01 * this.achCount();                       // conquistas
-    m *= 1 + 0.02 * S.essence;                             // essência
+    m *= this.essenceMult();                             // essência
     m *= 1 + 0.05 * this.talentLvl('ganancia');            // talento
     m *= 1 + 0.03 * this.talentLvl('harmonia') * S.prestiges;
     m *= 1 + ROOMS_BY_ID.cofre.perLevel.goldPct * this.roomLvl('cofre');

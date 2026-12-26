@@ -60,7 +60,7 @@ Object.assign(Game, {
       const def = PETS_BY_ID[petId];
       if (PET_EVO_LEVELS.includes(p.lvl)) {
         const stage = this.petStage(p.lvl);
-        UI.log(`${def.icon} <b>${def.evo[stage]}</b>! Seu mascote evoluiu (bônus ×${PET_EVO_MULTS[stage]})!`);
+        UI.log(`${def.icon} <b>${def.evo[stage]}</b>! Seu mascote evoluiu (bônus ${fmtMult(PET_EVO_MULTS[stage])})!`);
         UI.toast(`${def.icon} Evoluiu: ${def.evo[stage]}!`, '#b06fd8', true);
         UI.legendaryFlash('#b06fd8', true);
         Sound.play('evolve');

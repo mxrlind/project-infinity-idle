@@ -51,13 +51,20 @@ Object.assign(UI, {
     if (!this.R.gens.length) {
       list.appendChild(this.el('div', 'empty-hint', `${ADVISOR.icon} <b>${ADVISOR.name}:</b> <i>"Clique na moeda para juntar seus primeiros 15 de ouro!"</i>`));
     }
+    // silhueta do próximo gerador: mostra que há mais por vir, e quanto falta
+    const next = this.R.gens.length && GENERATORS.find(g => !Game.genVisible(g) && !(g.reqPrestige > S.prestiges));
+    if (next) {
+      list.appendChild(this.el('div', 'gen-row gen-next',
+        `<span class="gen-icon">🔒</span><div class="gen-info"><div class="gen-name">???</div>
+         <div class="gen-next-hint">Aparece quando você juntar ${fmt(next.baseCost * 0.4)} de ouro</div></div>`));
+    }
     c.appendChild(list);
 
     // upgrades
     const ups = Game.visibleUpgrades();
     this.R.ups = [];
     if (ups.length) {
-      c.appendChild(this.el('h3', 'section-title', 'Upgrades'));
+      c.appendChild(this.el('h3', 'section-title', 'Melhorias'));
       const grid = this.el('div', 'up-grid');
       for (const u of ups) {
         const b = this.el('button', 'up-card');
@@ -86,7 +93,8 @@ Object.assign(UI, {
       }
       this.setAfford(ref.btn, afford);
       ref.ownedEl.textContent = '×' + (S.gens[ref.id] || 0);
-      ref.prodEl.textContent = fmtRate(Game.genProd(ref.id) * Game.globalProdMult());
+      const g = GENERATORS_BY_ID[ref.id], owned = S.gens[ref.id] || 0, mult = Game.genMult(ref.id) * Game.globalProdMult();
+      ref.prodEl.textContent = owned ? fmtRate(g.prod * owned * mult) : `rende ${fmtRate(g.prod * mult)} cada`;
     }
     for (const ref of this.R.ups) {
       this.setAfford(ref.btn, S.gold >= ref.cost);

@@ -16,7 +16,7 @@ Object.assign(UI, {
       const o = this.floatOrigin(ev, enemy);
       // Crítico e ataque duplo merecem um número próprio (são o evento raro); o dano comum acumula,
       // pelo mesmo motivo do clique na moeda.
-      if (r.crit) this.floatText(o.x, o.y, '★ CRIT! -' + fmt(r.dmg), '#ffd700');
+      if (r.crit) this.floatText(o.x, o.y, '★ CRÍTICO! -' + fmt(r.dmg), '#ffd700');
       else if (r.dbl) this.floatText(o.x, o.y, '⚔️×2 -' + fmt(r.dmg), '#ff9d5e');
       else this.floatAccum('atk', o.x, o.y, r.dmg, '#ff6b5e', (v) => '-' + fmt(v));
       this.shakeEnemy();
@@ -78,7 +78,7 @@ Object.assign(UI, {
         slot.classList.add('filled');
         slot.appendChild(this.heroMini(occ));
       } else {
-        slot.appendChild(this.el('div', 'fs-empty', `<span>Slot ${i + 1}</span>`));
+        slot.appendChild(this.el('div', 'fs-empty', `<span>Vaga ${i + 1}</span>`));
         slot.onclick = () => this.slotClicked(i);
       }
       this.attachSlotDrop(slot, i);
@@ -98,7 +98,7 @@ Object.assign(UI, {
       id: 'heroes.bench',
       title: '🏕️ Reserva',
       summary: canPlace
-        ? `<b class="sec-strong sec-ok">slot vago!</b><span class="sec-next">${bench.length} no banco</span>`
+        ? `<b class="sec-strong sec-ok">há vaga!</b><span class="sec-next">${bench.length} no banco</span>`
         : `<b class="sec-strong">${bench.length}</b> no banco<span class="sec-next">${totalHired}/${HEROES.length} contratados</span>`,
       open: canPlace,
     });
@@ -226,7 +226,7 @@ Object.assign(UI, {
         const elDef = Game.itemElementDef ? Game.itemElementDef(item) : null;
         if (elDef) chip.style.boxShadow = `0 0 6px ${elDef.color}`;
         chip.innerHTML = `${this.gearIconHtml(item)} +${Math.round(item.mult * 100)}%${ideal ? ' <span class="chip-ideal">✦</span>' : ''}${affIcons ? ' <span class="chip-aff">' + affIcons + '</span>' : ''}${setDef ? ` <span class="chip-set">${setDef.icon}</span>` : ''}`;
-        chip.title = `${slot.name} ${r.name}: +${Math.round(item.mult * 100)}% DPS`
+        chip.title = `${slot.name} ${r.name}: +${Math.round(item.mult * 100)}% de dano`
           + (slot.id === 'arma' ? `\nTipo: ${this.weaponTypeName(item)}${ideal ? ' ✦ (ideal — especialização ativa!)' : ` (ideal deste herói: ${(WEAPON_TYPES_BY_ID[arch.weapon] || {}).name})`}` : '')
           + ((item.affixes && item.affixes.length) ? '\n' + item.affixes.map(a => this.affixLabel(a)).join('\n') : '')
           + (setDef ? `\n${setDef.icon} Conjunto: ${setDef.name}` : '')
@@ -264,7 +264,7 @@ Object.assign(UI, {
     t += `${arch.icon} ${arch.name} — arma ideal: ${wt.icon} ${wt.name}\n`;
     t += arch.perks.map(p => '• ' + p).join('\n');
     t += matched
-      ? `\n✦ ESPECIALIZAÇÃO ATIVA (força ×${Game.specScale(S.heroes[heroId].gear.arma).toFixed(1)} pela raridade da arma)`
+      ? `\n✦ ESPECIALIZAÇÃO ATIVA (força ×${dec(Game.specScale(S.heroes[heroId].gear.arma), 1)} pela raridade da arma)`
       : `\n⚠️ Equipe a arma ideal (${wt.name}) para ativar estes bônus.`;
     return t;
   },
@@ -292,7 +292,7 @@ Object.assign(UI, {
     const enemyFile = cb.boss ? 'boss' : 'e' + (cb.wave % 8 + 1);
     const enemyImg = rc.enemy.querySelector('.enemy-img');
     if (enemyImg.dataset.file !== enemyFile) {
-      enemyImg.src = `img/enemies/${enemyFile}.png`;
+      enemyImg.src = `img/enemies/${enemyFile}.webp`;
       enemyImg.dataset.file = enemyFile;
     }
     rc.enemy.classList.toggle('is-boss', cb.boss);
@@ -306,7 +306,7 @@ Object.assign(UI, {
     rc.hpFill.style.width = (pct * 100) + '%';
     rc.hpText.textContent = fmt(Math.max(0, cb.hp)) + ' / ' + fmt(cb.maxHp);
     rc.bossTimer.textContent = cb.boss ? '⏳ ' + fmtTime(cb.bossT) : '';
-    rc.dpsEl.innerHTML = `DPS do time: <b>${fmt(Game._teamDpsCache)}</b> · recompensa: <b>${fmt(Game.enemyGold(cb.wave, cb.boss))}</b> ouro`;
+    rc.dpsEl.innerHTML = `Dano do time: <b>${fmt(Game._teamDpsCache)}</b> · recompensa: <b>${fmt(Game.enemyGold(cb.wave, cb.boss))}</b> ouro`;
   },
 
   updateBossWarnings() {
@@ -356,7 +356,7 @@ Object.assign(UI, {
       ref.levelBtn.innerHTML = `Nv ×${n}<br><span class="btn-cost">${fmt(cost)}</span>`;
       const afford = n > 0 && S.gold >= cost;
       this.setAfford(ref.levelBtn, afford);
-      ref.statsEl.innerHTML = `Nv <b>${h.lvl}</b> · DPS <b>${fmt(Game.heroDps(ref.id))}</b>`;
+      ref.statsEl.innerHTML = `Nv <b>${h.lvl}</b> · Dano <b>${fmt(Game.heroDps(ref.id))}</b>`;
     }
   },
 });

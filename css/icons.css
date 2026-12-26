@@ -7,9 +7,9 @@
   background: url('../img/icons.webp?v=1') no-repeat; background-size: 1200% auto;
 }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: middle; margin-top: -2px; }
-.dot-v { background: #5fbf6b; box-shadow: 0 0 6px #5fbf6b88; }
-.dot-c { background: #4fa8d8; box-shadow: 0 0 6px #4fa8d888; }
-.dot-x { background: #b06fd8; box-shadow: 0 0 6px #b06fd888; }
+.dot-v { background: var(--green); box-shadow: 0 0 6px #5fbf6b88; }
+.dot-c { background: var(--blue); box-shadow: 0 0 6px #4fa8d888; }
+.dot-x { background: var(--violet-hi); box-shadow: 0 0 6px #b06fd888; }
 
 .ach-icon .ico { width: 52px; height: 52px; margin: 0; }
 .cost { white-space: nowrap; }   /* número e ícone nunca se separam */
@@ -17,10 +17,15 @@
 .base-build .cost { display: block; }
 .base-build .ico { width: 16px; height: 16px; margin-right: 0; }
 .base-build .cost-sep { display: none; }
-.stats-box a { color: var(--gold, #e8a33d); }
+.stats-box a { color: var(--gold); }
 
-@media (max-width: 760px) {
-  /* cartão de herói estreito: a arma ideal continua na dica e no espaço de equipamento logo abaixo */
-  .hm-ideal { display: none; }
-  .hm-tag { padding: 1px 5px; letter-spacing: 0; max-width: 100%; overflow: hidden; }
+@media (max-width: 960px) {
+  .rrow-name, .rrow-tag { white-space: normal; overflow: visible; }
+  .hm-tag .ico { width: 16px; height: 16px; margin-right: 0; }
 }
+.gen-next { opacity: .55; border-style: dashed; }
+.gen-next-hint { color: var(--text-dim); font-size: 13px; }
+
+/* navegação por teclado: o foco aparece; no mouse e no toque, não */
+.modal-box:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }

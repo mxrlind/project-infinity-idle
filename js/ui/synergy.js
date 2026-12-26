@@ -91,7 +91,7 @@ Object.assign(UI, {
       // dica: o gargalo mais barato de resolver primeiro
       let how;
       if (s.n === 0) how = '⚠️ Sem heróis em campo — arraste heróis para o Campo de Batalha!';
-      else if (s.fillScore < 1) how = `🪑 Preencha o campo (${s.n}/${s.slots} slots) para +sinergia.`;
+      else if (s.fillScore < 1) how = `🪑 Preencha o campo (${s.n}/${s.slots} vagas) para +sinergia.`;
       else if (s.specScore < 1) how = `🗡️ Equipe a ARMA IDEAL de cada herói (${s.matched}/${s.n} certos).`;
       else if (s.compScore < 1) how = '⚖️ Ajuste a composição para 🛡️1 : ⚔️2 : ✨1.';
       else how = '🌟 Equipe perfeita! Estado Perfeito ativo.';

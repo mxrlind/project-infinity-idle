@@ -23,6 +23,11 @@
     UI.showLoreModal('phase1');
   }
   if (offline && offline.gold >= 1) UI.welcomeBack(offline);
+  // progresso só existe neste aparelho: depois de 3h de jogo, lembra de guardar cópia (1x por quinzena)
+  if (S.playTime > 3 * 3600 && Date.now() - S.lastBackup > 14 * 86400000) {
+    S.lastBackup = Date.now();
+    UI.toast('Que tal guardar uma cópia do seu progresso? Ajustes, Exportar save.', '#e8a33d', true);
+  }
   if (recovered) UI.toast('Seu save estava danificado. Recuperamos a última cópia boa.', '#e8a33d', true);
   if (showFieldMigrationNotice) {
     UI.log(`${ADVISOR.icon} <b>${ADVISOR.name}:</b> <i>"${ADVISOR_TIPS.fieldMigration}"</i>`);

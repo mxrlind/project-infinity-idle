@@ -6,9 +6,9 @@ Object.assign(UI, {
     const speed = Game.researchSpeed();
     c.appendChild(this.el('h3', 'section-title', '🔬 Pesquisa'));
     c.appendChild(this.el('p', 'tab-intro',
-      'Tecnologias levam <b>tempo real</b> para concluir (e continuam <b>offline</b>). Fila de até ' +
+      'Tecnologias levam <b>tempo real</b> para concluir (e continuam com o <b>jogo fechado</b>). Fila de até ' +
       `${RESEARCH_QUEUE_MAX}; cancelar devolve 50% do custo.` +
-      (speed > 1 ? ` Velocidade atual: <b>×${speed.toFixed(2)}</b> (Coruja 🦉).` : '')));
+      (speed > 1 ? ` Velocidade atual: <b>×${dec(speed, 2)}</b> (Coruja 🦉).` : '')));
 
     // fila
     const queueBox = this.el('div', 'rq-box');

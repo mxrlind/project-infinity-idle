@@ -69,25 +69,25 @@
 
 /* Ascensão (roadmap #13) — mesma estrutura do Prestígio, com acento roxo-arcano */
 .ascension-box {
-  border-color: #b06fd8;
+  border-color: var(--violet-hi);
   background: radial-gradient(400px 300px at 50% 0%, rgba(176, 111, 216, 0.10), transparent), var(--panel2);
   box-shadow: 0 0 60px rgba(176, 111, 216, 0.14);
 }
-.ascension-sigil { color: #b06fd8; text-shadow: 0 0 30px rgba(176, 111, 216, 0.6); }
-.ascension-title { color: #b06fd8; }
-.ascension-btn { background: linear-gradient(180deg, #b06fd8, #6a3a8f); color: #180a22; box-shadow: 0 0 30px rgba(176, 111, 216, 0.4); }
+.ascension-sigil { color: var(--violet-hi); text-shadow: 0 0 30px rgba(176, 111, 216, 0.6); }
+.ascension-title { color: var(--violet-hi); }
+.ascension-btn { background: linear-gradient(180deg, var(--violet-hi), #6a3a8f); color: #180a22; box-shadow: 0 0 30px rgba(176, 111, 216, 0.4); }
 .ascension-btn:hover { box-shadow: 0 0 45px rgba(176, 111, 216, 0.55); }
 .ascension-box.locked { opacity: 0.7; }
 
 /* Árvore do Mundo (roadmap #12) — mesma estrutura do Prestígio, com acento verde */
 .worldtree-box {
-  border-color: #5fd97a;
+  border-color: var(--green-hi);
   background: radial-gradient(400px 300px at 50% 0%, rgba(95, 217, 122, 0.10), transparent), var(--panel2);
   box-shadow: 0 0 60px rgba(95, 217, 122, 0.14);
 }
-.worldtree-sigil { color: #5fd97a; text-shadow: 0 0 30px rgba(95, 217, 122, 0.6); animation: none; }
-.worldtree-title { color: #5fd97a; }
-.worldtree-btn { background: linear-gradient(180deg, #5fd97a, #2f8f47); color: #0a2410; box-shadow: 0 0 30px rgba(95, 217, 122, 0.4); }
+.worldtree-sigil { color: var(--green-hi); text-shadow: 0 0 30px rgba(95, 217, 122, 0.6); animation: none; }
+.worldtree-title { color: var(--green-hi); }
+.worldtree-btn { background: linear-gradient(180deg, var(--green-hi), #2f8f47); color: #0a2410; box-shadow: 0 0 30px rgba(95, 217, 122, 0.4); }
 .worldtree-btn:hover { box-shadow: 0 0 45px rgba(95, 217, 122, 0.55); }
 .wt-buy-bar { justify-content: center; margin: 8px 0 16px; }
 .wt-progress {
@@ -98,7 +98,7 @@
 }
 .wt-progress-fill {
   height: 100%; width: 0%;
-  background: linear-gradient(90deg, #5fd97a, #2f8f47);
+  background: linear-gradient(90deg, var(--green-hi), #2f8f47);
   transition: width 0.4s ease;
 }
 
@@ -117,11 +117,12 @@
   border-radius: 10px;
   padding: 12px;
   text-align: center;
-  opacity: 0.45;
   transition: all 0.2s;
 }
+/* bloqueada: apaga a arte e o nome, mas o que fazer para conseguir continua legível */
+.ach-card:not(.done) .ach-icon { opacity: 0.35; }
+.ach-card:not(.done) .ach-name { color: var(--text-dim); }
 .ach-card.done {
-  opacity: 1;
   border-color: var(--gold);
   box-shadow: 0 0 14px rgba(232, 163, 61, 0.15);
 }

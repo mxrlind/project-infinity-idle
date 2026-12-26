@@ -28,7 +28,7 @@ Object.assign(UI, {
     const best = RARITIES[bestIdx];
     return `<div class="ft-bar">${segs}</div>` +
       `<div class="ft-best">até <b style="color:${best.color}">${best.name}</b>` +
-      `<span class="ft-best-pct">${bestPct < 1 ? bestPct.toFixed(1) : Math.round(bestPct)}%</span></div>`;
+      `<span class="ft-best-pct">${bestPct < 1 ? dec(bestPct, 1) : Math.round(bestPct)}%</span></div>`;
   },
 
   // Tooltip do tier: a tabela completa de chances, que é referência e não precisa estar na tela.
@@ -87,7 +87,7 @@ Object.assign(UI, {
       <div class="bc-icon" style="color:${r.color};font-size:34px">${this.gearIconHtml(item)}</div>
       <div>
         <div class="bc-rar" style="color:${r.color}">${r.name} · ${item.slot === 'arma' ? this.weaponTypeName(item) : slotName}</div>
-        <div class="bc-mult">+${Math.round(item.mult * 100)}% DPS</div>
+        <div class="bc-mult">+${Math.round(item.mult * 100)}% de dano</div>
         <div class="bc-aff">${affHtml}</div>
       </div>
     </div>`;

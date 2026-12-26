@@ -6,6 +6,7 @@
 // Uso no console de tests/sim.html:
 //   Sim.run({ minutes: 120 })            → relatório de uma run
 //   Sim.run({ minutes: 120, cps: 3 })    → com 3 cliques/s
+//   Sim.run({ minutes: 480, prestige: 1 }) → renasce quando a Essência a ganhar for 1× a que já tem
 //   Sim.paybacks()                       → tabela de payback de cada gerador no estado atual
 const Sim = {
 
@@ -120,6 +121,7 @@ const Sim = {
     Game._gearDirty = true;
 
     const log = [];
+    const prestiges = [];   // {min, gain, essence} de cada renascimento
     const phaseAt = {};
     const waveAt = [];
     let lastWave = 0, stallStart = null, worstStall = 0, worstStallAt = 0;
@@ -130,6 +132,15 @@ const Sim = {
       // clique manual (a lógica real mora em UI.init(); aqui reproduzimos o efeito no estado)
       for (let c = 0; c < cps * dt; c++) { Game.gainGold(Game.clickPower()); S.clicks++; }
       this.decide(opts);
+      if (opts.prestige && i % 30 === 0) {
+        const gain = Game.essenceGain();
+        if (gain >= Math.max(opts.firstGain || 5, S.essence * opts.prestige)) {
+          const wave = S.combat.maxWave;
+          Game.doPrestige();
+          prestiges.push({ min: Math.round(S.playTime / 60), gain, essence: S.essence, wave });
+          lastWave = 0; stallStart = null;
+        }
+      }
 
       const t = S.playTime;
       for (const p of PHASES) {
@@ -167,7 +178,7 @@ const Sim = {
       if (dur > worstStall) { worstStall = dur; worstStallAt = lastWave; }
     }
 
-    return { log, phaseAt, stalls, worstStall, worstStallAt, final: log[log.length - 1] };
+    return { log, prestiges, phaseAt, stalls, worstStall, worstStallAt, final: log[log.length - 1] };
   },
 
   // Tabela de payback por gerador no estado ATUAL (segundos pra a compra se pagar).

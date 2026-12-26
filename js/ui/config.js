@@ -60,7 +60,13 @@ Object.assign(UI, {
 
     const expBtn = this.el('button', 'cfg-btn', '📤 Exportar save');
     expBtn.onclick = () => {
-      this.showModal(`<h3>Exportar save</h3><textarea class="save-area" readonly>${exportSave()}</textarea><p><small>Copie e guarde este código.</small></p>`, true);
+      const m = this.showModal(`<h3>Exportar save</h3><textarea class="save-area" readonly>${exportSave()}</textarea><p><small>Guarde este código num lugar seu, como uma mensagem para você mesmo. Ele traz tudo de volta em qualquer aparelho.</small></p><button class="cfg-btn">Copiar código</button>`, true);
+      m.querySelector('.cfg-btn').onclick = () => {
+        m.querySelector('textarea').select();
+        const ok = document.execCommand('copy');   // navigator.clipboard não existe em file://, onde o .exe roda
+        if (ok) S.lastBackup = Date.now();
+        this.toast(ok ? 'Código copiado!' : 'Não deu para copiar sozinho: use Ctrl+C.', ok ? '#5fbf6b' : '#ff6b5e');
+      };
     };
     box.appendChild(expBtn);
 
@@ -70,12 +76,12 @@ Object.assign(UI, {
       m.querySelector('#imp-go').onclick = () => {
         const ok = importSave(m.querySelector('textarea').value);
         if (ok) location.reload();
-        else this.toast('Save inválido', '#ff6b5e');
+        else this.toast('Esse código não é um save válido. Confira se copiou inteiro.', '#ff6b5e');
       };
     };
     box.appendChild(impBtn);
 
-    const resetBtn = this.el('button', 'cfg-btn danger', '☠️ Resetar TUDO (apagar save)');
+    const resetBtn = this.el('button', 'cfg-btn danger', '☠️ Apagar tudo e recomeçar');
     resetBtn.onclick = () => {
       this.confirmModal('Apagar <b>todo o progresso</b>, incluindo essência e conquistas?<br><small>Isso não é prestígio. É o fim.</small>', () => {
         hardReset();
@@ -100,7 +106,7 @@ Object.assign(UI, {
   statsBox() {
     const st = this.el('div', 'stats-box');
     st.innerHTML = `<h3 class="section-title">Estatísticas</h3>
-      <div>Ouro total (todas as runs): <b>${fmt(S.allEarned)}</b></div>
+      <div>Ouro total (todas as jornadas): <b>${fmt(S.allEarned)}</b></div>
       <div>Cliques na moeda: <b>${fmt(S.clicks)}</b></div>
       <div>Monstros derrotados: <b>${fmt(S.combat.kills)}</b> · Chefes: <b>${fmt(S.combat.bossKills)}</b></div>
       <div>Maior onda: <b>${S.combat.maxWave}</b></div>

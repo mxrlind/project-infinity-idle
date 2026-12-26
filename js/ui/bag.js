@@ -63,10 +63,10 @@ Object.assign(UI, {
       <div class="bc-icon" style="color:${r.color}">${this.gearIconHtml(item)}${setDef ? ` <span class="chip-set">${setDef.icon}</span>` : ''}</div>
       <div class="bc-rar" style="color:${r.color}">${r.name}</div>
       <div class="bc-slot">${item.slot === 'arma' ? this.weaponTypeName(item) : slotName}</div>
-      <div class="bc-mult">+${Math.round(item.mult * 100)}% DPS</div>
+      <div class="bc-mult">+${Math.round(item.mult * 100)}% de dano</div>
       <div class="bc-aff">${affIcons || '—'}</div>
       <button class="bc-scrap" title="Desmanchar por materiais">♻️</button>`;
-    card.title = `${r.name} ${slotName}: +${Math.round(item.mult * 100)}% DPS`
+    card.title = `${r.name} ${slotName}: +${Math.round(item.mult * 100)}% de dano`
       + ((item.affixes && item.affixes.length) ? '\n' + item.affixes.map(a => this.affixLabel(a)).join('\n') : '')
       + (setDef ? `\n${setDef.icon} Conjunto: ${setDef.name}` : '')
       + (elDef ? `\n${elDef.icon} Elemento: ${elDef.name}` : '')

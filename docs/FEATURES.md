@@ -2,6 +2,9 @@
 
 Documentação completa de todas as funcionalidades implementadas, organizadas por sistema. Números e fórmulas refletem `js/data/` e `js/engine/` no estado atual do projeto.
 
+> Este documento usa os nomes técnicos do código. Na tela o jogador lê: DPS = dano, HP = vida, drop = item,
+> upgrade = melhoria, slot = vaga, run = jornada, NPC = morador, lore = história.
+
 ## Índice
 
 1. [Progressão por Fases](#1-progressão-por-fases)
@@ -222,7 +225,7 @@ Custo de cada nível = `custo_base × 1.9^nível_atual` (arredondado para cima).
 
 Disponível a partir da Fase 5 (500 Mi de ouro ganho na run).
 
-- **Ganho de Essência** = `⌊(ouro_ganho_na_run / 100 milhões)^0.45⌋`, ajustado por `+5%/nível` do talento *Transcendência*. Só é possível prestigiar com ganho ≥ 1 (ou seja, ouro_ganho_na_run ≥ 100 Mi).
+- **Ganho de Essência** = `⌊(ouro_ganho_na_run / 100 milhões)^0.45⌋`; acima de 100, `⌊√(100 × esse valor)⌋` (freio, `ESSENCE_GAIN_KNEE`); ajustado por `+5%/nível` do talento *Transcendência*. Só é possível prestigiar com ganho ≥ 1 (ou seja, ouro_ganho_na_run ≥ 100 Mi).
 - **Cada ponto de Essência dá +2% de produção global permanente**, empilhado com todos os outros multiplicadores.
 - **Ao prestigiar, é resetado**: ouro, geradores, upgrades, heróis, salas e recursos de madeira/pedra/ferro/energia/cristal.
 - **É mantido**: Essência, contador de prestígios, conquistas, talentos, conhecimento acumulado, fases já desbloqueadas, estatísticas de combate/tempo/cliques.

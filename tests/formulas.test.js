@@ -82,6 +82,21 @@ test('essenceGain: bate a fórmula ⌊(earned/1e8)^0.45⌋ exatamente em 1e10 ga
   assertEqual(Game.essenceGain(), expected);
 });
 
+test('essenceGain: o freio acima de 100 não dá degrau nem deixa o ganho disparar', () => {
+  S = defaultState();
+  let antes = 0;
+  for (let e = 8; e <= 40; e += 0.25) {
+    S.earned = Math.pow(10, e);
+    const g = Game.essenceGain();
+    assertTrue(g >= antes, `ganho caiu em 1e${e}`);
+    antes = g;
+  }
+  S.earned = 1e8 * Math.pow(100, 1 / 0.45) * 1.001;    // no joelho
+  assertEqual(Game.essenceGain(), 100);
+  S.earned = 2.2e18;                                    // era ~45 mil
+  assertTrue(Game.essenceGain() < 3000);
+});
+
 test('essenceGain: dobrar o ouro ganho NÃO dobra a essência (expoente 0.45 achata a curva)', () => {
   S = defaultState();
   S.earned = 1e10;
@@ -1028,6 +1043,14 @@ test('Guilda: save adulterado é normalizado em vez de quebrar a aba', () => {
   assertEqual(g.exps[0].loot.gold, undefined);
   assertTrue(Number.isFinite(g.exps[0].until) && g.exps[0].relic <= 1 && g.exps[0].renown <= 15);
   assertEqual(JSON.stringify(Game.sanitizeGuild(undefined)), JSON.stringify(defaultState().guild), 'save antigo, sem guilda');
+});
+
+test('Números que o jogador lê saem em português', () => {
+  assertEqual(fmt(3270), '3,27 mil');
+  assertEqual(fmt(999999), '1,00 Mi');
+  assertEqual(fmtMult(1.5), '×1,5');
+  assertEqual(fmtTime(1200), '20m');
+  assertEqual(fmtTime(3725), '1h 2m');
 });
 
 test('Save danificado volta para a última cópia boa em vez de zerar o jogo', () => {

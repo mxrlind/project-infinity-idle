@@ -33,8 +33,8 @@ Object.assign(Game, {
       equip:        { name: 'Equipamentos', icon: '🛡️', have: countDefs(S.codex.gearSets, GEAR_SETS),         total: GEAR_SETS.length },
       reliquias:    { name: 'Relíquias',    icon: '🏺', have: countDefs(S.relics.owned, RELICS),               total: RELICS.length },
       eventos:      { name: 'Eventos',      icon: '🎪', have: countDefs(S.codex.events, WORLD_EVENTS),         total: WORLD_EVENTS.length },
-      npcs:         { name: 'NPCs',         icon: '🏘️', have: npcMaxed,                                       total: NPCS.length },
-      lore:         { name: 'Lore',         icon: '📖', have: countDefs(S.codex.lore, LORE_ITEMS),             total: LORE_ITEMS.length },
+      npcs:         { name: 'Moradores',         icon: '🏘️', have: npcMaxed,                                       total: NPCS.length },
+      lore:         { name: 'Histórias',         icon: '📖', have: countDefs(S.codex.lore, LORE_ITEMS),             total: LORE_ITEMS.length },
       mascotes:     { name: 'Mascotes',     icon: '🐾', have: Object.keys(S.pets.owned).length,                total: PETS.length },
       monstros:     { name: 'Monstros',     icon: '👹', have: countDefs(S.codex.monsters, MONSTER_CODEX),     total: MONSTER_CODEX.length },
     };

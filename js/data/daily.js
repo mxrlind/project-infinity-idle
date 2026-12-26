@@ -42,7 +42,7 @@ const DAILY_GOALS = [
   { id: 'marketbuy', icon: '🛒', type: 'marketbuy', n: [150, 450], reward: 35,
     label: (n) => `Comprar ${fmt(n)} unidades no Mercado`, req: (S) => !!(S.research.done && S.research.done.comercio) },
   { id: 'request',  icon: '🗒️', type: 'request',  n: [1, 3],     reward: 40,
-    label: (n) => `Entregar ${fmt(n)} pedido${n > 1 ? 's' : ''} de NPC`, req: (S) => !!(S.research.done && S.research.done.cidade) },
+    label: (n) => `Entregar ${fmt(n)} pedido${n > 1 ? 's' : ''} de morador`, req: (S) => !!(S.research.done && S.research.done.cidade) },
   { id: 'build',    icon: '🏗️', type: 'build',    n: [2, 5],     reward: 35,
     label: (n) => `Subir ${fmt(n)} ${n > 1 ? 'níveis' : 'nível'} de sala ou Árvore do Mundo`, req: (S) => S.unlocked.base },
 ];

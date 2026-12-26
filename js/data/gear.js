@@ -39,8 +39,8 @@ const FORGE_TIERS_BY_ID = byId(FORGE_TIERS);
 //   scope 'hero'   → afeta só o herói que porta o item (aplicado em heroGearMult)
 //   scope 'global' → agregado em cache (Game.gearBonus) e aplicado uma vez no sistema correspondente
 const FORGE_AFFIXES = [
-  { type: 'dps',  name: 'Afiada',     icon: '⚔️', scope: 'hero',   min: 0.06, max: 0.14, tip: 'DPS deste herói' },
-  { type: 'team', name: 'Estandarte', icon: '🚩', scope: 'global', min: 0.03, max: 0.08, tip: 'DPS de todo o time' },
+  { type: 'dps',  name: 'Afiada',     icon: '⚔️', scope: 'hero',   min: 0.06, max: 0.14, tip: 'dano deste herói' },
+  { type: 'team', name: 'Estandarte', icon: '🚩', scope: 'global', min: 0.03, max: 0.08, tip: 'dano de todo o time' },
   { type: 'gold', name: 'Cobiça',     icon: '💰', scope: 'global', min: 0.05, max: 0.12, tip: 'ouro por abate' },
   { type: 'crit', name: 'Letal',      icon: '🎯', scope: 'global', min: 0.04, max: 0.10, tip: 'chance de crítico (×3) ao clicar no inimigo' },
   { type: 'mat',  name: 'Garimpo',    icon: '⛏️', scope: 'global', min: 0.06, max: 0.15, tip: 'chance de material por abate' },
@@ -62,7 +62,7 @@ const FORGE_INVENTORY_CAP = 24; // teto de cartas na Bolsa (evita acúmulo infin
 const GEAR_SETS = [
   { id: 'dragao',  name: 'Conjunto Dragão',  icon: '🐉', bonus2: { dps: 0.20 },  bonus4: { special: 'burn',      dps: 0.15 }, desc4: 'Ataques causam queimadura (dano contínuo extra)' },
   { id: 'sombrio', name: 'Conjunto Sombrio', icon: '🌑', bonus2: { crit: 0.08 }, bonus4: { special: 'lifesteal', crit: 0.06 }, desc4: 'Roubo de vida: abates curam levemente o combate' },
-  { id: 'golem',   name: 'Conjunto Golem',   icon: '🗿', bonus2: { team: 0.10 }, bonus4: { special: 'armorpen',  team: 0.08 }, desc4: 'DPS do time ignora armadura de chefes blindados' },
+  { id: 'golem',   name: 'Conjunto Golem',   icon: '🗿', bonus2: { team: 0.10 }, bonus4: { special: 'armorpen',  team: 0.08 }, desc4: 'Dano do time ignora armadura de chefes blindados' },
 ];
 const GEAR_SETS_BY_ID = byId(GEAR_SETS);
 
@@ -77,11 +77,11 @@ const ELEMENTS_BY_ID = byId(ELEMENTS);
 
 // afixos elementais: mesma forma dos FORGE_AFFIXES (scope 'hero'), mas guardam `element` pra colorir o chip
 const FORGE_ELEMENT_AFFIXES = [
-  { type: 'dps', element: 'fogo',    name: 'Flamejante', icon: '🔥', scope: 'hero', min: 0.05, max: 0.12, tip: 'DPS deste herói (Fogo)' },
-  { type: 'dps', element: 'gelo',    name: 'Glacial',    icon: '❄️', scope: 'hero', min: 0.05, max: 0.12, tip: 'DPS deste herói (Gelo)' },
-  { type: 'dps', element: 'raio',    name: 'Fulminante', icon: '⚡', scope: 'hero', min: 0.05, max: 0.12, tip: 'DPS deste herói (Raio)' },
-  { type: 'dps', element: 'sagrado', name: 'Radiante',   icon: '✨', scope: 'hero', min: 0.05, max: 0.12, tip: 'DPS deste herói (Sagrado)' },
-  { type: 'dps', element: 'sombra',  name: 'Umbrio',     icon: '🌑', scope: 'hero', min: 0.05, max: 0.12, tip: 'DPS deste herói (Sombra)' },
+  { type: 'dps', element: 'fogo',    name: 'Flamejante', icon: '🔥', scope: 'hero', min: 0.05, max: 0.12, tip: 'dano deste herói (Fogo)' },
+  { type: 'dps', element: 'gelo',    name: 'Glacial',    icon: '❄️', scope: 'hero', min: 0.05, max: 0.12, tip: 'dano deste herói (Gelo)' },
+  { type: 'dps', element: 'raio',    name: 'Fulminante', icon: '⚡', scope: 'hero', min: 0.05, max: 0.12, tip: 'dano deste herói (Raio)' },
+  { type: 'dps', element: 'sagrado', name: 'Radiante',   icon: '✨', scope: 'hero', min: 0.05, max: 0.12, tip: 'dano deste herói (Sagrado)' },
+  { type: 'dps', element: 'sombra',  name: 'Umbrio',     icon: '🌑', scope: 'hero', min: 0.05, max: 0.12, tip: 'dano deste herói (Sombra)' },
 ];
 
 const GEAR_SET_DROP_CHANCE = 0.35; // ao dropar/forjar um item, chance de vir de um set (senão item "solto")
@@ -100,46 +100,46 @@ const RELIC_SLOTS = 3;
 
 const RELICS = [
   { id: 'ampulheta',    name: 'Ampulheta Rachada',  icon: '⏳', rarity: 4,
-    desc: '+40% velocidade de pesquisa · eventos 30% mais raros',
+    desc: '+40% de velocidade de pesquisa · eventos 30% mais raros',
     effects: { research: 1.40, eventFreq: 0.70 } },
   { id: 'olho_dragao',  name: 'Olho do Dragão',     icon: '🐲', rarity: 5,
-    desc: 'Chefes têm +400% HP, mas a chance de drop dobra',
+    desc: 'Chefes têm +400% de vida, mas a chance de item dobra',
     effects: { bossHp: 5.0, drop: 0.35 } },
   { id: 'coroa_quebrada', name: 'Coroa Quebrada',   icon: '👑', rarity: 5,
-    desc: '+80% produção de ouro · heróis custam +100% para contratar/subir nível',
+    desc: '+80% de produção de ouro · heróis custam +100% para contratar/subir nível',
     effects: { gold: 1.80, heroCost: 2.0 } },
   { id: 'martelo_titan', name: 'Martelo do Titã',   icon: '🔨', rarity: 4,
-    desc: '+60% DPS do time · geradores custam +50%',
+    desc: '+60% de dano do time · geradores custam +50%',
     effects: { dps: 1.60, genCost: 1.50 } },
   { id: 'anel_avareza', name: 'Anel da Avareza',    icon: '💍', rarity: 3,
-    desc: '+35% chance de drop de equipamento · ouro por abate −20%',
+    desc: '+35% de chance de achar equipamento · ouro por abate −20%',
     effects: { drop: 0.35, killGold: 0.80 } },
   { id: 'lente_colecionador', name: 'Lente do Colecionador', icon: '🔍', rarity: 3,
-    desc: '+30% coleta de materiais · produção de ouro −15%',
+    desc: '+30% de coleta de materiais · produção de ouro −15%',
     effects: { material: 1.30, gold: 0.85 } },
   { id: 'grimorio_proibido', name: 'Grimório Proibido', icon: '📕', rarity: 4,
-    desc: '+50% ganho de Essência · produção de ouro −25%',
+    desc: '+50% de ganho de Essência · produção de ouro −25%',
     effects: { essence: 1.50, gold: 0.75 } },
   { id: 'bussola_perdida', name: 'Bússola Perdida', icon: '🧭', rarity: 3,
-    desc: 'Salas da Base custam −20% · DPS do time −15%',
+    desc: 'Salas da Base custam −20% · dano do time −15%',
     effects: { roomCost: 0.80, dps: 0.85 } },
   { id: 'colar_vazio', name: 'Colar do Vazio',      icon: '🖤', rarity: 5,
-    desc: '+150% ouro por abate · chefes têm +200% HP',
+    desc: '+150% de ouro por abate · chefes têm +200% de vida',
     effects: { killGold: 2.50, bossHp: 3.0 } },
   { id: 'pena_anjo', name: 'Pena de Anjo',          icon: '🪶', rarity: 4,
     desc: 'Eventos mundiais e moedas douradas o dobro da frequência · produção de ouro −10%',
     effects: { eventFreq: 2.0, gold: 0.90 } },
   { id: 'corrente_partida', name: 'Corrente Partida', icon: '⛓️', rarity: 3,
-    desc: 'Heróis custam −30% para contratar/subir nível · DPS do time −10%',
+    desc: 'Heróis custam −30% para contratar/subir nível · dano do time −10%',
     effects: { heroCost: 0.70, dps: 0.90 } },
   { id: 'cinzas_fenix', name: 'Cinzas de Fênix',    icon: '🔥', rarity: 5,
-    desc: '+60% ganho de Essência · geradores custam +80%',
+    desc: '+60% de ganho de Essência · geradores custam +80%',
     effects: { essence: 1.60, genCost: 1.80 } },
   { id: 'selo_rachado', name: 'Selo Rachado',       icon: '🩸', rarity: 4,
-    desc: '+45% DPS do time · pesquisa 25% mais lenta',
+    desc: '+45% de dano do time · pesquisa 25% mais lenta',
     effects: { dps: 1.45, research: 0.75 } },
   { id: 'moeda_destino', name: 'Moeda do Destino',  icon: '🪙', rarity: 3,
-    desc: '+35% produção de ouro e ouro por abate · chance de drop −20%',
+    desc: '+35% de produção de ouro e ouro por abate · chance de item −20%',
     effects: { gold: 1.35, killGold: 1.35, drop: -0.15 } },
 ];
 const RELICS_BY_ID = byId(RELICS);

@@ -22,7 +22,7 @@ EXTRA = {
     'essencia': ('tabs/prestige.png', FULL), 'medalha': ('tabs/ach.png', FULL), 'cadeado': ('tabs/locked.png', FULL),
     'arvore': ('tabs/talents.png', FULL), 'estrela': ('hero-icons/sera.jpg', (.14, .12, .86, .84)),
     'orbe': ('hero-icons/magnus.jpg', (.14, .1, .86, .82)), 'pomba': ('hero-icons/orin.jpg', (.1, .1, .9, .9)),
-    'fenix': ('pets/fenix.jpg', FULL), 'demonio': ('enemies/boss.png', (.12, 0, .88, .76)),
+    'fenix': ('pets/fenix.jpg', FULL), 'demonio': ('enemies/boss.webp', (.12, 0, .88, .76)),
     'aldric': ('heroes/magnus.jpg', (.12, .02, .88, .6)), 'furia': ('heroes/thora.jpg', (.15, .03, .85, .55)),
     'mercado': ('gens/mercado.jpg', FULL), 'banco': ('gens/banco.jpg', FULL), 'torre': ('gens/torre.jpg', FULL),
     'portal_azul': ('gens/portal.jpg', FULL), 'templo_ouro': ('gens/templo.jpg', FULL),

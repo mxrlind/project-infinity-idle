@@ -15,9 +15,9 @@ Object.assign(UI, {
     box.appendChild(this.el('h2', 'prestige-title ascension-title', 'Ascensão'));
     box.appendChild(this.el('p', 'prestige-text',
       `Transcenda o próprio Prestígio: reinicia <b>Essência e Prestígios</b> (junto com ouro, geradores, heróis e base) — mas concede <b>Pontos de Ascensão</b>, permanentes mesmo entre ascensões.<br><br>
-       Cada ⬟ concede <b>+${Math.round(ASCENSION_BONUS_PER_POINT * 100)}% de produção, DPS e ganho de Essência para sempre</b>.`));
+       Cada ⬟ concede <b>+${Math.round(ASCENSION_BONUS_PER_POINT * 100)}% de produção, dano e ganho de Essência para sempre</b>.`));
     box.appendChild(this.el('div', 'prestige-current',
-      `Pontos de Ascensão: <b>⬟ ${fmt(S.layers.ascPoints)}</b> (bônus ×${Game.ascMult().toFixed(2)}) — Ascensões: ${S.layers.ascensions}`));
+      `Pontos de Ascensão: <b>⬟ ${fmt(S.layers.ascPoints)}</b> (bônus ×${dec(Game.ascMult(), 2)}) — Ascensões: ${S.layers.ascensions}`));
 
     if (!unlocked) {
       box.appendChild(this.el('div', 'prestige-hint',
@@ -40,7 +40,7 @@ Object.assign(UI, {
       };
       box.appendChild(btn);
       box.appendChild(this.el('div', 'prestige-hint',
-        `Essência atual: ${fmt(S.essence)} — a Ascensão cresce de forma sublinear com a Essência acumulada (expoente 0.5, mínimo ${ASCENSION_ESSENCE_REQ} essência).`));
+        `Essência atual: ${fmt(S.essence)} — para dobrar os Pontos de Ascensão é preciso juntar quatro vezes mais Essência. O mínimo é ${ASCENSION_ESSENCE_REQ}.`));
     }
     c.appendChild(box);
   },

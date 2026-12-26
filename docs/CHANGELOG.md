@@ -2,6 +2,52 @@
 
 ## Não lançado
 
+### 1.2.1: revisão de cada detalhe (2026-12-26)
+
+**Correções**
+- **Celular: o fim de cada tela ficava cortado.** A altura era fixa (`100vh - 57px`) e ignorava a barra
+  de endereço e a segunda linha do topo. Agora o `body` é uma coluna com a altura visível (`100dvh`).
+- **Celular deitado:** sobravam 40px para jogar. Ouro e moeda foram para uma coluna ao lado.
+- O X das janelas tinha 13×21px; agora tem 44×44.
+- Descrição de conquista e de mascote bloqueados quase não se lia (contraste 2,0).
+- "As Quatro Estações" aparecia como a conquista mais próxima no primeiro minuto de jogo.
+
+**Textos**
+- Números em português: `3,27 mil`, não `3.27 K`. Todo decimal passa por `dec()` ou `num()`.
+- Um vocabulário só: dano (DPS), vida (HP), item (drop), melhoria (upgrade), vaga (slot), jornada (run),
+  morador (NPC), história (lore), jogo fechado (offline). O código e os docs mantêm os nomes técnicos.
+- Prestígio, Ascensão e Árvore do Mundo explicados sem fórmula.
+
+**Melhorias**
+- Gerador ainda não comprado diz quanto rende; uma silhueta mostra o próximo e quando ele aparece.
+- Metas do dia com números redondos.
+- Campo de Batalha 2×2 no celular; ícones das abas do mesmo tamanho.
+- "Copiar código" ao exportar, e um lembrete quinzenal de guardar cópia.
+- Teclado: o foco aparece, entra na janela aberta e volta ao fechar.
+- Inimigos em WebP: 2,5 MB viraram 0,5 MB. Cores repetidas no CSS viraram variáveis.
+
+**Equilíbrio**
+- Freio no ganho de Essência acima de 100 por renascimento (√ do excedente). Por volta de 2h de jogo todos
+  os geradores destravam juntos e o ouro salta ~300×; os renascimentos viravam avalanche. No simulador
+  (1 clique/s, renasce ao dobrar), nas primeiras 2h45:
+
+  | | Antes | Agora |
+  |---|---|---|
+  | Menor intervalo entre renascimentos | 2 min | 5 min |
+  | Maior salto de Essência de uma vez | ×4,8 | ×2,7 |
+  | Essência acumulada | 39 milhões | 9,4 mil |
+  | Segurar o 1º renascimento por 3h (2,2e18 de ouro) | ×1.350 | ×64 |
+
+  O bônus por ponto não mudou: ninguém perde a Essência que já tem.
+- `Sim.run({ prestige: 1 })` agora renasce sozinho e devolve `prestiges`.
+
+**Fontes no jogo.** As três fontes (cerca de 200 KB, licença OFL) saíram do Google Fonts: o .exe fica igual
+sem internet, e abrir o jogo não faz nenhum pedido a outro site.
+
+**Avisos bloqueavam o clique** no botão que estivesse embaixo por quase 4 segundos. Agora o clique passa.
+
+Testes 87→**89**.
+
 ### 1.2.0: ícones pintados e polimento para o lançamento (2026-12-26)
 
 - **Os emojis saíram da tela.** Uma folha única com 163 artes pintadas cobre os 237 emojis do código.

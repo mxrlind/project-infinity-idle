@@ -3,7 +3,7 @@
    =================================================================== */
 
 /* ---- abas com ícone emoji (novas abas da expansão) ---- */
-.tab-emo { font-size: 16px; line-height: 1; vertical-align: -2px; }
+.tab-emo .ico { width: 20px; height: 20px; margin: 0; }
 
 /* ---- widget do Mundo (painel esquerdo) ---- */
 #world-box {
@@ -21,7 +21,7 @@
 .world-sky { font-size: 15px; }
 .world-season { color: var(--gold); }
 .world-day { color: var(--text-dim); margin-left: auto; font-family: var(--font-num); font-size: 11px; }
-.world-weather { margin-top: 4px; color: #4fa8d8; font-size: 12px; }
+.world-weather { margin-top: 4px; color: var(--blue); font-size: 12px; }
 .world-forecast { margin-top: 3px; color: var(--text-dim); font-size: 11px; font-style: italic; }
 .cal-list { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
 .cal-row { font-size: 13px; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,.03); }
@@ -48,7 +48,8 @@
   display: flex; flex-direction: column; gap: 6px;
 }
 .pet-card.pet-active { box-shadow: 0 0 14px rgba(232,163,61,.18); }
-.pet-card.pet-locked { opacity: .55; align-items: center; text-align: center; justify-content: center; min-height: 160px; }
+.pet-card.pet-locked .pet-icon { opacity: .45; }
+.pet-card.pet-locked { align-items: center; text-align: center; justify-content: center; min-height: 160px; }
 .pet-head { display: flex; align-items: center; gap: 10px; }
 .pet-icon { font-size: 34px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
 .pet-portrait {
@@ -65,7 +66,7 @@
 .pet-bonus { font-size: 12px; color: var(--text); }
 .pet-actions { display: flex; gap: 6px; margin-top: 4px; }
 .pet-actions .buy-btn { flex: 1; }
-.pet-actions .cfg-btn { flex: 1; margin: 0; font-size: 12px; padding: 6px; }
+.pet-actions .cfg-btn { flex: 1; margin: 0; font-size: 12px; padding: 6px; text-align: center; }
 
 /* ---- Pesquisa ---- */
 .rq-box { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
@@ -136,9 +137,9 @@
 
 /* Pesquisa 2.0 (#5): ramos exclusivos */
 .research-card.rc-branch, .talent-card.rc-branch { border-color: rgba(255,107,94,0.35); }
-.rc-branch-tag { font-size: 11px; color: #ff8f6b; font-weight: 700; letter-spacing: 0.02em; }
+.rc-branch-tag { font-size: 11px; color: var(--ember-hi); font-weight: 700; letter-spacing: 0.02em; }
 .research-card.rc-locked { opacity: 0.55; border-color: var(--border); background: rgba(0,0,0,0.15); }
-.rc-lock-note { font-size: 12px; color: #ff8f6b; }
+.rc-lock-note { font-size: 12px; color: var(--ember-hi); }
 
 /* ---- Mercado ---- */
 .market-list { display: flex; flex-direction: column; gap: 10px; }
@@ -457,7 +458,7 @@
 .daily-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-hi)); transition: width 0.4s ease; }
 .daily-action { flex: 0 0 auto; }
 .daily-prog { font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
-.daily-check { color: #5fbf6b; font-size: 14px; }
+.daily-check { color: var(--green); font-size: 14px; }
 .daily-claim, .daily-bonus {
   border: 1px solid var(--border-hi); border-radius: 6px;
   background: rgba(232, 163, 61, 0.14); color: var(--gold);

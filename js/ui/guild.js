@@ -78,7 +78,7 @@ Object.assign(UI, {
       row.innerHTML = `<div class="guild-trip-info">
           <div class="guild-name">${def.icon} ${def.name}</div>
           <div class="guild-text">${this.lootHtml(e.loot)} · +${fmt(e.renown)} renome</div>
-          <div class="guild-text dim">${e.heroes.map(id => HEROES_BY_ID[id].name).join(', ') || 'Veteranos da run anterior'}</div>
+          <div class="guild-text dim">${e.heroes.map(id => HEROES_BY_ID[id].name).join(', ') || 'Veteranos da jornada anterior'}</div>
           <div class="guild-bar"><div></div></div>
         </div>`;
       const btn = this.el('button', done ? 'buy-btn afford' : 'cfg-btn', done ? 'Coletar' : 'Chamar de volta');
@@ -136,7 +136,7 @@ Object.assign(UI, {
         <div class="guild-text dim">${def.desc}</div>
         <div class="guild-text">Até <b>${def.party}</b> herói${def.party > 1 ? 's' : ''} · melhor com ${roles}</div>
         <div class="guild-text guild-loot"></div>
-        ${def.buff ? `<div class="guild-text">${def.icon} ${def.buff.name}: produção ×${def.buff.prod} por ${fmtTime(def.buff.dur)}</div>` : ''}
+        ${def.buff ? `<div class="guild-text">${def.icon} ${def.buff.name}: produção ${fmtMult(def.buff.prod)} por ${fmtTime(def.buff.dur)}</div>` : ''}
         ${def.relic ? `<div class="guild-text">🏺 <b>${Math.round(def.relic * q * 100)}%</b> de chance de relíquia</div>` : ''}`;
       const btn = this.el('button', 'buy-btn');
       btn.onclick = () => {

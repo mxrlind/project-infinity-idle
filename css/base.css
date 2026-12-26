@@ -14,6 +14,11 @@
   --ember: #ff6b5e;
   --arcane: #8f6fd8;
   --green: #5fbf6b;
+  --green-hi: #5fd97a;
+  --blue: #4fa8d8;
+  --violet: #a97ce8;
+  --violet-hi: #b06fd8;
+  --ember-hi: #ff8f6b;
   --font-display: 'Grenze Gotisch', serif;
   --font-body: 'Alegreya Sans', sans-serif;
   --font-num: 'JetBrains Mono', monospace;
@@ -24,6 +29,8 @@
 html, body { height: 100%; }
 
 body {
+  /* coluna com a altura visível de verdade: dvh desconta a barra de endereço do celular */
+  display: flex; flex-direction: column; height: 100vh; height: 100dvh;
   background:
     radial-gradient(1200px 600px at 70% -10%, rgba(143, 111, 216, var(--arcane-glow, 0.08)), transparent 60%),
     radial-gradient(900px 500px at 10% 110%, rgba(232, 163, 61, 0.06), transparent 60%),

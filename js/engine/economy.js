@@ -63,7 +63,7 @@ Object.assign(Game, {
     let base = 1;
     for (const u of UPGRADES_BY_TYPE.click) if (S.upgrades[u.id]) base *= u.mult;
     base *= 1 + 0.25 * this.talentLvl('maos');
-    base *= 1 + 0.02 * S.essence;
+    base *= this.essenceMult();
     let pct = 0;
     for (const u of UPGRADES_BY_TYPE.clickProd) if (S.upgrades[u.id]) pct += u.pct;
     base += this.goldPerSec() * pct;
@@ -142,7 +142,7 @@ Object.assign(Game, {
     if (!u || S.upgrades[upId] || S.gold < u.cost) return false;
     S.gold -= u.cost;
     S.upgrades[upId] = true;
-    UI.log(`${u.icon} Upgrade: <b>${u.name}</b> — ${u.desc}`);
+    UI.log(`${u.icon} Melhoria: <b>${u.name}</b> — ${u.desc}`);
     Sound.play('upgrade');
     UI.dirty.prod = true;
     return true;

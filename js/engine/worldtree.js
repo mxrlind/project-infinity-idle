@@ -67,7 +67,7 @@ Object.assign(Game, {
     if (!grown) return false;
     this.dailyEvent('build', grown);   // Metas do Dia (AUDIT D7) — mesmo tipo de subir nível de sala
     Sound.play('upgrade');
-    UI.log(`🌳 <b>Árvore do Mundo</b> cresce ${grown > 1 ? grown + ' níveis' : '1 nível'}, agora nível <b>${S.worldTree.level}</b> (bônus ×${this.worldTreeMult().toFixed(2)}).`);
+    UI.log(`🌳 <b>Árvore do Mundo</b> cresce ${grown > 1 ? grown + ' níveis' : '1 nível'}, agora nível <b>${S.worldTree.level}</b> (bônus ×${dec(this.worldTreeMult(), 2)}).`);
     if (lastGift) {
       UI.log(`${lastGift.stage.icon} A Árvore floresce em <b>${lastGift.stage.name}</b>! +${lastGift.gift} ⬟ Pontos de Ascensão de bônus.`);
       UI.toast(`${lastGift.stage.icon} Árvore: ${lastGift.stage.name}!`, '#5fd97a', true);

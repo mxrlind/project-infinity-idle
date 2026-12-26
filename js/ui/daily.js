@@ -54,8 +54,8 @@ Object.assign(UI, {
     }).join('');
 
     const selo = streak > 0
-      ? `<span class="daily-streak" title="Recompensas ×${Game.dailyStreakMult().toFixed(1)} — cresce ${Math.round(DAILY_STREAK_BONUS * 100)}% por dia seguido, até ${DAILY_STREAK_MAX} dias"
-           aria-label="Sequência de ${streak} dia${streak > 1 ? 's' : ''} seguidos, recompensas multiplicadas por ${Game.dailyStreakMult().toFixed(1)}">🔥 ${streak}d</span>`
+      ? `<span class="daily-streak" title="Recompensas ×${dec(Game.dailyStreakMult(), 1)} — cresce ${Math.round(DAILY_STREAK_BONUS * 100)}% por dia seguido, até ${DAILY_STREAK_MAX} dias"
+           aria-label="Sequência de ${streak} dia${streak > 1 ? 's' : ''} seguidos, recompensas multiplicadas por ${dec(Game.dailyStreakMult(), 1)}">🔥 ${streak}d</span>`
       : '';
 
     const bonus = podeBonus

@@ -49,7 +49,7 @@ const NPCS = [
   { id: 'colecionador', name: 'Silas',  title: 'Colecionador', icon: '🧐',
     story: 'Compra relíquias que ninguém entende e paga com histórias que ninguém confere.',
     lines: ['Isso pertence a um museu. O meu.', 'Toda relíquia tem dono. Eu, geralmente.', 'O passado está em promoção.'],
-    perk: 'Relíquias trocadas revelam fragmentos de lore (e 3 delas atraem um Dragão 🐉)' },
+    perk: 'Relíquias trocadas revelam fragmentos da história (e 3 delas atraem um Dragão 🐉)' },
 ];
 const NPCS_BY_ID = byId(NPCS);
 

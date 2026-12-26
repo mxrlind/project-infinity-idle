@@ -8,25 +8,25 @@
 // o texto E a fórmula em dois arquivos — agora só existe um lugar.
 const ROOMS = [
   { id: 'serraria',   name: 'Serraria',    icon: '🪵', perLevel: { madeira: 2 },
-    get desc() { return `+${this.perLevel.madeira} madeira/s por nível`; },
+    get desc() { return `+${num(this.perLevel.madeira)} madeira/s por nível`; },
     baseCost: { gold: 50e3 }, costMult: 1.7 },
   { id: 'mina_r',     name: 'Mina Profunda', icon: '⛰️', perLevel: { pedra: 1.5, ferro: 0.5, cristal: 0.02 },
-    get desc() { return `+${this.perLevel.pedra} pedra/s e +${this.perLevel.ferro} ferro/s por nível — e +${this.perLevel.cristal} cristal/s a partir do nível ${CRYSTAL_MINE_LEVEL}`; },
+    get desc() { return `+${num(this.perLevel.pedra)} pedra/s e +${num(this.perLevel.ferro)} ferro/s por nível — e +${num(this.perLevel.cristal)} cristal/s a partir do nível ${CRYSTAL_MINE_LEVEL}`; },
     baseCost: { gold: 120e3, madeira: 50 }, costMult: 1.7 },
   { id: 'gerador',    name: 'Gerador',     icon: '⚡', perLevel: { energia: 1, prodPct: 0.08 },
-    get desc() { return `+${this.perLevel.energia} energia/s e +${Math.round(this.perLevel.prodPct * 100)}% produção das salas por nível`; },
+    get desc() { return `+${num(this.perLevel.energia)} energia/s e +${Math.round(this.perLevel.prodPct * 100)}% de produção das salas por nível`; },
     baseCost: { gold: 400e3, madeira: 120, pedra: 80 }, costMult: 1.8 },
   { id: 'lab',        name: 'Laboratório', icon: '🧪', perLevel: { conhecimento: 0.2 },
-    get desc() { return `+${this.perLevel.conhecimento} conhecimento/s por nível (para Talentos)`; },
+    get desc() { return `+${num(this.perLevel.conhecimento)} conhecimento/s por nível (para Talentos)`; },
     baseCost: { gold: 1e6, pedra: 150, ferro: 40 }, costMult: 1.8 },
   { id: 'quartel',    name: 'Quartel',     icon: '🏰', perLevel: { dpsPct: 0.10 },
-    get desc() { return `+${Math.round(this.perLevel.dpsPct * 100)}% de DPS dos heróis por nível`; },
+    get desc() { return `+${Math.round(this.perLevel.dpsPct * 100)}% de dano dos heróis por nível`; },
     baseCost: { gold: 800e3, madeira: 200, ferro: 60 }, costMult: 1.75 },
   { id: 'biblioteca', name: 'Biblioteca',  icon: '📚', perLevel: { conhecimentoPct: 0.15 },
     get desc() { return `+${Math.round(this.perLevel.conhecimentoPct * 100)}% de conhecimento por nível`; },
     baseCost: { gold: 2.5e6, madeira: 300, pedra: 200 }, costMult: 1.8 },
   { id: 'oficina',    name: 'Oficina',     icon: '🔧', perLevel: { dropPct: 0.05, gearPct: 0.10 },
-    get desc() { return `+${Math.round(this.perLevel.dropPct * 100)}% chance de drop e +${Math.round(this.perLevel.gearPct * 100)}% poder de equipamentos por nível`; },
+    get desc() { return `+${Math.round(this.perLevel.dropPct * 100)}% de chance de item e +${Math.round(this.perLevel.gearPct * 100)}% de poder de equipamentos por nível`; },
     baseCost: { gold: 5e6, ferro: 120 }, costMult: 1.8 },
   { id: 'cofre',      name: 'Cofre-Forte', icon: '💰', perLevel: { goldPct: 0.06 },
     get desc() { return `+${Math.round(this.perLevel.goldPct * 100)}% de produção de ouro por nível`; },
@@ -34,10 +34,10 @@ const ROOMS = [
   // ---- Edifícios avançados (Fase da Base viva) ----
   { id: 'mercado',    name: 'Mercado',     icon: '🏪', desc: 'Renda de ouro PASSIVA por nível: cresce com sua maior onda, até dobrar a produção dos geradores', baseCost: { gold: 6e6, madeira: 250 },       costMult: 1.8 },
   { id: 'templo',     name: 'Templo',      icon: '⛩️', perLevel: { globalPct: 0.04 },
-    get desc() { return `+${Math.round(this.perLevel.globalPct * 100)}% de produção GLOBAL por nível (buff da Base)`; },
+    get desc() { return `+${Math.round(this.perLevel.globalPct * 100)}% de produção GLOBAL por nível (bônus da Base)`; },
     baseCost: { gold: 25e6, pedra: 600, cristal: 3 }, costMult: 1.9 },
   { id: 'torre',      name: 'Torre Arcana', icon: '🗼', perLevel: { magicDpsPct: 0.08 },
-    get desc() { return `+${Math.round(this.perLevel.magicDpsPct * 100)}% de DPS mágico do time por nível`; },
+    get desc() { return `+${Math.round(this.perLevel.magicDpsPct * 100)}% de dano mágico do time por nível`; },
     baseCost: { gold: 40e6, ferro: 400, cristal: 5 }, costMult: 1.9 },
   { id: 'arena',      name: 'Arena',       icon: '🏟️', perLevel: { bossGoldPct: 0.12, bossTimeSec: 2 },
     get desc() { return `+${Math.round(this.perLevel.bossGoldPct * 100)}% de ouro de chefes e +${this.perLevel.bossTimeSec}s no tempo de chefe por nível`; },
@@ -71,7 +71,7 @@ const BASE_GRID_ROWS = 4;           // 16 células para 13 salas + 3 vagas para 
 // adjacentes na grade, elas ativam um bônus que escala com o MENOR nível entre as duas.
 // `type` define onde o bônus entra no motor (ver Game.synergyBonuses).
 const ROOM_SYNERGIES = [
-  { a: 'quartel',    b: 'oficina',    type: 'dps',       per: 0.04, icon: '⚔️', name: 'Arsenal',           short: '+DPS dos heróis' },
+  { a: 'quartel',    b: 'oficina',    type: 'dps',       per: 0.04, icon: '⚔️', name: 'Arsenal',           short: '+dano dos heróis' },
   { a: 'gerador',    b: 'lab',        type: 'knowledge', per: 0.05, icon: '🔌', name: 'Rede Elétrica',      short: '+Conhecimento/s' },
   { a: 'lab',        b: 'biblioteca', type: 'knowledge', per: 0.05, icon: '🎓', name: 'Academia',           short: '+Conhecimento/s' },
   { a: 'serraria',   b: 'mina_r',     type: 'material',  per: 0.06, icon: '⛏️', name: 'Distrito Minerador', short: '+Coleta de recursos' },
@@ -83,20 +83,20 @@ const ROOM_SYNERGIES = [
   { a: 'mercado',    b: 'cofre',      type: 'gold',      per: 0.06, icon: '🏦', name: 'Bolsa de Valores',   short: '+Produção de ouro' },
   { a: 'templo',     b: 'biblioteca', type: 'knowledge', per: 0.05, icon: '📜', name: 'Escritório Sagrado', short: '+Conhecimento/s' },
   { a: 'torre',      b: 'lab',        type: 'knowledge', per: 0.06, icon: '🔭', name: 'Observatório',        short: '+Conhecimento/s' },
-  { a: 'arena',      b: 'quartel',    type: 'dps',       per: 0.05, icon: '🎪', name: 'Coliseu',            short: '+DPS dos heróis' },
-  { a: 'torre',      b: 'templo',     type: 'dps',       per: 0.05, icon: '🔮', name: 'Convergência Arcana', short: '+DPS dos heróis' },
-  { a: 'castelo',    b: 'quartel',    type: 'dps',       per: 0.05, icon: '👑', name: 'Guarda Real',        short: '+DPS dos heróis' },
+  { a: 'arena',      b: 'quartel',    type: 'dps',       per: 0.05, icon: '🎪', name: 'Coliseu',            short: '+dano dos heróis' },
+  { a: 'torre',      b: 'templo',     type: 'dps',       per: 0.05, icon: '🔮', name: 'Convergência Arcana', short: '+dano dos heróis' },
+  { a: 'castelo',    b: 'quartel',    type: 'dps',       per: 0.05, icon: '👑', name: 'Guarda Real',        short: '+dano dos heróis' },
   { a: 'castelo',    b: 'mercado',    type: 'gold',      per: 0.05, icon: '💎', name: 'Cofres Reais',       short: '+Produção de ouro' },
   // ---- Roadmap #4: pares temáticos adicionais ----
   { a: 'serraria',   b: 'oficina',    type: 'equip',     per: 0.04, icon: '🪚', name: 'Carpintaria de Guerra', short: '+Poder de equipamento' },
-  { a: 'mina_r',     b: 'torre',      type: 'dps',       per: 0.04, icon: '💠', name: 'Veio de Cristal',    short: '+DPS dos heróis' },
-  { a: 'gerador',    b: 'torre',      type: 'dps',       per: 0.05, icon: '🌀', name: 'Amplificador Arcano', short: '+DPS dos heróis' },
+  { a: 'mina_r',     b: 'torre',      type: 'dps',       per: 0.04, icon: '💠', name: 'Veio de Cristal',    short: '+dano dos heróis' },
+  { a: 'gerador',    b: 'torre',      type: 'dps',       per: 0.05, icon: '🌀', name: 'Amplificador Arcano', short: '+dano dos heróis' },
   { a: 'arena',      b: 'oficina',    type: 'equip',     per: 0.05, icon: '🏹', name: 'Ferraria de Arena',  short: '+Poder de equipamento' },
   { a: 'templo',     b: 'castelo',    type: 'material',  per: 0.05, icon: '⛲', name: 'Coroação Sagrada',   short: '+Coleta de recursos' },
   { a: 'mercado',    b: 'biblioteca', type: 'gold',      per: 0.04, icon: '📊', name: 'Comércio de Saber',  short: '+Produção de ouro' },
 ];
 
-const SYNERGY_LABELS = { gold: 'ouro', dps: 'DPS', knowledge: 'conhecimento', material: 'recursos', equip: 'equipamento' };
+const SYNERGY_LABELS = { gold: 'ouro', dps: 'dano', knowledge: 'conhecimento', material: 'recursos', equip: 'equipamento' };
 
 
 // ===== Sinergias da Base em TRÊS NÍVEIS =====

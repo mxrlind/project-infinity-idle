@@ -192,7 +192,7 @@ Object.assign(UI, {
     legendBody.appendChild(this.el('div', 'syn-legend-title', '🟢 Vizinhança — qualquer par de salas construídas'));
     legendBody.appendChild(this.el('div', 'syn-legend-row on',
       `<span class="syn-legend-pair">▪️▪️</span> <b>Adjacência</b> ` +
-      `<span class="syn-legend-eff">+${(ADJACENCY_BONUS * 100).toFixed(1)}%/nv de ouro por par — vale a pena não deixar buracos na grade</span>`));
+      `<span class="syn-legend-eff">+${dec((ADJACENCY_BONUS * 100), 1)}%/nv de ouro por par — vale a pena não deixar buracos na grade</span>`));
   },
 
   // faixa visual de um edifício pelo nível (1..4) — dirige tamanho/decorações
@@ -387,7 +387,7 @@ Object.assign(UI, {
       html += `<div class="bc-row bc-v"><span class="bc-tier">🟢 Vizinhança</span>` +
         `<span class="bc-name">${conn.vizinhanca.length} sala${conn.vizinhanca.length > 1 ? 's' : ''} ao lado</span>` +
         `<span class="bc-with">${conn.vizinhanca.map(v => roomName(v.other)).join(' · ')}</span>` +
-        `<span class="bc-eff">+${(total * 100).toFixed(1)}% ouro</span></div>`;
+        `<span class="bc-eff">+${dec((total * 100), 1)}% ouro</span></div>`;
     }
     if (!conn.complexos.length && !conn.combinacoes.length && !conn.vizinhanca.length) {
       html += `<div class="bc-row bc-none">Nenhuma ligação — esta sala está isolada. Arraste-a para junto de outra.</div>`;
