@@ -98,7 +98,7 @@ Object.assign(UI, {
 
   aboutBox() {
     return this.el('div', 'stats-box', `<h3 class="section-title">Sobre</h3>
-      <div>Project Infinity Idle <b>${GAME_VERSION}</b></div>
+      <div>Reino Sem Fim <b>${GAME_VERSION}</b></div>
       <div>Criado por <a href="https://mxrlind.github.io/" target="_blank" rel="noopener">Márcio Josué</a>.</div>
       <div>Achou um problema? <a href="https://github.com/mxrlind/project-infinity-idle/issues" target="_blank" rel="noopener">Conte aqui</a>.</div>
       <div>Seu progresso fica só neste aparelho: não há cadastro nem coleta de dados. Exporte o save de vez em quando.</div>`);
