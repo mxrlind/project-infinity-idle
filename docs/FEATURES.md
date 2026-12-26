@@ -306,9 +306,11 @@ Todo o áudio é **sintetizado via Web Audio API** (osciladores simples) — nã
 
 ## 16. Interface e Feedback Visual
 
-- **Arte visual**: retratos dos heróis, ilustrações dos inimigos/chefe, a moeda de clique e a textura de fundo usam artes estáticas em `img/` (ver [ARCHITECTURE.md](ARCHITECTURE.md#assets-visuais-img)) — o resto da interface (geradores, upgrades, salas, talentos, conquistas) permanece em emoji.
+- **Arte visual**: retratos dos heróis, ilustrações dos inimigos/chefe, a moeda de clique e a textura de fundo usam artes estáticas em `img/` (ver [ARCHITECTURE.md](ARCHITECTURE.md#assets-visuais-img)) — o resto da interface usa os ícones pintados de `img/icons.webp`.
 - **Painel esquerdo fixo**: ouro atual + taxa/s, botão de clique (moeda de ouro ilustrada), poder de clique, recursos da base (aparecem só quando relevantes), buffs ativos com cronômetro, e o log de Crônicas.
-- **Abas centrais**: Produção, Heróis, Base, Talentos, Prestígio, Conquistas, Ajustes — cada uma só aparece na navegação quando desbloqueada; abas bloqueadas mostram "🔒???" com tooltip.
+- **Menu em cinco grupos**: Reino (Produção, Base, Mercado, Cidade), Batalha (Heróis, Forja, Mascotes, Guilda), Saber (Talentos, Pesquisa), Renascer (Prestígio, Árvore do Mundo) e Mais (Conquistas, Ajustes). O grupo fechado mostra um cadeado e "???"; a aba só aparece quando abre. No celular em pé, os grupos ficam no rodapé.
+- **Cenas de história**: cada fase nova abre uma cena de tela cheia com arte, até três frases e o que foi desbloqueado.
+- **Arena**: inimigo, tempo para cair, recompensa, trilha das dez ondas e se o dano atual derruba o próximo chefe a tempo.
 - **Seletor de quantidade (×1 / ×10 / Máx)**: compartilhado entre a compra de geradores e o nivelamento de heróis. "Máx" sempre mostra o custo total real e a quantidade real que será comprada — não uma estimativa de 1 unidade.
 - **Números flutuantes**: ganhos de ouro/dano aparecem subindo e desaparecendo no ponto do clique.
 - **Toasts**: notificações temporárias no canto inferior direito (conquistas, marcos, desbloqueios).
@@ -425,4 +427,4 @@ Dados em `js/data/guild.js`, motor em `js/engine/guild.js`, tela em `js/ui/guild
 
 ## 27. Avisos nas abas
 
-Um ponto dourado marca a aba que tem algo para fazer agora: slot de campo vago, talento pagável, pesquisa ociosa, missão ou pedido pronto na Cidade, expedição de volta, prestígio que ao menos dobra a Essência, Árvore do Mundo pronta para crescer.
+Um ponto dourado marca a aba (e o grupo dela no menu) que tem algo para fazer agora: slot de campo vago, talento pagável, pesquisa ociosa, missão ou pedido pronto na Cidade, expedição de volta, prestígio que ao menos dobra a Essência, Árvore do Mundo pronta para crescer.

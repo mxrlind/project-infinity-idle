@@ -4,7 +4,8 @@ Object.assign(UI, {
 
   renderTalents(c) {
     const know = this.el('div', 'know-banner', '');
-    c.appendChild(know);
+    this.tabHeader(c, { title: 'Talentos', line: 'Bônus permanentes. Continuam mesmo depois de renascer.', side: know,
+      more: 'O Conhecimento vem do Laboratório, na Base. Nos ramos <b>exclusivos</b> você escolhe um dos dois, e a escolha é definitiva.' });
     this.R.knowBanner = know;
 
     const wrap = this.el('div', 'talent-trees');
@@ -15,7 +16,7 @@ Object.assign(UI, {
       col.appendChild(this.el('h3', 'tree-title', `${tree.icon} ${tree.name}`));
       for (const t of TALENTS.filter(x => x.tree === treeId)) {
         const card = this.el('button', 'talent-card' + (t.exclusiveWith ? ' rc-branch' : ''));
-        card.innerHTML = `${t.exclusiveWith ? '<div class="rc-branch-tag">⚔️ Ramo exclusivo — só um dos dois</div>' : ''}
+        card.innerHTML = `${t.exclusiveWith ? '<div class="rc-branch-tag">Escolha um dos dois</div>' : ''}
           <div class="tal-head">${this.iconImgHtml(`img/talents/${t.id}.jpg`, t.icon, 'tal-ico')} <b>${t.name}</b> <span class="tal-lvl"></span></div>
           <div class="tal-desc">${t.desc}</div>
           <div class="tal-cost"></div>`;
@@ -27,12 +28,12 @@ Object.assign(UI, {
     }
     c.appendChild(wrap);
     if (Game.knowledgePerSec() <= 0) {
-      c.appendChild(this.el('div', 'empty-hint', `${ADVISOR.icon} <b>${ADVISOR.name}:</b> <i>"Talentos custam Conhecimento 📘 — construa um <b>Laboratório</b> na sua Base!"</i>`));
+      c.appendChild(this.el('div', 'empty-hint', 'Talentos custam Conhecimento 📘. Construa um <b>Laboratório</b> na Base para produzi-lo.'));
     }
   },
 
   updateTalents() {
-    this.R.knowBanner.innerHTML = `📘 Conhecimento: <b>${fmt(S.res.conhecimento)}</b> (${fmtRate(Game.knowledgePerSec())})`;
+    this.put(this.R.knowBanner, `📘 <b>${fmt(S.res.conhecimento)}</b> <small>${fmtRate(Game.knowledgePerSec())}</small>`);
     for (const ref of this.R.talents) {
       const lvl = Game.talentLvl(ref.id);
       const cost = Game.talentCost(ref.id);
@@ -43,7 +44,7 @@ Object.assign(UI, {
       ref.btn.classList.toggle('locked', !!blocker);
       ref.lvlEl.textContent = `${lvl}/${ref.max}`;
       ref.costEl.textContent = blocker ? `🔒 Bloqueado — você escolheu ${TALENTS_BY_ID[blocker].name}`
-        : maxed ? 'MÁXIMO' : fmt(cost) + ' 📘 conhecimento';
+        : maxed ? 'MÁXIMO' : fmt(cost) + ' 📘';
     }
   },
 });

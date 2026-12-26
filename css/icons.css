@@ -21,8 +21,7 @@
 
 @media (max-width: 960px) {
   .rrow-name, .rrow-tag { white-space: normal; overflow: visible; }
-  .hm-tag .ico { width: 16px; height: 16px; margin-right: 0; }
-}
+  }
 .gen-next { opacity: .55; border-style: dashed; }
 .gen-next-hint { color: var(--text-dim); font-size: 13px; }
 

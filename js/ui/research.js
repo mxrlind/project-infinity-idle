@@ -4,17 +4,16 @@ Object.assign(UI, {
 
   renderResearch(c) {
     const speed = Game.researchSpeed();
-    c.appendChild(this.el('h3', 'section-title', '🔬 Pesquisa'));
-    c.appendChild(this.el('p', 'tab-intro',
-      'Tecnologias levam <b>tempo real</b> para concluir (e continuam com o <b>jogo fechado</b>). Fila de até ' +
-      `${RESEARCH_QUEUE_MAX}; cancelar devolve 50% do custo.` +
-      (speed > 1 ? ` Velocidade atual: <b>×${dec(speed, 2)}</b> (Coruja 🦉).` : '')));
+    this.tabHeader(c, {
+      title: 'Pesquisa', line: 'Leva tempo real e continua com o jogo fechado.' + (speed > 1 ? ` Velocidade: <b>×${dec(speed, 2)}</b>.` : ''),
+      more: `Dá para deixar até ${RESEARCH_QUEUE_MAX} na fila. Cancelar devolve metade do custo.`,
+    });
 
     // fila
     const queueBox = this.el('div', 'rq-box');
     this.R.research = { queue: [], cards: [] };
     if (!S.research.queue.length) {
-      queueBox.appendChild(this.el('div', 'empty-hint', `${ADVISOR.icon} <b>${ADVISOR.name}:</b> <i>"O laboratório está ocioso. Escolha uma tecnologia abaixo!"</i>`));
+      queueBox.appendChild(this.el('div', 'empty-hint', 'Nada em andamento. Escolha uma tecnologia abaixo.'));
     }
     S.research.queue.forEach((q, i) => {
       const def = Game.researchDef(q.id);

@@ -13,7 +13,7 @@ Idle game em JS puro, 100% client-side, publicado no GitHub Pages a partir da br
 ## Armadilhas
 - Nunca mutar `S` / chamar `hardReset` na aba do jogo rodando: o autosave sobrescreve a restauração. Use harness isolado.
 - Feche `#modal-layer` antes de screenshot; `#modal-layer` visível já causou o "botão de compra congelado".
-- Sistema novo = `js/data/<s>.js` + `js/engine/<s>.js` + `js/ui/<s>.js`; aba nova = uma linha em `TABS` (`js/ui/tabs.js`).
+- Sistema novo = `js/data/<s>.js` + `js/engine/<s>.js` + `js/ui/<s>.js`; aba nova = uma linha em `TABS`, com o `group` do menu (`js/ui/tabs.js`).
 - `UI.R` é zerado a cada render de aba: não guardar nele nada do painel esquerdo ou do topo.
 - Scripts clássicos, nunca módulos ES: o .exe portátil abre o jogo por `file://`.
 - `js/monetization.js` não está carregado e **não** deve ir para produção como está.

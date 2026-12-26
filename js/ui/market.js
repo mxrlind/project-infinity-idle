@@ -4,7 +4,7 @@ Object.assign(UI, {
 
   marketSpark(goodId) {
     const h = S.market.hist[goodId] || [];
-    if (h.length < 2) return '<svg class="spark" viewBox="0 0 120 32"></svg>';
+    if (h.length < 2) return '';
     const min = Math.min(...h), max = Math.max(...h);
     const span = Math.max(0.001, max - min);
     const pts = h.map((v, i) => `${(i / (h.length - 1)) * 120},${30 - ((v - min) / span) * 28}`).join(' ');
@@ -15,12 +15,6 @@ Object.assign(UI, {
   renderMarket(c) {
     Game.ensureMarket();
     const fee = Game.marketFee();
-    c.appendChild(this.el('h3', 'section-title', '📈 Mercado'));
-    c.appendChild(this.el('p', 'tab-intro',
-      `Os preços <b>vivem</b>: mudam a cada hora do mundo com estações, climas e o acaso. Compre na baixa, ` +
-      `estoque e venda na alta. Taxa atual: <b>${dec((fee * 100), 1)}%</b>` +
-      (Game.npcLevel('mercador') > 0 ? ` (amizade com Dorian já desconta)` : '') + '.'));
-
     // seletor de quantidade
     const bar = this.el('div', 'buy-bar');
     bar.appendChild(this.el('span', 'buy-label', 'Quantidade:'));
@@ -29,7 +23,11 @@ Object.assign(UI, {
       b.onclick = () => { this._mktAmt = amt; this.dirty.market = true; this.renderActive(); };
       bar.appendChild(b);
     }
-    c.appendChild(bar);
+    this.tabHeader(c, {
+      title: 'Mercado', line: 'Compre na baixa, venda na alta. Os preços mudam a cada hora do mundo.', side: bar,
+      more: `Estação e clima mexem na procura. Índice acima de 1 é caro, abaixo é barato. Taxa por negócio: <b>${dec(fee * 100, 1)}%</b>` +
+        (Game.npcLevel('mercador') > 0 ? ', já com o desconto da amizade de Dorian.' : '.'),
+    });
 
     const w = Game.worldInfo();
     const list = this.el('div', 'market-list');
@@ -63,7 +61,7 @@ Object.assign(UI, {
       this.R.market.push({ id: g.id, buyBtn: row.querySelector('.mkt-buy'), sellBtn: row.querySelector('.mkt-sell'), ownedEl: row.querySelector('.mo-num') });
     }
     c.appendChild(list);
-    c.appendChild(this.el('div', 'forge-stat', `Transações: <b>${fmt(S.market.stats.trades)}</b> · unidades vendidas: <b>${fmt(S.market.stats.sold)}</b> · compradas: <b>${fmt(S.market.stats.bought)}</b>`));
+    if (S.market.stats.trades) c.appendChild(this.el('div', 'forge-stat', `Transações: <b>${fmt(S.market.stats.trades)}</b> · unidades vendidas: <b>${fmt(S.market.stats.sold)}</b> · compradas: <b>${fmt(S.market.stats.bought)}</b>`));
   },
 
   updateMarket() {

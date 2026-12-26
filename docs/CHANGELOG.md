@@ -2,6 +2,27 @@
 
 ## Não lançado
 
+### 1.3.0: telas refeitas (2026-12-26)
+
+**História**
+- As caixas de texto viraram cenas de tela cheia, com a arte grande e no máximo três frases curtas.
+  Um toque mostra tudo; só o botão fecha. "Bem-vindo de volta" usa o mesmo formato.
+
+**Heróis e hordas**
+- Arena com o inimigo grande, trilha das dez ondas até o chefe e a previsão: o dano atual basta ou
+  quanto falta (`Game.bossForecast`).
+- Heróis em cartas com retrato. Tocar abre a ficha: papel, especialidade, equipamento, tirar item e
+  mandar para a reserva.
+- Reserva, Bolsa, Relíquias e Sinergia em abas internas, uma por vez.
+- Sem nenhum herói contratado, a tela mostra só a contratação.
+
+**Menu e abas**
+- Catorze abas em cinco grupos: Reino, Batalha, Saber, Renascer e Mais. No celular ficam no rodapé.
+- Todas as telas têm o mesmo cabeçalho: título, uma frase e um "?" com a explicação completa.
+- Forja e Cidade redesenhadas; textos pequenos aumentados.
+
+Testes 89→**91**.
+
 ### 1.2.1: revisão de cada detalhe (2026-12-26)
 
 **Correções**

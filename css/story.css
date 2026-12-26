@@ -1,0 +1,79 @@
+/* ===== Cenas de história ===== */
+.modal-box.scene {
+  position: absolute; inset: 0;
+  width: 100%; max-width: none; max-height: none; height: 100%;
+  border: none; border-radius: 0; padding: 0; overflow: hidden;
+  background: #07060b;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center;
+  animation: sceneIn 0.5s ease;
+}
+@keyframes sceneIn { from { opacity: 0; } }
+
+.scene-art {
+  align-self: stretch; display: flex; min-height: 0; position: relative;
+  -webkit-mask-image: linear-gradient(90deg, #000 55%, transparent);
+  mask-image: linear-gradient(90deg, #000 55%, transparent);
+}
+.scene-art > div {
+  flex: 1; background-size: cover; background-position: 50% 20%;
+  animation: sceneArt 14s ease-out both;
+}
+/* três retratos: faixas cortadas em diagonal, como estandartes lado a lado */
+.scene-art-3 { -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
+.scene-art-3 > div { clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); margin: 0 -3.4%; }
+.scene-art-3 > div:nth-child(2) { animation-delay: 0.12s; }
+.scene-art-3 > div:nth-child(3) { animation-delay: 0.24s; }
+@keyframes sceneArt {
+  0% { transform: scale(1.14); filter: brightness(0); }
+  12% { filter: brightness(1.15); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+.scene-icon { margin: auto; font-size: 150px; }
+.scene-icon .ico { width: 260px; height: 260px; margin: 0; filter: drop-shadow(0 0 60px rgba(143, 111, 216, 0.55)); }
+
+.scene-text { padding: 32px clamp(24px, 6vw, 96px) 32px 8px; max-width: 640px; max-height: 100%; overflow-y: auto; }
+.scene-text > * { animation: sceneLine 0.6s calc(0.25s + var(--i) * 0.28s) ease-out both; }
+.scene-ready .scene-text > * { animation: none; }
+@keyframes sceneLine { from { opacity: 0; transform: translateY(14px); } }
+.scene-kicker { font-size: 15px; color: var(--arcane); font-weight: 700; margin-bottom: 4px; }
+.scene-title {
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(44px, 6.2vw, 84px); line-height: 0.95;
+  color: var(--gold); text-shadow: 0 0 60px rgba(232, 163, 61, 0.4); margin-bottom: 22px; text-wrap: balance;
+}
+.scene-line { font-size: 21px; line-height: 1.4; margin-bottom: 12px; color: var(--text); text-wrap: pretty; }
+.scene-reward {
+  margin: 24px 0 0; padding: 14px 0 0; border-top: 1px solid var(--border-hi);
+  display: flex; flex-direction: column; gap: 3px; font-size: 15px; color: #aaa294;
+}
+.scene-reward b { color: var(--gold-hi); font-size: 17px; }
+.scene-actions { margin-top: 22px; }
+.scene-cta {
+  font-family: var(--font-display); font-weight: 600; font-size: 22px; letter-spacing: 0.5px;
+  color: #1b1206; background: var(--gold); border: none; border-radius: 10px;
+  padding: 12px 34px; cursor: pointer; transition: background 0.15s, transform 0.1s;
+}
+.scene-cta:hover { background: var(--gold-hi); }
+.scene-cta:active { transform: scale(0.97); }
+.scene .modal-close { top: 12px; right: 12px; z-index: 2; color: #fff; background: rgba(8, 6, 14, 0.6); border-radius: 50%; }
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .modal-box.scene { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; align-items: end; }
+  .scene-art {
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+    mask-image: linear-gradient(180deg, #000 55%, transparent);
+  }
+  .scene-icon .ico { width: 170px; height: 170px; }
+  .scene-text { padding: 0 22px 26px; margin-top: -40px; position: relative; max-height: 68dvh; }
+  .scene-title { font-size: clamp(42px, 13vw, 60px); margin-bottom: 14px; }
+  .scene-line { font-size: 18px; margin-bottom: 9px; }
+  .scene-reward { margin-top: 16px; }
+  .scene-cta { width: 100%; }
+}
+@media (max-height: 500px) {
+  .scene-title { font-size: 38px; margin-bottom: 8px; }
+  .scene-line { font-size: 15px; margin-bottom: 4px; }
+  .scene-text { padding-block: 12px; }
+  .scene-reward { margin-top: 8px; padding-top: 8px; font-size: 13px; }
+  .scene-actions { margin-top: 10px; }
+  .scene-cta { padding: 8px 26px; font-size: 18px; }
+}

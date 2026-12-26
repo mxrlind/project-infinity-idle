@@ -1,4 +1,4 @@
-// ===== Modais, lore e Códex =====
+// ===== Janelas e Códex (as cenas de história ficam em story.js) =====
 
 Object.assign(UI, {
 
@@ -38,7 +38,6 @@ Object.assign(UI, {
     layer.innerHTML = '';
     if (this._focusBack && this._focusBack.isConnected) this._focusBack.focus({ preventScroll: true });
     this._focusBack = null;
-    clearInterval(this._typewriteT); // AUDIT B10: fechar no meio da digitação não parava o setInterval
   },
 
   // REDE DE SEGURANÇA (chamada a cada tick por updateDynamic).
@@ -68,68 +67,6 @@ Object.assign(UI, {
     no.onclick = () => this.closeModal();
     row.appendChild(yes); row.appendChild(no);
     box.appendChild(row);
-  },
-
-  // modal narrativo de fase: conta a história do momento + explica a mecânica nova.
-  // se outra lore já estiver aberta (ex.: várias fases desbloqueadas de uma vez após tempo offline),
-  // enfileira em vez de sobrescrever, pra nenhuma história ser perdida.
-  _loreQueue: [],
-
-  showLoreModal(key) {
-    if (!PHASE_LORE[key]) return;
-    const layer = document.getElementById('modal-layer');
-    if (!layer.classList.contains('hidden') && layer.dataset.loreOpen === '1') {
-      if (!this._loreQueue.includes(key)) this._loreQueue.push(key);
-      return;
-    }
-    this._openLoreModal(key);
-  },
-
-  _openLoreModal(key) {
-    const data = PHASE_LORE[key];
-    const box = this.showModal(`
-      <div class="lore-head">
-        <span class="lore-icon">${ADVISOR.icon}</span>
-        <div>
-          <h3>${data.title}</h3>
-          <div class="lore-sub">${ADVISOR.name}</div>
-        </div>
-      </div>
-      <div class="modal-text lore-body"></div>
-      ${data.tip ? `<div class="lore-tip">💡 ${data.tip}</div>` : ''}
-    `, true);
-    const layer = document.getElementById('modal-layer');
-    layer.dataset.loreOpen = '1';
-    this.typewrite(box.querySelector('.lore-body'), data.body);
-    const ok = this.el('button', 'cfg-btn', 'Continuar');
-    ok.onclick = () => this._closeLoreModal();
-    box.appendChild(ok);
-    // garante que fechar pelo X ou clicando fora também avança a fila
-    const xBtn = box.querySelector('.modal-close');
-    if (xBtn) xBtn.onclick = () => this._closeLoreModal();
-    layer.onclick = (e) => { if (e.target === layer) this._closeLoreModal(); };
-  },
-
-  _closeLoreModal() {
-    const next = this._loreQueue.shift();
-    this.closeModal();
-    if (next) this._openLoreModal(next);
-  },
-
-  // revela o texto aos poucos (efeito de máquina de escrever); pula direto se o usuário preferir menos movimento
-  typewrite(el, text) {
-    // AUDIT B10: sem parar um efeito anterior, abrir lore em sequência (várias fases de uma vez após
-    // tempo offline) acumulava um setInterval por modal — cada um continuava escrevendo (até 10s) por
-    // cima de elementos que já nem existem mais no DOM.
-    clearInterval(this._typewriteT);
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) { el.textContent = text; return; }
-    let i = 0;
-    this._typewriteT = setInterval(() => {
-      i++;
-      el.textContent = text.slice(0, i);
-      if (i >= text.length) clearInterval(this._typewriteT);
-    }, 18);
   },
 
   // Códex: histórias das fases + Descobertas (lore oculta encontrada pelo mundo)
@@ -171,24 +108,8 @@ Object.assign(UI, {
     box.querySelectorAll('.codex-entry[data-lore]').forEach(btn => {
       btn.onclick = () => {
         const l = LORE_ITEMS.find(x => x.id === btn.dataset.lore);
-        const b2 = this.showModal(`<div class="lore-head"><span class="lore-icon">${l.icon}</span><div><h3>${l.title}</h3><div class="lore-sub">${l.kind}</div></div></div>
-          <div class="modal-text lore-body"></div>`, true);
-        this.typewrite(b2.querySelector('.lore-body'), l.text);
+        this.showScene({ kicker: l.kind, title: l.title, lines: [l.text], icon: l.icon, cta: 'Voltar', onCta: () => this.showCodex() });
       };
     });
-  },
-
-  welcomeBack(off) {
-    const research = (off.research && off.research.length)
-      ? '<br>🔬 Pesquisas concluídas: <b>' + off.research.map(id => Game.researchDef(id).name).join(', ') + '</b>'
-      : '';
-    const exps = off.expeditions ? `<br>🧭 Expedições de volta: <b>${off.expeditions}</b> (colete na aba Guilda)` : '';
-    const box = this.showModal(`<h3>🌙 Bem-vindo de volta!</h3>
-      <div class="modal-text">Você ficou fora por <b>${fmtTime(off.seconds)}</b>.<br>
-      Sua organização trabalhou sem você:<br><br>
-      <b>+${fmt(off.gold)}</b> ouro${off.know > 0.5 ? `<br><b>+${fmt(off.know)}</b> 📘 conhecimento` : ''}${research}${exps}</div>`, true);
-    const ok = this.el('button', 'cfg-btn', 'Coletar!');
-    ok.onclick = () => { this.closeModal(); Sound.play('golden'); };
-    box.appendChild(ok);
   },
 });

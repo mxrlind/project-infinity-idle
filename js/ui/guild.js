@@ -16,22 +16,19 @@ Object.assign(UI, {
   },
 
   renderGuild(c) {
-    c.appendChild(this.el('h3', 'section-title', '🚩 Guilda'));
     if (!S.guild.banner) {
-      c.appendChild(this.el('p', 'tab-intro',
-        'Escolha o <b>estandarte</b> da sua guilda. Ele dá um bônus permanente, que cresce com o nível dela, ' +
-        'e heróis do mesmo reino rendem mais nas expedições.'));
+      this.tabHeader(c, { title: 'Guilda', line: 'Escolha um estandarte. O bônus é permanente e cresce com a guilda.',
+        more: 'Heróis do mesmo reino do estandarte rendem mais nas expedições. Dá para trocar depois, pagando.' });
       this.renderBanners(c);
       return;
     }
-    c.appendChild(this.el('p', 'tab-intro',
-      'Mande heróis da <b>Reserva</b> em expedições pagas com <b>⚡ Energia</b>. O tempo é real e corre com o jogo fechado. ' +
-      'Quem está fora não luta; se você prestigiar, a expedição continua e o espólio chega do mesmo jeito.'));
+    this.tabHeader(c, { title: 'Guilda', line: 'Mande heróis da Reserva em expedições. Elas seguem com o jogo fechado.',
+      more: 'Cada expedição custa <b>⚡ Energia</b>, produzida pelo Gerador da Base. Quem está fora não luta. Se você renascer, a expedição continua e o espólio chega do mesmo jeito.' });
     this.renderGuildHead(c);
     this.renderTrips(c);
     this.renderParty(c);
     this.renderExpeditions(c);
-    const body = this.section(c, { id: 'guild.banner', title: '🚩 Trocar estandarte', summary: this.costHtml(Game.bannerCost()), open: false });
+    const body = this.section(c, { id: 'guild.banner', title: 'Trocar estandarte', summary: this.costHtml(Game.bannerCost()), open: false });
     this.renderBanners(body);
   },
 
@@ -69,7 +66,7 @@ Object.assign(UI, {
 
   // grupos na estrada
   renderTrips(c) {
-    c.appendChild(this.el('h3', 'section-title', `🧭 Na estrada <span class="bag-count">${S.guild.exps.length}/${Game.expSlots()}</span>`));
+    c.appendChild(this.el('h3', 'section-title', `Na estrada <span class="bag-count">${S.guild.exps.length}/${Game.expSlots()}</span>`));
     this.R.trips = [];
     if (!S.guild.exps.length) c.appendChild(this.el('div', 'empty-hint', 'Ninguém na estrada. Escolha o grupo e o destino abaixo.'));
     S.guild.exps.forEach((e, i) => {
@@ -98,7 +95,7 @@ Object.assign(UI, {
   renderParty(c) {
     const home = Game.expCandidates();
     this.guildParty = this.guildParty.filter(id => home.includes(id));
-    c.appendChild(this.el('h3', 'section-title', '🎒 Montar o grupo'));
+    c.appendChild(this.el('h3', 'section-title', 'Montar o grupo'));
     if (!home.length) {
       c.appendChild(this.el('div', 'empty-hint', 'Ninguém livre na Reserva. Contrate mais heróis ou tire alguém do campo na aba Heróis.'));
       return;
@@ -119,7 +116,7 @@ Object.assign(UI, {
   },
 
   renderExpeditions(c) {
-    c.appendChild(this.el('h3', 'section-title', '🗺️ Destinos'));
+    c.appendChild(this.el('h3', 'section-title', 'Destinos'));
     const grid = this.el('div', 'guild-grid');
     this.R.exps = [];
     for (const def of EXPEDITIONS) {

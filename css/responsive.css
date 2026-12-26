@@ -59,7 +59,6 @@
 }
 
 @media (max-width: 480px) {
-  #toast-layer { bottom: 10px; right: 10px; gap: 6px; }
   .toast, .toast-big { font-size: 13px; padding: 7px 12px; }
   #topbar { padding: 8px 12px; gap: 8px; }
   #game-title { font-size: 18px; }
@@ -68,22 +67,48 @@
   #essence-badge { font-size: 12px; padding: 3px 10px; }
   #codex-btn { font-size: 12px; padding: 4px 10px; }
   #tab-content { padding: 12px 12px 30px; }
-  .tab-btn { font-size: 14px; padding: 8px 12px; flex: none; }
-  #tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .up-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
   .room-grid { grid-template-columns: 1fr; }
   .base-grid { gap: 6px; }
   .base-cell { min-height: 104px; padding: 6px 4px 5px; }
   .base-icon { font-size: 24px; }
   .base-name { font-size: 11px; }
-  .base-build { font-size: 11px; padding: 4px 3px; }
+  .base-build { font-size: 11px; padding: 4px 1px; letter-spacing: -0.4px; }
+  .base-build .ico { width: 13px; height: 13px; }
   .ach-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
-  .bench-grid, .bag-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
   .field-grid { grid-template-columns: 1fr 1fr; gap: 8px; }   /* 4 vagas = 2x2 */
-  .hm-name { font-size: 12px; }
-  .hm-portrait { width: 34px; height: 34px; }
-  .field-slot { min-height: 140px; }
-  .synergy-bar { gap: 10px; padding: 8px 10px; }
+  .bench-grid { grid-template-columns: 1fr; }
+  .bag-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+}
+
+/* Celular em pé: os grupos descem para o rodapé, ao alcance do polegar */
+@media (max-width: 760px) and (orientation: portrait) {
+  #tab-groups { order: 3; justify-content: space-between; gap: 0; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--bg2); }
+  .group-btn { flex: 1; flex-direction: column; gap: 1px; padding: 5px 2px; font: 700 12px var(--font-body); }
+  .group-btn.active { border-color: transparent; }
+  .group-btn .tab-dot { right: 18px; }
+  #tabs { padding: 0 8px; gap: 0; }
+  .tab-btn { flex: 1; font-size: 15px; padding: 11px 2px 9px; }
+  #toast-layer { bottom: 76px; right: 10px; gap: 6px; }
+
+  .arena { grid-template: "who who" auto "enemy enemy" auto "hp hp" auto "stats stats" auto "track track" auto "boss boss" auto / 1fr 1fr; padding: 12px 14px 14px; gap: 10px; }
+  .arena-who { text-align: center; }
+  .arena-name { font-size: 30px; margin: 2px 0; }
+  .arena-note { min-height: 1.3em; max-width: none; }
+  .enemy-box { width: 150px; height: 150px; margin: -6px 0 -10px; }
+  .hero-row { flex-wrap: wrap; padding: 10px; }
+  .hero-info { flex-basis: 180px; }
+  .hire-btn { flex: 1 0 100%; }
+  .arena-stats { flex-direction: row; justify-content: space-between; text-align: center; gap: 6px; }
+  .arena-stats > div { flex: 1; }
+  .arena-stats dd { font-size: 15px; }
+  .arena-stats small { font-size: 11px; }
+  .horde-track > i { margin-right: 15px; }
+  .horde-track > i::after { width: 15px; }
+  .panel-nav .sec-title { font-size: 16px; }
+  .panel-nav .sec-summary { font-size: 12px; }
+  .panel-nav .sec-next { display: none; }
+  .tab-head h2, .field-head h2 { font-size: 25px; }
 }
 
 /* ===== Acessibilidade: movimento reduzido ===== */
@@ -110,7 +135,18 @@
   body #left-panel #click-power-label { order: 0; }
   #left-extra { flex-basis: auto; width: 100%; max-height: none; }
   #main-panel { min-height: 0; min-width: 0; }
-  #tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-top: 2px; }
-  .tab-btn { flex: none; padding: 6px 10px; font-size: 14px; }
   #tab-content { padding: 10px 12px 20px; }
+  /* menu numa linha só: grupos como ícones e as telas ao lado */
+  #main-panel { display: grid; grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); }
+  #tab-groups { padding: 2px 6px; gap: 0; }
+  .group-btn { padding: 6px 9px; }
+  .group-btn span:not(.tab-dot) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  #tabs { padding: 0 10px; gap: 16px; align-items: center; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn { font-size: 14px; }
+  #tab-content { grid-column: 1 / -1; }
+  .arena { grid-template-columns: 1fr 150px 1fr; padding: 10px 14px; gap: 8px 10px; }
+  .enemy-box { width: 134px; height: 134px; }
+  .arena-name { font-size: 24px; }
+  .arena-stats { gap: 6px; }
+  .arena-stats dd { font-size: 15px; }
 }

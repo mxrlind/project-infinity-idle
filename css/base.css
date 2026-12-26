@@ -8,7 +8,7 @@
   --border: #2c2440;
   --border-hi: #453764;
   --text: #d8d2c4;
-  --text-dim: #8d8579;
+  --text-dim: #a59c8d;
   --gold: #e8a33d;
   --gold-hi: #ffd700;
   --ember: #ff6b5e;
@@ -40,6 +40,7 @@ body {
   background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-body);
+  font-variant-numeric: lining-nums;   /* sem isto, 08h parece o8h */
   overflow: hidden;
   user-select: none;
   touch-action: manipulation; /* evita o zoom de duplo-toque ao clicar rápido (ex.: moeda) sem desativar o pinch-to-zoom */

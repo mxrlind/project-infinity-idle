@@ -116,7 +116,54 @@ const UI = {
     return item ? this.esc(item.icon) : '';
   },
 
-  // ---------- Tabs ----------
+  // só mexe no DOM quando o conteúdo muda (telas atualizadas 10×/s)
+  put(el, html) {
+    if (el._html !== html) { el._html = html; el.innerHTML = html; }
+  },
+
+  // ---------- Cabeçalho das abas ----------
+  // Igual em todas: título, uma frase, e a explicação completa atrás do "?".
+  tabHeader(c, o) {
+    const head = this.el('header', 'tab-head', `<div class="tab-head-text">
+        <h2>${o.title}${o.count ? ` <span class="bag-count">${o.count}</span>` : ''}</h2>
+        <p>${o.line}</p></div>`);
+    if (o.side) head.appendChild(o.side);
+    c.appendChild(head);
+    if (!o.more) return head;
+    const more = this.el('div', 'tab-more hidden', o.more);
+    const btn = this.el('button', 'tab-help', '?');
+    btn.setAttribute('aria-label', 'Como funciona');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.title = 'Como funciona';
+    btn.onclick = () => btn.setAttribute('aria-expanded', String(!more.classList.toggle('hidden')));
+    head.querySelector('h2').appendChild(btn);
+    c.appendChild(more);
+    return head;
+  },
+
+  // ---------- Painéis ----------
+  // Recebe uma caixa cheia de seções (UI.section) e mostra uma por vez, com os cabeçalhos lado a lado.
+  // Começa na escolhida pelo jogador ou, sem escolha, na primeira que tem decisão pendente (`open`).
+  _panel: {},
+
+  sectionsAsPanels(box, key) {
+    const secs = [...box.children], nav = this.el('div', 'panel-nav');
+    const start = secs.find(s => s.dataset.sec === this._panel[key]) || secs.find(s => s.classList.contains('sec-open')) || secs[0];
+    const show = (sec) => {
+      for (const s of secs) {
+        s.classList.toggle('sec-open', s === sec);
+        s._head.setAttribute('aria-pressed', String(s === sec));
+      }
+    };
+    for (const s of secs) {
+      s._head = s.querySelector('.sec-head');
+      s._head.onclick = () => { this._panel[key] = s.dataset.sec; show(s); Sound.play('click'); };
+      nav.appendChild(s._head);
+    }
+    show(start);
+    box.classList.add('panels');
+    box.prepend(nav);
+  },
 
   // ---------- Seções recolhíveis ----------
   // O princípio das telas densas (Heróis, Base, Forja): a tela abre mostrando o que o jogador FAZ,
@@ -137,6 +184,7 @@ const UI = {
     const open = saved === undefined ? !!opts.open : saved;
 
     const wrap = this.el('div', 'sec' + (open ? ' sec-open' : ''));
+    wrap.dataset.sec = id;
     const head = this.el('button', 'sec-head');
     head.innerHTML =
       `<span class="sec-caret">▸</span>` +

@@ -1,45 +1,28 @@
 /* ===== Forja de Armas ===== */
 .forge-intro { font-size: 13px; color: var(--text-dim); margin: 2px 0 12px; line-height: 1.5; }
 .forge-intro b { color: var(--text); }
-.forge-panel {
-  background: linear-gradient(180deg, var(--panel2), var(--panel));
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 14px;
-}
-.forge-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.forge-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
 .forge-tier {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 12px;
-  color: var(--text-dim);
-  font-family: var(--font-body);
-  text-align: left;
-  cursor: default;
-  opacity: 0.85;
-  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  display: flex; flex-direction: column; gap: 10px; text-align: left;
+  background: var(--panel2); border: none; border-radius: 14px; box-shadow: 0 0 0 1px var(--border);
+  padding: 16px; color: var(--text-dim); font-family: var(--font-body); font-size: 14px; transition: box-shadow 0.15s, transform 0.15s;
 }
-.forge-tier.afford { opacity: 1; cursor: pointer; border-color: var(--gold); box-shadow: 0 0 12px rgba(232,163,61,0.12); }
-.forge-tier.afford:hover { transform: translateY(-2px); border-color: var(--gold-hi); }
+.forge-tier.afford { cursor: pointer; }
+.forge-tier.afford:hover { box-shadow: 0 0 0 1px var(--gold-hi); transform: translateY(-2px); }
 .forge-tier:disabled { cursor: not-allowed; }
-.forge-tier.locked { opacity: 0.55; border-style: dashed; }
-.forge-tier.locked .ft-odds { color: var(--text-dim); }
-.ft-head { font-size: 15px; color: var(--text); font-weight: 700; }
-.forge-tier.afford .ft-head { color: var(--gold-hi); }
-.ft-odds { font-family: var(--font-num); font-size: 11px; margin: 6px 0 7px; }
-/* Barra empilhada de chances: substitui a fileira de porcentagens sem rótulo. Comparar dois tiers
-   vira comparar dois desenhos, não ler oito números. */
-.ft-bar {
-  display: flex; height: 7px; border-radius: 4px; overflow: hidden;
-  background: var(--bg2); border: 1px solid var(--border);
-}
+.forge-tier.locked { opacity: 0.6; }
+.ft-head { display: flex; align-items: center; gap: 10px; font: 600 22px/1.1 var(--font-display); color: var(--text); }
+.ft-head .ico { width: 52px; height: 52px; margin: 0; }
+.ft-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--bg2); }
 .ft-seg { display: block; height: 100%; }
-.ft-best { margin-top: 5px; font-size: 11px; color: var(--text-dim); display: flex; gap: 5px; align-items: baseline; }
-.ft-best-pct { margin-left: auto; color: var(--text); }
-.ft-lock { font-size: 11px; }
-.ft-cost { font-family: var(--font-num); font-size: 12px; color: var(--gold); }
+.ft-best { margin-top: 6px; display: flex; gap: 5px; }
+.ft-best-pct { margin-left: auto; font-family: var(--font-num); color: var(--text); }
+.ft-cost { font-family: var(--font-num); font-size: 14px; color: var(--text); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.ft-cost .cost-sep { display: none; }
 .ft-cost .cost-missing { color: var(--ember); }
+.ft-go { margin-top: auto; padding: 11px; border-radius: 9px; text-align: center; font-weight: 700; font-size: 16px; color: #8a8174; background: rgba(255, 255, 255, 0.04); }
+.forge-tier.afford .ft-go { color: #1b1206; background: var(--gold); }
+.forge-tier.afford:hover .ft-go { background: var(--gold-hi); }
 
 .forge-card-area:empty { display: none; }
 .forge-card-area { margin-top: 14px; }

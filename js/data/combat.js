@@ -34,3 +34,6 @@ const BOSS_MECHANICS = [
 const BOSS_MECHANICS_BY_ID = byId(BOSS_MECHANICS);
 
 const BOSS_MECH_SHIFT_ARMOR = 0.6; // armadura aplicada durante a fase "física" do Rei Demônio
+
+// nomes dos inimigos comuns: a posição é a do arquivo img/enemies/e1..e8 (onda % 8)
+const ENEMY_NAMES = ['Goblin', 'Morto-vivo', 'Javali', 'Escorpião', 'Serpente', 'Espectro', 'Aranha', 'Lobo'];

@@ -9,12 +9,12 @@ Object.assign(UI, {
     // que é a única coisa que o jogador precisa saber de relance. Aberta, mostra a escada de faixas
     // inteira, a contagem por classe e os 8 combos de composição. Fechada por padrão porque nada aqui
     // é ação: é leitura, e ocupava um quarto da altura da tela.
-    const body = this.section(c, { id: 'heroes.synergy', title: '⚡ Sinergia de Time', summary: '—', open: false });
+    const body = this.section(c, { id: 'heroes.synergy', title: 'Sinergia', summary: '—', open: false });
     const bar = this.el('div', 'synergy-panel');
 
     // cabeçalho: título + porcentagem grande
     const head = this.el('div', 'syn-head');
-    head.innerHTML = `<span class="syn-title">Medidor de equipe</span><span class="syn-pct">0%</span>`;
+    head.innerHTML = `<span class="syn-title">Quanto seu time combina</span><span class="syn-pct">0%</span>`;
     bar.appendChild(head);
 
     // barra de progresso com marcadores de faixa

@@ -82,6 +82,27 @@ test('essenceGain: bate a fórmula ⌊(earned/1e8)^0.45⌋ exatamente em 1e10 ga
   assertEqual(Game.essenceGain(), expected);
 });
 
+test('bossForecast: acerta quando o time derruba o próximo chefe a tempo', () => {
+  S = defaultState();
+  S.combat.wave = 14;
+  const hp = Game.enemyMaxHp(20, true), t = Game.bossTimeLimit();
+  Game._teamDpsCache = hp / t * 2;
+  assertEqual(Game.bossForecast().wave, 20);
+  assertTrue(Game.bossForecast().need < 1);
+  Game._teamDpsCache = hp / t / 3;
+  assertTrue(Math.abs(Game.bossForecast().need - 3) < 0.01);
+  Game._teamDpsCache = 0;
+  assertEqual(Game.bossForecast().need, Infinity);
+});
+
+test('cenas de história: no máximo 3 frases curtas, com arte e botão', () => {
+  for (const k in PHASE_LORE) {
+    const d = PHASE_LORE[k];
+    assertTrue(d.lines.length <= 3 && d.lines.every(l => l.length <= 80), `${k}: texto longo demais`);
+    assertTrue(d.art.length > 0 && !!d.tab && !!d.cta && !!d.reward, `${k}: cena incompleta`);
+  }
+});
+
 test('essenceGain: o freio acima de 100 não dá degrau nem deixa o ganho disparar', () => {
   S = defaultState();
   let antes = 0;

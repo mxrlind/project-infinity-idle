@@ -5,6 +5,7 @@
 
 Object.assign(UI, {
   showBossBanner(mech, secret) {
+    if (this.activeTab === 'heroes') { Sound.play('event'); return; }   // a arena já mostra o chefe
     const b = document.getElementById('event-banner');
     b.className = 'boss-banner';
     this.positionEventBanner(b);

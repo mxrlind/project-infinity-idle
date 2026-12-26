@@ -10,6 +10,7 @@ Object.assign(UI, {
   },
 
   renderConfig(c) {
+    this.tabHeader(c, { title: 'Ajustes', line: 'Som, controles e a cópia do seu progresso.' });
     const box = this.el('div', 'config-box');
 
     this.cfgToggle(box, () => S.sound ? '🔊 Som: Ligado' : '🔇 Som: Desligado', () => {

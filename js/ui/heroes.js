@@ -1,15 +1,43 @@
-// ===== Aba Heróis: combate, campo, reserva e recrutamento =====
+// ===== Aba Heróis: arena, time, ficha do herói, reserva e recrutamento =====
 
 Object.assign(UI, {
 
+  // De cima para baixo: a luta, o seu time, e um painel por vez (reserva, bolsa, relíquias, sinergia).
   renderHeroes(c) {
-    // painel de combate
-    const combat = this.el('div', 'combat-panel');
-    const waveEl = this.el('div', 'combat-wave', '');
-    combat.appendChild(waveEl);
+    this.renderArena(c);
+    this.R.heroMinis = [];
+    this.R.recruit = [];
+    this.R.heroesVisible = HEROES.filter(d => Game.heroVisible(d)).length;
+    // sem ninguém contratado, a única coisa a fazer é contratar
+    if (!Object.keys(S.heroes).length) {
+      this.renderRecruit(c, HEROES.filter(d => Game.heroVisible(d)), 'Contrate seu primeiro herói');
+      return;
+    }
+    this.renderFieldGrid(c);
+    this.renderSelection(c);
+    const box = this.el('div', '');
+    this.renderBench(box);
+    this.renderBag(box);
+    this.renderRelics(box);       // relics.js
+    this.renderSynergyBar(box);   // synergy.js
+    this.sectionsAsPanels(box, 'heroes');
+    c.appendChild(box);
+  },
 
-    const enemy = this.el('button', 'enemy-box', '<img class="enemy-img" alt="">');
-    enemy.title = 'Clique para atacar!';
+  renderArena(c) {
+    const a = this.el('section', 'arena', `
+      <div class="arena-who"><div class="arena-horde"></div><div class="arena-name"></div><div class="arena-note"></div></div>
+      <button class="enemy-box" aria-label="Atacar o inimigo"><img class="enemy-img" alt="" draggable="false"></button>
+      <dl class="arena-stats">
+        <div><dt>Dano do time</dt><dd class="as-dps"></dd></div>
+        <div><dt class="as-time-label"></dt><dd class="as-time"></dd></div>
+        <div><dt>Recompensa</dt><dd class="as-gold"></dd></div>
+      </dl>
+      <div class="hp-bar"><div class="hp-fill"></div><span class="hp-text"></span></div>
+      <div class="horde-track" aria-hidden="true">${'<i></i>'.repeat(9)}<i class="ht-boss">💀</i></div>
+      <div class="arena-boss"></div>`);
+    const q = (sel) => a.querySelector(sel), enemy = q('.enemy-box');
+    enemy.title = 'Toque para atacar';
     enemy.onclick = (ev) => {
       const r = Game.clickAttack();
       Sound.play('click');
@@ -21,52 +49,19 @@ Object.assign(UI, {
       else this.floatAccum('atk', o.x, o.y, r.dmg, '#ff6b5e', (v) => '-' + fmt(v));
       this.shakeEnemy();
     };
-    combat.appendChild(enemy);
-
-    const bossMechEl = this.el('div', 'boss-mech hidden', '');   // Chefes Inteligentes (#7)
-    combat.appendChild(bossMechEl);
-    // AUDIT D4: aviso do PRÓXIMO chefe (previsível, múltiplo de 10) já durante o inimigo anterior —
-    // dá tempo real de reagir (trocar herói de papel certo em campo) antes da mecânica valer.
-    const upcomingMechEl = this.el('div', 'upcoming-boss-mech hidden', '');
-    combat.appendChild(upcomingMechEl);
-
-    const hpBar = this.el('div', 'hp-bar');
-    const hpFill = this.el('div', 'hp-fill');
-    hpBar.appendChild(hpFill);
-    combat.appendChild(hpBar);
-    const hpText = this.el('div', 'hp-text', '');
-    combat.appendChild(hpText);
-    const bossTimer = this.el('div', 'boss-timer', '');
-    combat.appendChild(bossTimer);
-    const dpsEl = this.el('div', 'team-dps', '');
-    combat.appendChild(dpsEl);
-    c.appendChild(combat);
-    this.R.combat = { waveEl, enemy, hpFill, hpText, bossTimer, dpsEl, bossMechEl, upcomingMechEl, lastMech: undefined, lastUpcoming: undefined };
-
-    // seletor de quantidade (vale para subir níveis nos mini-cards)
-    c.appendChild(this.buyAmountBar('Níveis por compra:', 'buyAmount', 'heroes',
-      amt => amt === 'max' ? 'Subir o máximo de níveis possível' : `Subir ${amt} ${amt > 1 ? 'níveis' : 'nível'} por vez`));
-
-    this.R.heroMinis = [];
-    this.R.recruit = [];
-    this.R.heroesVisible = HEROES.filter(d => Game.heroVisible(d)).length;
-
-    // ORDEM E DENSIDADE: primeiro o que o jogador FAZ (o campo de batalha, onde ele posiciona e sobe
-    // heróis), depois tudo que é consulta, recolhido atrás de um cabeçalho com o número que importa.
-    // Antes desta reorganização a aba tinha 1841px de altura numa tela de 800 — e os 452px logo acima
-    // dos heróis eram o painel de Sinergia, quase todo composto de linhas inativas.
-    this.renderFieldGrid(c);
-    this.renderSynergyBar(c);
-    this.renderBench(c);
-    this.renderRecruit(c);
-    this.renderBag(c);
-    this.renderGearSets(c); // gearsets.js
-    this.renderRelics(c);     // relics.js
+    c.appendChild(a);
+    this.R.combat = { box: a, enemy, img: q('.enemy-img'), horde: q('.arena-horde'), name: q('.arena-name'), note: q('.arena-note'),
+      dps: q('.as-dps'), timeLabel: q('.as-time-label'), time: q('.as-time'), gold: q('.as-gold'),
+      hpFill: q('.hp-fill'), hpText: q('.hp-text'), steps: [...q('.horde-track').children], boss: q('.arena-boss') };
   },
 
-  // grade de slots do campo (só heróis aqui lutam)
+  // vagas do campo (só heróis aqui lutam)
   renderFieldGrid(c) {
-    c.appendChild(this.el('h3', 'section-title', '⚔️ Campo de Batalha'));
+    const n = Game.fieldHeroes().length;
+    const head = this.el('div', 'field-head', `<h2>Seu time <span class="bag-count">${n}/${Game.fieldSlots()}</span></h2>`);
+    head.appendChild(this.buyAmountBar('Níveis:', 'buyAmount', 'heroes',
+      amt => amt === 'max' ? 'Subir o máximo de níveis possível' : `Subir ${amt} ${amt > 1 ? 'níveis' : 'nível'} por vez`));
+    c.appendChild(head);
     const grid = this.el('div', 'field-grid');
     const bySlot = {};
     for (const id of Game.fieldHeroes()) bySlot[S.heroes[id].fieldSlot] = id;
@@ -78,8 +73,15 @@ Object.assign(UI, {
         slot.classList.add('filled');
         slot.appendChild(this.heroMini(occ));
       } else {
-        slot.appendChild(this.el('div', 'fs-empty', `<span>Vaga ${i + 1}</span>`));
-        slot.onclick = () => this.slotClicked(i);
+        const b = this.el('button', 'fs-empty', '<b>+</b><span>Vaga livre</span>');
+        // sem herói escolhido, a vaga leva para onde se escolhe um
+        b.onclick = () => {
+          const picked = this._selected && this._selected.type === 'hero';
+          if (!picked) this._panel.heroes = 'heroes.bench';
+          this.slotClicked(i);
+          if (!picked) document.querySelector('.panels').scrollIntoView({ behavior: 'smooth' });
+        };
+        slot.appendChild(b);
       }
       this.attachSlotDrop(slot, i);
       grid.appendChild(slot);
@@ -88,190 +90,161 @@ Object.assign(UI, {
     c.appendChild(grid);
   },
 
+  // o que está selecionado: ficha do herói, ou o aviso de que falta escolher quem recebe a carta
+  renderSelection(c) {
+    const sel = this._selected;
+    if (!sel) return;
+    if (sel.type === 'card') {
+      const item = Game.findForgeItem(sel.id);
+      if (!item) return;
+      this.R.fieldGrid.before(this.el('div', 'pick-hint', `${this.gearIconHtml(item)} <span>Toque no herói que vai receber: <b>${RARITIES[item.rarity].name}, +${Math.round(item.mult * 100)}% de dano</b></span>`));
+      return;
+    }
+    const id = sel.id, h = S.heroes[id];
+    if (!h) return;
+    const def = HEROES_BY_ID[id], cd = HERO_CLASSES[def.class], role = Game.heroRole(id), arch = Game.heroArchetype(id);
+    const inField = h.fieldSlot !== null && h.fieldSlot !== undefined;
+    const list = (perks) => `<ul>${perks.map(p => `<li>${p}</li>`).join('')}</ul>`;
+    const box = this.el('section', 'hero-detail', `
+      <header><h3>${def.name}</h3><span class="hero-title">${def.title}</span>${role && role.name === cd.name ? '' : `<span style="color:${cd.color}">${cd.icon} ${cd.name}</span>`}</header>
+      ${role ? `<div class="hd-col"><h4 style="color:${role.color}">${role.icon} ${role.name}</h4><p>${role.tagline}</p>${list(role.perks)}</div>` : ''}
+      ${arch ? `<div class="hd-col"><h4>${arch.icon} ${arch.name}</h4>
+        <p>${Game.heroMatched(id) ? '<b class="sec-ok">Arma ideal equipada.</b> Bônus ativos:' : `Com ${WEAPON_TYPES_BY_ID[arch.weapon].icon} <b>${WEAPON_TYPES_BY_ID[arch.weapon].name}</b>, ganha:`}</p>${list(arch.perks)}</div>` : ''}
+      <div class="hd-col hd-gear"><h4>Equipamento</h4></div>`);
+    const gear = box.querySelector('.hd-gear');
+    for (const slot of GEAR_SLOTS) {
+      const item = h.gear[slot.id];
+      const row = this.el('div', 'hd-item', item
+        ? `<span style="color:${RARITIES[item.rarity].color}">${this.gearIconHtml(item)} <b>${RARITIES[item.rarity].name} +${Math.round(item.mult * 100)}%</b></span><small>${(item.affixes || []).map(x => this.affixLabel(x)).join('<br>')}</small>`
+        : `<span class="dim">${slot.name}: vazio</span>`);
+      if (item) {
+        const off = this.el('button', 'cfg-btn', 'Tirar');
+        off.onclick = () => {
+          if (!Game.unequipItem(id, slot.id)) { this.toast('🎒 Bolsa cheia!', '#ff6b5e'); return; }
+          this.dirty.heroes = true;
+          this.renderActive();
+        };
+        row.appendChild(off);
+      }
+      gear.appendChild(row);
+    }
+    const foot = this.el('footer', '', `<span>Para trocar de lugar, toque em outro herói.</span>`);
+    const move = this.el('button', 'cfg-btn', inField ? 'Mandar para a reserva' : 'Colocar em campo');
+    const free = Game.firstFreeFieldSlot();
+    move.disabled = !inField && (free === null || Game.heroAway(id));
+    move.onclick = () => {
+      if (inField) Game.benchHero(id); else Game.setFieldSlot(id, free);
+      this._selected = null;
+      this.dirty.heroes = true;
+      this.renderActive();
+    };
+    foot.appendChild(move);
+    box.appendChild(foot);
+    const x = this.el('button', 'modal-close', '✕');
+    x.setAttribute('aria-label', 'Fechar');
+    x.onclick = () => this.selectableClicked('hero', id);
+    box.appendChild(x);
+    c.appendChild(box);
+  },
+
   // reserva: heróis contratados fora do campo (não contribuem DPS)
   renderBench(c) {
     const bench = Game.benchHeroes();
-    const totalHired = Object.keys(S.heroes).length;
-    // Decisão pendente = existe slot de campo vago E alguém no banco pra ocupá-lo.
+    const hire = HEROES.filter(d => !S.heroes[d.id] && Game.heroVisible(d));
+    const affordable = hire.filter(d => S.gold >= d.baseCost).length;
+    // Decisão pendente = vaga livre com alguém para ocupar, ou alguém que já dá para contratar.
     const canPlace = Game.expCandidates().length > 0 && Game.firstFreeFieldSlot() !== null;
     const body = this.section(c, {
       id: 'heroes.bench',
-      title: '🏕️ Reserva',
-      summary: canPlace
-        ? `<b class="sec-strong sec-ok">há vaga!</b><span class="sec-next">${bench.length} no banco</span>`
-        : `<b class="sec-strong">${bench.length}</b> no banco<span class="sec-next">${totalHired}/${HEROES.length} contratados</span>`,
-      open: canPlace,
+      title: 'Reserva',
+      summary: canPlace ? '<b class="sec-strong sec-ok">há vaga</b>'
+        : affordable ? `<b class="sec-strong sec-ok">contratar ${affordable}</b>`
+        : `${bench.length} ${bench.length === 1 ? 'herói' : 'heróis'}`,
+      open: canPlace || affordable > 0,
     });
-    if (!bench.length) {
-      body.appendChild(this.el('div', 'empty-hint', `${ADVISOR.icon} <b>${ADVISOR.name}:</b> <i>"Todo herói contratado está em campo agora. Contrate mais para formar uma reserva."</i>`));
-      return;
-    }
     const grid = this.el('div', 'bench-grid');
     this.attachBenchDrop(grid);
     for (const id of bench) grid.appendChild(this.heroMini(id));
+    if (!bench.length) grid.appendChild(this.el('div', 'empty-hint', 'Todos os heróis contratados estão em campo.'));
     body.appendChild(grid);
+    if (hire.length) this.renderRecruit(body, hire);
   },
 
   // heróis ainda não contratados
-  renderRecruit(c) {
+  renderRecruit(body, hire, title = 'Para contratar') {
+    body.appendChild(this.el('h3', 'section-title', `${title} <span class="bag-count">${Object.keys(S.heroes).length}/${HEROES.length}</span>`));
     const list = this.el('div', 'hero-list');
-    let any = false, affordable = 0, count = 0;
-    for (const def of HEROES) {
-      if (S.heroes[def.id]) continue;
-      if (!Game.heroVisible(def)) continue;
-      any = true; count++;
-      if (S.gold >= def.baseCost) affordable++;
-      const row = this.el('div', 'hero-row hero-locked' + (this.isNewRow('recruit', def.id) ? ' row-enter' : ''));
-      const portrait = this.el('div', 'hero-portrait');
-      portrait.style.backgroundImage = `url("img/heroes/${def.id}.jpg")`;
-      row.appendChild(portrait);
-      const info = this.el('div', 'hero-info');
-      const cd = HERO_CLASSES[def.class];
+    for (const def of hire) {
       const rd = Game.heroRole(def.id);
-      const roleTag = rd ? ` <span class="hero-class-tag" style="color:${rd.color}" title="${this.esc(rd.tagline)}">${rd.icon} ${rd.name}</span>` : '';
-      info.appendChild(this.el('div', 'hero-name', `${this.heroIconHtml(def)} <b>${def.name}</b> <span class="hero-title">${def.title}</span>${roleTag} <span class="hero-class-tag" style="color:${cd.color}">${cd.icon} ${cd.name}</span>`));
-      info.appendChild(this.el('div', 'hero-story', def.story + (rd ? ` — ${rd.tagline}` : '')));
-      row.appendChild(info);
-      const btn = this.el('button', 'buy-btn hire-btn');
-      btn.innerHTML = `Contratar<br><span class="btn-cost">${fmt(def.baseCost)} ouro</span>`;
+      const row = this.el('div', 'hero-row' + (this.isNewRow('recruit', def.id) ? ' row-enter' : ''), `
+        <div class="hero-portrait" style="background-image:url('img/heroes/${def.id}.jpg')"></div>
+        <div class="hero-info">
+          <div class="hero-name"><b>${def.name}</b> <span class="hero-title">${def.title}</span></div>
+          ${rd ? `<div class="hero-role"><b style="color:${rd.color}">${rd.icon} ${rd.name}</b> ${rd.tagline}</div>` : ''}
+        </div>`);
+      row.title = def.story;
+      const btn = this.el('button', 'buy-btn hire-btn', `Contratar<br><span class="btn-cost">${fmt(def.baseCost)} ouro</span>`);
       btn.onclick = () => { if (Game.hireHero(def.id)) { this.dirty.heroes = true; this.renderActive(); } };
       row.appendChild(btn);
       this.R.recruit.push({ id: def.id, btn, cost: def.baseCost });
       list.appendChild(row);
     }
-    if (!any) return;
-    // Aberta só quando dá pra contratar alguém AGORA — que é quando ela é uma ação, e não um catálogo.
-    const body = this.section(c, {
-      id: 'heroes.recruit',
-      title: '🤝 Recrutar',
-      summary: affordable
-        ? `<b class="sec-strong sec-ok">${affordable}</b> disponível${affordable > 1 ? 'is' : ''} agora`
-        : `${count} no horizonte`,
-      open: affordable > 0,
-    });
     body.appendChild(list);
-    this.R.recruitSummary = { count };
   },
 
-  // mini-card de herói (campo ou reserva): arrastável, selecionável, com nível e gear
+  // carta de herói (campo ou reserva): arrastável e selecionável; o resto dos detalhes fica na ficha
   heroMini(heroId) {
-    const def = HEROES_BY_ID[heroId];
-    const cd = HERO_CLASSES[def.class];
-    const arch = Game.heroArchetype(heroId);
-    const wt = arch ? WEAPON_TYPES_BY_ID[arch.weapon] : null;
-    const matched = Game.heroMatched(heroId);
-    const role = Game.heroRole(heroId);
-    const cardSel = this._selected && this._selected.type === 'card';
-    const delta = cardSel ? Game.itemDeltaForHero(this._selected.id, heroId) : 0;
-    const card = this.el('div', 'hero-mini' + (matched ? ' spec-on' : '') + (this.isNewRow('heroMini', heroId) ? ' row-enter-sm' : ''));
-    card.dataset.heroId = heroId;
-    card.draggable = true;
-    if (this._selected && this._selected.type === 'hero' && this._selected.id === heroId) card.classList.add('selected');
-    if (cardSel) card.classList.add(delta > 0 ? 'eligible-up' : delta < 0 ? 'eligible-down' : 'eligible-eq');
-    // Papel e arquétipo dividiam DUAS linhas do card cada um, empilhadas — cinco linhas de texto por
-    // herói, num card de 130px. Viraram uma faixa só de etiquetas: o papel (que muda o combate) e o
-    // arquétipo (que diz qual arma forjar). O detalhe completo continua no tooltip (specTip).
-    const archTag = arch
-      ? `<span class="hm-tag hm-arch${matched ? ' matched' : ''}" title="${this.specTip(heroId)}">${arch.icon} ${arch.name}`
-        + (matched ? ` <span class="hm-spec-on">✦</span>` : ` <span class="hm-ideal">→${wt.icon}</span>`)
-        + `</span>`
-      : '';
-    card.innerHTML = `
-      <div class="hm-head">
-        <div class="hero-portrait hm-portrait" style="background-image:url('img/heroes/${heroId}.jpg')"></div>
-        <span class="hm-class" style="color:${cd.color}" title="${cd.name}">${cd.icon}</span>
-        ${cardSel ? `<span class="hm-delta">${this.fmtScore(delta)}</span>` : ''}
-      </div>
-      <div class="hm-name">${this.heroIconHtml(def)} <b>${def.name}</b></div>
-      <div class="hm-tags">
-        ${role ? `<span class="hm-tag hm-role" style="border-color:${role.color};color:${role.color}" title="${this.esc(role.tagline)}">${role.icon} ${role.name}</span>` : ''}
-        ${archTag}
-      </div>
+    const def = HEROES_BY_ID[heroId], role = Game.heroRole(heroId);
+    const sel = this._selected, cardSel = sel && sel.type === 'card';
+    const delta = cardSel ? Game.itemDeltaForHero(sel.id, heroId) : 0;
+    const card = this.el('div', 'hero-mini' + (this.isNewRow('heroMini', heroId) ? ' row-enter-sm' : ''), `
+      <button class="hm-art" style="background-image:url('img/heroes/${heroId}.jpg')" aria-label="${def.name}: ver ficha">
+        <span class="hm-lvl"></span>${cardSel ? `<span class="hm-delta">${this.fmtScore(delta)}</span>` : ''}
+        <span class="hm-plate"><b>${def.name}</b>${role ? `<span style="color:${role.color}">${role.icon} ${role.name}</span>` : ''}</span>
+      </button>
       ${Game.heroAway(heroId) ? '<div class="hm-away">🧭 Em expedição</div>' : ''}
       <div class="hm-stats"></div>
-      <div class="hero-gear hm-gear"></div>
-      <button class="buy-btn hm-level"></button>`;
-    const statsEl = card.querySelector('.hm-stats');
-    const levelBtn = card.querySelector('.hm-level');
-    this.renderMiniGear(card.querySelector('.hm-gear'), heroId);
+      <div class="hm-gear"></div>
+      <button class="buy-btn hm-level"></button>`);
+    card.dataset.heroId = heroId;
+    card.draggable = true;
+    if (sel && sel.type === 'hero' && sel.id === heroId) card.classList.add('selected');
+    if (cardSel) card.classList.add(delta > 0 ? 'eligible-up' : delta < 0 ? 'eligible-down' : 'eligible-eq');
+    const q = (s) => card.querySelector(s), levelBtn = q('.hm-level');
+    this.renderMiniGear(q('.hm-gear'), heroId);
     levelBtn.onclick = (e) => { e.stopPropagation(); if (Game.levelHero(heroId, this.buyAmount)) this.updateDynamic(); };
     card.onclick = () => this.selectableClicked('hero', heroId);
     card.ondragstart = (e) => this.startDrag(e, 'hero', heroId, card);
     card.ondragend = () => { card.classList.remove('dragging'); this._dragData = null; };
     this.attachMiniDrop(card, heroId);
-    this.R.heroMinis.push({ id: heroId, statsEl, levelBtn });
+    this.R.heroMinis.push({ id: heroId, statsEl: q('.hm-stats'), lvlEl: q('.hm-lvl'), levelBtn });
     return card;
   },
 
-  // chips de gear dentro do mini-card, clicáveis (equipar carta selecionada / desequipar)
+  // arma e amuleto na carta: ícone e bônus. ✦ = arma ideal. Conjunto, afixos e "Tirar" estão na ficha.
   renderMiniGear(gearEl, heroId) {
-    const h = S.heroes[heroId];
-    const cardItem = this._selected && this._selected.type === 'card' ? Game.findForgeItem(this._selected.id) : null;
-    gearEl.innerHTML = '';
+    const sel = this._selected, cardItem = sel && sel.type === 'card' ? Game.findForgeItem(sel.id) : null;
+    const arch = Game.heroArchetype(heroId), matched = Game.heroMatched(heroId);
     for (const slot of GEAR_SLOTS) {
-      const item = h.gear[slot.id];
-      const chip = this.el('span', 'gear-chip mini-chip');
-      chip.dataset.slot = slot.id;
+      const item = S.heroes[heroId].gear[slot.id], weapon = slot.id === 'arma';
+      const chip = this.el('span', 'gear-chip' + (item ? '' : ' gear-empty'));
       if (item) {
         const r = RARITIES[item.rarity];
-        chip.style.borderColor = r.color;
-        chip.style.color = r.color;
-        const affIcons = (item.affixes || []).map(a => this.affixDef(a).icon).join('');
-        // marca de arma ideal (✦) quando o tipo da arma casa com o arquétipo do herói
-        const arch = slot.id === 'arma' ? Game.heroArchetype(heroId) : null;
-        const ideal = arch && Game.weaponType(item) === arch.weapon;
-        if (slot.id === 'arma') chip.classList.add(ideal ? 'wt-match' : 'wt-mismatch');
-        // Equipamentos 2.0 (#3): conjunto (badge) + elemento (glow colorido)
-        const setDef = Game.itemSetDef ? Game.itemSetDef(item) : null;
-        const elDef = Game.itemElementDef ? Game.itemElementDef(item) : null;
-        if (elDef) chip.style.boxShadow = `0 0 6px ${elDef.color}`;
-        chip.innerHTML = `${this.gearIconHtml(item)} +${Math.round(item.mult * 100)}%${ideal ? ' <span class="chip-ideal">✦</span>' : ''}${affIcons ? ' <span class="chip-aff">' + affIcons + '</span>' : ''}${setDef ? ` <span class="chip-set">${setDef.icon}</span>` : ''}`;
-        chip.title = `${slot.name} ${r.name}: +${Math.round(item.mult * 100)}% de dano`
-          + (slot.id === 'arma' ? `\nTipo: ${this.weaponTypeName(item)}${ideal ? ' ✦ (ideal — especialização ativa!)' : ` (ideal deste herói: ${(WEAPON_TYPES_BY_ID[arch.weapon] || {}).name})`}` : '')
-          + ((item.affixes && item.affixes.length) ? '\n' + item.affixes.map(a => this.affixLabel(a)).join('\n') : '')
-          + (setDef ? `\n${setDef.icon} Conjunto: ${setDef.name}` : '')
-          + (elDef ? `\n${elDef.icon} Elemento: ${elDef.name}` : '')
-          + '\nClique para desequipar (→ Bolsa)';
+        chip.style.borderColor = chip.style.color = r.color;
+        chip.innerHTML = `${this.gearIconHtml(item)} +${Math.round(item.mult * 100)}%${weapon && matched ? ' ✦' : ''}`;
+        chip.title = `${slot.name} ${r.name}` + (weapon && matched ? ' (arma ideal)' : '');
       } else {
-        chip.classList.add('gear-empty');
-        const arch = slot.id === 'arma' ? Game.heroArchetype(heroId) : null;
-        const wt = arch ? WEAPON_TYPES_BY_ID[arch.weapon] : null;
-        chip.innerHTML = `${slot.id === 'arma' ? (wt ? wt.icon : '🗡️') : '📿'} —`;
-        chip.title = arch ? `${slot.name}: vazio — arma ideal: ${wt.icon} ${wt.name}` : `${slot.name}: vazio`;
+        const wt = weapon && arch ? WEAPON_TYPES_BY_ID[arch.weapon] : null;
+        chip.innerHTML = wt ? wt.icon : weapon ? '🗡️' : '📿';
+        chip.title = `${slot.name}: vazio` + (wt ? `. Ideal: ${wt.name}` : '');
       }
-      if (cardItem && cardItem.slot === slot.id) {
-        const delta = Game.itemDeltaForHero(this._selected.id, heroId);
-        chip.classList.add('droptarget', delta > 0 ? 'eligible-up' : delta < 0 ? 'eligible-down' : 'eligible-eq');
-      }
-      chip.onclick = (e) => { e.stopPropagation(); this.gearChipClicked(heroId, slot.id); };
+      if (cardItem && cardItem.slot === slot.id) chip.classList.add('droptarget');
       gearEl.appendChild(chip);
     }
   },
 
-  // tooltip de especialização do herói (arquétipo, arma ideal, perks e status)
-  specTip(heroId) {
-    const role = Game.heroRole(heroId);
-    let t = '';
-    if (role) {
-      t += `${role.icon} PAPEL: ${role.name} — ${role.tagline}\n`;
-      t += role.perks.map(p => '• ' + p).join('\n');
-      t += '\n\n';
-    }
-    const arch = Game.heroArchetype(heroId);
-    if (!arch) return t.trim();
-    const wt = WEAPON_TYPES_BY_ID[arch.weapon];
-    const matched = Game.heroMatched(heroId);
-    t += `${arch.icon} ${arch.name} — arma ideal: ${wt.icon} ${wt.name}\n`;
-    t += arch.perks.map(p => '• ' + p).join('\n');
-    t += matched
-      ? `\n✦ ESPECIALIZAÇÃO ATIVA (força ×${dec(Game.specScale(S.heroes[heroId].gear.arma), 1)} pela raridade da arma)`
-      : `\n⚠️ Equipe a arma ideal (${wt.name}) para ativar estes bônus.`;
-    return t;
-  },
-
   updateHeroes() {
     this.updateCombat();
-    this.updateBossWarnings();
     this.updateSynergyPanel();
     this.updateHeroMinis();
     for (const ref of this.R.recruit) this.setAfford(ref.btn, S.gold >= ref.cost);
@@ -285,65 +258,54 @@ Object.assign(UI, {
   },
 
   updateCombat() {
-    const cb = S.combat;
-    const rc = this.R.combat;
+    const cb = S.combat, R = this.R.combat;
     const special = cb.special ? SPECIAL_ENEMIES[cb.special] : null;
-    rc.waveEl.innerHTML = `Onda <b>${cb.wave}</b>${special ? ` <span class="special-tag" title="${this.esc(special.desc)}">${special.icon} ${this.esc(special.name)}</span>` : ''}${cb.boss ? ` — <span class="boss-tag">${cb.secretBoss ? 'CHEFE SECRETO' : 'CHEFE'}</span>` : ''}${cb.bossCooldown > 0 ? ` <span class="cd-tag">(reagrupando: ${cb.bossCooldown})</span>` : ''}`;
-    const enemyFile = cb.boss ? 'boss' : 'e' + (cb.wave % 8 + 1);
-    const enemyImg = rc.enemy.querySelector('.enemy-img');
-    if (enemyImg.dataset.file !== enemyFile) {
-      enemyImg.src = `img/enemies/${enemyFile}.webp`;
-      enemyImg.dataset.file = enemyFile;
+    const mech = cb.bossMech ? BOSS_MECHANICS_BY_ID[cb.bossMech] : null;
+    const horde = Math.ceil(cb.wave / 10), step = (cb.wave - 1) % 10;
+
+    this.put(R.horde, `Horda ${horde}, onda ${cb.wave}`);
+    this.put(R.name, cb.boss ? (mech ? mech.name : cb.secretBoss ? 'Chefe Secreto' : `Chefe da Horda ${horde}`)
+      : special ? special.name : ENEMY_NAMES[cb.wave % 8]);
+    this.put(R.note, cb.boss && mech ? (mech.shifting ? `Vulnerável a dano <b>${cb.bossShiftPhys ? 'mágico' : 'físico'}</b> agora` : mech.desc)
+      : special ? special.desc
+      : cb.bossCooldown > 0 ? `O chefe resistiu. Vença mais <b>${cb.bossCooldown}</b> para tentar de novo.`
+      : cb.maxWave < 12 ? 'Toque no inimigo para ajudar seu time.' : '');
+
+    const file = `img/enemies/${cb.boss ? 'boss' : 'e' + (cb.wave % 8 + 1)}.webp`;
+    if (R.file !== file) { R.file = file; R.img.src = file; }
+    R.box.classList.toggle('is-boss', cb.boss);
+    if (R.hordeN !== horde) { R.hordeN = horde; R.box.style.setProperty('--hue', 260 + horde * 47); }
+    if (R.step !== step) {
+      R.step = step;
+      R.steps.forEach((el, i) => { el.classList.toggle('done', i < step); el.classList.toggle('now', i === step); });
     }
-    rc.enemy.classList.toggle('is-boss', cb.boss);
-    rc.hpFill.parentElement.classList.toggle('hp-bar-boss', cb.boss);   // barra "gigante" (#14)
-    const pct = cb.maxHp > 0 ? Math.max(0, cb.hp / cb.maxHp) : 0;
+
     if (this._lastHp !== undefined && cb.maxHp > 0 && this._lastHp > cb.hp) {
       const drop = (this._lastHp - cb.hp) / cb.maxHp;
-      if (drop > 0.08 || (cb.boss && drop > 0.02)) this.flashHpBar(rc.hpFill);
+      if (drop > 0.08 || (cb.boss && drop > 0.02)) this.flashHpBar(R.hpFill);
     }
     this._lastHp = cb.hp;
-    rc.hpFill.style.width = (pct * 100) + '%';
-    rc.hpText.textContent = fmt(Math.max(0, cb.hp)) + ' / ' + fmt(cb.maxHp);
-    rc.bossTimer.textContent = cb.boss ? '⏳ ' + fmtTime(cb.bossT) : '';
-    rc.dpsEl.innerHTML = `Dano do time: <b>${fmt(Game._teamDpsCache)}</b> · recompensa: <b>${fmt(Game.enemyGold(cb.wave, cb.boss))}</b> ouro`;
+    R.hpFill.style.width = (cb.maxHp > 0 ? Math.max(0, cb.hp / cb.maxHp) * 100 : 0) + '%';
+    R.hpText.textContent = fmt(Math.max(0, cb.hp)) + ' / ' + fmt(cb.maxHp);
+
+    const dps = Game._teamDpsCache;
+    this.put(R.dps, fmt(dps) + '<small>/s</small>');
+    this.put(R.timeLabel, cb.boss ? 'Tempo restante' : 'Cai em');
+    this.put(R.time, cb.boss ? fmtTime(cb.bossT) : dps <= 0 ? '—' : cb.maxHp / dps < 1 ? 'menos de 1s' : fmtTime(cb.maxHp / dps));
+    this.put(R.gold, fmt(Game.enemyGold(cb.wave, cb.boss)) + '<small> ouro</small>');
+    this.put(R.boss, this.bossLine());
   },
 
-  updateBossWarnings() {
+  // uma linha sobre o chefe: vou passar? preciso de quê?
+  bossLine() {
     const cb = S.combat;
-    const rc = this.R.combat;
-    // Chefes Inteligentes (#7): badge com a mecânica ativa + resistência atual (Rei Demônio)
-    if (rc.lastMech !== cb.bossMech || (cb.bossMech === 'rei_demonio' && rc._lastShift !== cb.bossShiftPhys)) {
-      rc.lastMech = cb.bossMech;
-      rc._lastShift = cb.bossShiftPhys;
-      const mech = cb.bossMech ? BOSS_MECHANICS_BY_ID[cb.bossMech] : null;
-      if (mech) {
-        let extra = '';
-        if (mech.shifting) extra = ` — vulnerável a dano <b>${cb.bossShiftPhys ? 'MÁGICO' : 'FÍSICO'}</b> agora`;
-        rc.bossMechEl.innerHTML = `${mech.icon} <b>${mech.name}</b>${extra}`;
-        rc.bossMechEl.title = mech.desc;
-        rc.bossMechEl.classList.remove('hidden');
-      } else {
-        rc.bossMechEl.classList.add('hidden');
-      }
-    }
-
-    // AUDIT D4: aviso do próximo chefe previsível (Game.spawnEnemy pré-rola a mecânica 1 inimigo
-    // antes) — só aparece enquanto o combate atual NÃO é contra um chefe (rc.bossMechEl já cobre
-    // esse caso), e some sozinho quando o chefe efetivamente spawna (upcomingBossMech vira undefined).
-    const upcoming = S.combat.upcomingBossMech;
-    if (rc.lastUpcoming !== upcoming) {
-      rc.lastUpcoming = upcoming;
-      const mech = upcoming ? BOSS_MECHANICS_BY_ID[upcoming] : null;
-      if (mech && !cb.boss) {
-        const roleName = mech.req && mech.req.role ? (HERO_ROLES[mech.req.role] && HERO_ROLES[mech.req.role].name) : null;
-        rc.upcomingMechEl.innerHTML = `⚠️ Próximo chefe: ${mech.icon} <b>${mech.name}</b>${roleName ? ` — precisa de <b>${roleName}</b> em campo` : ''}`;
-        rc.upcomingMechEl.title = mech.desc;
-        rc.upcomingMechEl.classList.remove('hidden');
-      } else {
-        rc.upcomingMechEl.classList.add('hidden');
-      }
-    }
+    if (cb.boss) return 'Derrube o chefe antes de o tempo acabar.';
+    if (!Game.fieldHeroes().length) return 'A luta começa quando houver um herói em campo.';
+    const f = Game.bossForecast(), next = cb.upcomingBossMech ? BOSS_MECHANICS_BY_ID[cb.upcomingBossMech] : null;
+    const role = next && next.req && next.req.role ? HERO_ROLES[next.req.role] : null;
+    return `Chefe na onda ${f.wave}${next ? `, <b>${next.name}</b>` : ''}: `
+      + (role ? `leve um <b>${role.name}</b>. ` : next && next.armor ? 'leve dano <b>mágico</b>. ' : '')
+      + (f.need <= 1 ? '<b class="sec-ok">seu dano dá conta</b>' : `<b class="need">precisa de ${fmtMult(Math.max(1.1, f.need))} o dano atual</b>`);
   },
 
   // mini-cards em campo e na reserva: botão de nível, nível e DPS
@@ -353,10 +315,11 @@ Object.assign(UI, {
       if (!h) continue;
       const n = this.buyAmount === 'max' ? Game.heroMaxLevels(ref.id) : this.buyAmount;
       const cost = Game.heroLvlCost(ref.id, Math.max(1, n));
-      ref.levelBtn.innerHTML = `Nv ×${n}<br><span class="btn-cost">${fmt(cost)}</span>`;
+      this.put(ref.levelBtn, `Subir ${n > 1 ? n + ' níveis' : 'nível'}<br><span class="btn-cost">${fmt(cost)} ouro</span>`);
       const afford = n > 0 && S.gold >= cost;
       this.setAfford(ref.levelBtn, afford);
-      ref.statsEl.innerHTML = `Nv <b>${h.lvl}</b> · Dano <b>${fmt(Game.heroDps(ref.id))}</b>`;
+      this.put(ref.lvlEl, `Nv ${h.lvl}`);
+      this.put(ref.statsEl, `<b>${fmt(Game.heroDps(ref.id))}</b> de dano`);
     }
   },
 });

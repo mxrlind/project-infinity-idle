@@ -1,76 +1,101 @@
 // ===== Abas: registro único =====
 // Aba nova = uma linha aqui + um arquivo em js/ui/ com o render e o update.
-//   unlocked  quando a aba abre            hideLocked  some do menu enquanto fechada (senão vira "???")
+//   group     em qual grupo do menu ela fica   unlocked  quando a aba abre
 //   render    monta o DOM uma vez          update      atualiza textos/barras a cada tick
 //   alert     acende o ponto dourado na aba: existe algo para fazer lá agora
 //   refresh   reconstrói a cada 3s (telas sem update, com números que mudam sozinhos)
 
+// As abas ficam em 5 grupos, para o menu nunca mostrar mais de 4 opções por vez.
+const TAB_GROUPS = [
+  { id: 'reino',    name: 'Reino',    icon: 'base' },
+  { id: 'batalha',  name: 'Batalha',  icon: 'heroes' },
+  { id: 'saber',    name: 'Saber',    icon: 'talents' },
+  { id: 'renascer', name: 'Renascer', icon: 'prestige' },
+  { id: 'mais',     name: 'Mais',     icon: 'config' },
+];
+
 const TABS = [
-  { id: 'prod',      name: 'Produção',        icon: 'prod',     unlocked: () => true,                    render: 'renderProd',      update: 'updateProd' },
-  { id: 'heroes',    name: 'Heróis',          icon: 'heroes',   unlocked: () => S.unlocked.heroes,       render: 'renderHeroes',    update: 'updateHeroes',
+  { id: 'prod', group: 'reino', name: 'Produção', unlocked: () => true, render: 'renderProd', update: 'updateProd' },
+  { id: 'heroes', group: 'batalha', name: 'Heróis', unlocked: () => S.unlocked.heroes, render: 'renderHeroes', update: 'updateHeroes',
     alert: () => Game.expCandidates().length > 0 && Game.firstFreeFieldSlot() !== null },
-  { id: 'forge',     name: 'Forja',           icon: 'forge',    unlocked: () => S.unlocked.heroes && Game.forgeUnlocked(), render: 'renderForge', update: 'updateForge' },
-  { id: 'pets',      name: 'Mascotes',        emo: '🐾',        unlocked: () => Game.petsUnlocked(),     render: 'renderPets',      update: 'updatePets',     hideLocked: true },
-  { id: 'base',      name: 'Base',            icon: 'base',     unlocked: () => S.unlocked.base,         render: 'renderBase',      update: 'updateBase' },
-  { id: 'talents',   name: 'Talentos',        icon: 'talents',  unlocked: () => S.unlocked.talents,      render: 'renderTalents',   update: 'updateTalents',
+  { id: 'forge', group: 'batalha', name: 'Forja', unlocked: () => S.unlocked.heroes && Game.forgeUnlocked(), render: 'renderForge', update: 'updateForge' },
+  { id: 'pets', group: 'batalha', name: 'Mascotes', unlocked: () => Game.petsUnlocked(), render: 'renderPets', update: 'updatePets' },
+  { id: 'base', group: 'reino', name: 'Base', unlocked: () => S.unlocked.base, render: 'renderBase', update: 'updateBase' },
+  { id: 'talents', group: 'saber', name: 'Talentos', unlocked: () => S.unlocked.talents, render: 'renderTalents', update: 'updateTalents',
     alert: () => TALENTS.some(t => Game.canBuyTalent(t.id)) },
-  { id: 'research',  name: 'Pesquisa',        emo: '🔬',        unlocked: () => S.unlocked.talents,      render: 'renderResearch',  update: 'updateResearch', hideLocked: true,
+  { id: 'research', group: 'saber', name: 'Pesquisa', unlocked: () => S.unlocked.talents, render: 'renderResearch', update: 'updateResearch',
     alert: () => !S.research.queue.length && RESEARCH.some(r => Game.canStartResearch(r.id)) },
-  { id: 'market',    name: 'Mercado',         emo: '📈',        unlocked: () => Game.marketUnlocked(),   render: 'renderMarket',    update: 'updateMarket',   hideLocked: true },
-  { id: 'city',      name: 'Cidade',          emo: '🏘️',        unlocked: () => Game.npcsUnlocked(),     render: 'renderCity',      update: 'updateCity',     hideLocked: true,
+  { id: 'market', group: 'reino', name: 'Mercado', unlocked: () => Game.marketUnlocked(), render: 'renderMarket', update: 'updateMarket' },
+  { id: 'city', group: 'reino', name: 'Cidade', unlocked: () => Game.npcsUnlocked(), render: 'renderCity', update: 'updateCity',
     alert: () => NPCS.some(n => Game.npcWaiting(n.id)) },
-  { id: 'guild',     name: 'Guilda',          emo: '🚩',        unlocked: () => Game.guildUnlocked(),    render: 'renderGuild',     update: 'updateGuild',    hideLocked: true,
+  { id: 'guild', group: 'batalha', name: 'Guilda', unlocked: () => Game.guildUnlocked(), render: 'renderGuild', update: 'updateGuild',
     alert: () => !S.guild.banner || S.guild.exps.some(e => Game.expDone(e)) },
-  { id: 'prestige',  name: 'Prestígio',       icon: 'prestige', unlocked: () => S.unlocked.prestige,     render: 'renderPrestige',  refresh: true,
+  { id: 'prestige', group: 'renascer', name: 'Prestígio', unlocked: () => S.unlocked.prestige, render: 'renderPrestige', refresh: true,
     alert: () => Game.essenceGain() >= Math.max(1, S.essence) },
-  { id: 'worldtree', name: 'Árvore do Mundo', emo: '🌳',        unlocked: () => Game.worldTreeUnlocked(), render: 'renderWorldTree', refresh: true,           hideLocked: true,
+  { id: 'worldtree', group: 'renascer', name: 'Árvore do Mundo', unlocked: () => Game.worldTreeUnlocked(), render: 'renderWorldTree', refresh: true,
     alert: () => Game.canGrowWorldTree() },
-  { id: 'ach',       name: 'Conquistas',      icon: 'ach',      unlocked: () => true,                    render: 'renderAch' },
-  { id: 'config',    name: 'Ajustes',         icon: 'config',   unlocked: () => true,                    render: 'renderConfig' },
+  { id: 'ach', group: 'mais', name: 'Conquistas', unlocked: () => true, render: 'renderAch' },
+  { id: 'config', group: 'mais', name: 'Ajustes', unlocked: () => true, render: 'renderConfig' },
 ];
 const TABS_BY_ID = byId(TABS);
 for (const t of TABS) UI.dirty[t.id] = true;
 
 Object.assign(UI, {
 
+  _groupTab: {},   // última aba aberta de cada grupo
+
   openTab(id) {
     this.activeTab = id;
+    this._groupTab[TABS_BY_ID[id].group] = id;
     this.dirty.tabs = true;
     this.dirty[id] = true;
     this.renderActive();
+    document.getElementById('tab-content').scrollTop = 0;
   },
 
   renderTabs() {
-    const nav = document.getElementById('tabs');
+    const groups = document.getElementById('tab-groups'), nav = document.getElementById('tabs');
+    const current = TABS_BY_ID[this.activeTab].group;
+    groups.innerHTML = '';
     nav.innerHTML = '';
-    for (const t of TABS) {
-      const unlocked = t.unlocked();
-      if (t.hideLocked && !unlocked) continue;
-      const active = this.activeTab === t.id;
-      const b = this.el('button', 'tab-btn' + (active ? ' active' : '') + (unlocked ? '' : ' locked'));
-      b.innerHTML = !unlocked ? '<span class="tab-icon"><img src="img/tabs/locked.png" alt=""></span>???'
-        : (t.emo ? `<span class="tab-icon tab-emo">${t.emo}</span>` : `<span class="tab-icon"><img src="img/tabs/${t.icon}.png" alt=""></span>`) + t.name;
-      // sem isto o leitor de tela não diz qual aba está aberta (o estado ativo é só cor + classe CSS)
-      b.setAttribute('aria-selected', active ? 'true' : 'false');
-      if (unlocked) {
-        b.onclick = () => this.openTab(t.id);
+    for (const g of TAB_GROUPS) {
+      const open = TABS.filter(t => t.group === g.id && t.unlocked());
+      const b = this.el('button', 'group-btn' + (g.id === current ? ' active' : '') + (open.length ? '' : ' locked'),
+        `<img src="img/tabs/${open.length ? g.icon : 'locked'}.png" alt=""><span>${open.length ? g.name : '???'}</span>`);
+      if (open.length) {
+        b.dataset.group = g.id;
+        b.setAttribute('aria-current', g.id === current ? 'true' : 'false');
+        b.insertAdjacentHTML('beforeend', '<span class="tab-dot hidden" role="img" aria-label="há algo para fazer aqui"></span>');
+        b.onclick = () => this.openTab(open.some(t => t.id === this._groupTab[g.id]) ? this._groupTab[g.id] : open[0].id);
       } else {
-        b.setAttribute('aria-label', 'Bloqueado — continue jogando para desbloquear');
+        b.setAttribute('aria-label', 'Bloqueado: continue jogando para desbloquear');
         b.setAttribute('aria-disabled', 'true');
-        b.title = 'Continue crescendo para desbloquear...';
+        b.title = 'Continue crescendo para desbloquear';
       }
-      if (unlocked && t.alert) b.insertAdjacentHTML('beforeend', `<span class="tab-dot hidden" role="img" aria-label="há algo para fazer aqui" data-tab="${t.id}"></span>`);
+      groups.appendChild(b);
+    }
+    const open = TABS.filter(t => t.group === current && t.unlocked());
+    nav.classList.toggle('hidden', open.length < 2);
+    for (const t of open) {
+      const active = this.activeTab === t.id;
+      const b = this.el('button', 'tab-btn' + (active ? ' active' : ''), t.name);
+      b.dataset.tab = t.id;
+      b.setAttribute('aria-current', active ? 'page' : 'false');
+      if (t.alert) b.insertAdjacentHTML('beforeend', '<span class="tab-dot hidden" role="img" aria-label="há algo para fazer aqui"></span>');
+      b.onclick = () => this.openTab(t.id);
       nav.appendChild(b);
     }
-    // no celular as abas são uma faixa rolável: mantém a aberta à vista
-    const act = nav.querySelector('.active');
-    if (act) nav.scrollLeft = act.offsetLeft - nav.offsetLeft - (nav.clientWidth - act.offsetWidth) / 2;
     this.dirty.tabs = false;
     this.updateTabAlerts();
   },
 
   updateTabAlerts() {
-    for (const dot of document.querySelectorAll('#tabs .tab-dot')) dot.classList.toggle('hidden', !TABS_BY_ID[dot.dataset.tab].alert());
+    const on = (t) => !!t.alert && t.unlocked() && t.alert();
+    for (const dot of document.querySelectorAll('#tabs .tab-dot')) dot.classList.toggle('hidden', !on(TABS_BY_ID[dot.parentNode.dataset.tab]));
+    for (const dot of document.querySelectorAll('#tab-groups .tab-dot')) {
+      const g = dot.parentNode.dataset.group;
+      dot.classList.toggle('hidden', !TABS.some(t => t.group === g && on(t)));
+    }
   },
 
   // reconstrói a aba aberta, só se ela estiver marcada em `dirty`

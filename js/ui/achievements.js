@@ -4,7 +4,7 @@ Object.assign(UI, {
 
   renderAch(c) {
     const total = ACHIEVEMENTS.length, got = Object.keys(S.ach).length;
-    c.appendChild(this.el('div', 'ach-summary', `<b>${got}/${total}</b> conquistas · bônus atual: <b>+${got}%</b> de produção global`));
+    this.tabHeader(c, { title: 'Conquistas', count: `${got}/${total}`, line: `Cada uma dá +1% de produção. Bônus atual: <b class="sec-ok">+${got}%</b>.` });
     const cats = [...new Set(ACHIEVEMENTS.map(a => a.cat))];
     for (const cat of cats) {
       c.appendChild(this.el('h3', 'section-title', cat));

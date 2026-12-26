@@ -3,7 +3,6 @@
    =================================================================== */
 
 /* ---- abas com ícone emoji (novas abas da expansão) ---- */
-.tab-emo .ico { width: 20px; height: 20px; margin: 0; }
 
 /* ---- widget do Mundo (painel esquerdo) ---- */
 #world-box {
@@ -52,18 +51,14 @@
 .pet-card.pet-locked { align-items: center; text-align: center; justify-content: center; min-height: 160px; }
 .pet-head { display: flex; align-items: center; gap: 10px; }
 .pet-icon { font-size: 34px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
-.pet-portrait {
-  flex: none; width: 52px; height: 52px; border-radius: 50%;
-  object-fit: cover; border: 2px solid var(--border-hi);
-  box-shadow: 0 0 12px rgba(0,0,0,0.5); filter: saturate(0.9) contrast(1.05);
-}
+.pet-portrait { flex: none; width: 84px; height: 84px; border-radius: 12px; object-fit: cover; }
 .pet-name { font-family: var(--font-display); font-size: 18px; }
-.pet-rar { font-size: 11px; letter-spacing: .5px; text-transform: uppercase; }
-.pet-desc { color: var(--text-dim); font-size: 13px; font-style: italic; }
-.pet-lvl { font-size: 13px; }
+.pet-rar { font-size: 13px; }
+.pet-desc { color: var(--text-dim); font-size: 14px; font-style: italic; }
+.pet-lvl { font-size: 14px; }
 .pet-xp-bar { height: 7px; background: rgba(255,255,255,.06); border-radius: 4px; overflow: hidden; }
 .pet-xp-fill { height: 100%; background: linear-gradient(90deg, var(--arcane), var(--gold)); border-radius: 4px; transition: width .3s; }
-.pet-bonus { font-size: 12px; color: var(--text); }
+.pet-bonus { font-size: 14px; color: var(--text); }
 .pet-actions { display: flex; gap: 6px; margin-top: 4px; }
 .pet-actions .buy-btn { flex: 1; }
 .pet-actions .cfg-btn { flex: 1; margin: 0; font-size: 12px; padding: 6px; text-align: center; }
@@ -129,15 +124,15 @@
   background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
   display: flex; flex-direction: column; gap: 5px;
 }
-.rc-head { font-size: 14px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-.rc-time { margin-left: auto; font-family: var(--font-num); font-size: 11px; color: var(--text-dim); }
-.rc-desc { color: var(--text-dim); font-size: 13px; flex: 1; }
-.rc-cost { font-family: var(--font-num); font-size: 12px; }
+.rc-head { font-size: 16px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.rc-time { margin-left: auto; font-family: var(--font-num); font-size: 12px; color: var(--text-dim); }
+.rc-desc { color: var(--text-dim); font-size: 14px; flex: 1; }
+.rc-cost { font-family: var(--font-num); font-size: 13px; }
 .rc-start { align-self: stretch; }
 
 /* Pesquisa 2.0 (#5): ramos exclusivos */
 .research-card.rc-branch, .talent-card.rc-branch { border-color: rgba(255,107,94,0.35); }
-.rc-branch-tag { font-size: 11px; color: var(--ember-hi); font-weight: 700; letter-spacing: 0.02em; }
+.rc-branch-tag { font-size: 13px; color: var(--ember-hi); font-weight: 700; letter-spacing: 0.02em; }
 .research-card.rc-locked { opacity: 0.55; border-color: var(--border); background: rgba(0,0,0,0.15); }
 .rc-lock-note { font-size: 12px; color: var(--ember-hi); }
 
@@ -154,14 +149,14 @@
   flex: none; width: 44px; height: 44px; object-fit: cover;
   border-radius: 8px; border: 1px solid var(--border);
 }
-.mkt-owned { color: var(--text-dim); font-size: 12px; }
+.mkt-owned { color: var(--text-dim); font-size: 13px; }
 .mkt-chart { flex: 1; min-width: 150px; }
 .spark { width: 100%; max-width: 190px; height: 32px; display: block; background: rgba(255,255,255,.03); border-radius: 4px; }
-.mkt-idx { font-size: 12px; font-family: var(--font-num); color: var(--text-dim); margin-top: 3px; }
+.mkt-idx { font-size: 13px; font-family: var(--font-num); color: var(--text-dim); margin-top: 3px; }
 .mkt-up { color: var(--green); }
 .mkt-down { color: var(--ember); }
 .mkt-badges { margin-top: 2px; display: flex; gap: 4px; flex-wrap: wrap; }
-.mkt-badge { font-size: 11px; padding: 1px 6px; border-radius: 8px; letter-spacing: .5px; }
+.mkt-badge { font-size: 12px; padding: 1px 6px; border-radius: 8px; letter-spacing: .5px; }
 .mkt-scarce { background: rgba(255,107,94,.15); color: var(--ember); border: 1px solid var(--ember); }
 .mkt-promo { background: rgba(95,191,107,.15); color: var(--green); border: 1px solid var(--green); }
 .mkt-season { background: rgba(232,163,61,.12); color: var(--gold); border: 1px solid var(--gold); }
@@ -169,37 +164,28 @@
 .mkt-actions .buy-btn { min-width: 108px; }
 
 /* ---- Cidade (NPCs) ---- */
-.npc-card {
-  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-  padding: 12px 14px; margin-bottom: 12px;
-  display: flex; flex-direction: column; gap: 7px;
-}
-.npc-head { display: flex; align-items: center; gap: 12px; }
+.city-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 14px; align-items: start; }
+.npc-card { background: var(--panel2); border-radius: 14px; overflow: hidden; padding-bottom: 6px; }
+.npc-head { display: flex; align-items: stretch; gap: 14px; padding-right: 14px; }
 .npc-icon { font-size: 34px; }
-.npc-portrait {
-  flex: none; width: 52px; height: 52px; border-radius: 50%;
-  object-fit: cover; border: 2px solid var(--border-hi);
-  box-shadow: 0 0 12px rgba(0,0,0,0.5); filter: saturate(0.9) contrast(1.05);
-}
-.npc-name { font-size: 15px; }
-.npc-line { color: var(--text-dim); font-size: 12px; font-style: italic; }
-.npc-friend { margin-left: auto; text-align: right; min-width: 90px; }
-.npc-friend-lvl { font-size: 12px; }
-.npc-friend-bar { height: 5px; background: rgba(255,255,255,.06); border-radius: 4px; overflow: hidden; margin-top: 3px; }
+.npc-portrait { flex: none; width: 118px; height: 118px; object-fit: cover; }
+.npc-who { flex: 1; align-self: center; min-width: 0; }
+.npc-name b { font-family: var(--font-display); font-weight: 600; font-size: 22px; }
+.npc-line { color: var(--text-dim); font-size: 14px; }
+.npc-friend-lvl { font-size: 13px; color: var(--gold); margin-top: 6px; }
+.npc-friend-bar { height: 6px; background: rgba(255,255,255,.08); border-radius: 4px; overflow: hidden; margin-top: 3px; }
 .npc-friend-fill { height: 100%; background: var(--gold); border-radius: 4px; }
-.npc-perk { font-size: 12px; color: var(--gold); opacity: .85; }
-.npc-mission, .npc-request { font-size: 13px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.npc-prog { font-family: var(--font-num); color: var(--text-dim); font-size: 11px; }
-.npc-claim { padding: 4px 10px; }
-.npc-offers { display: flex; flex-direction: column; gap: 6px; }
-.npc-offer {
-  display: flex; align-items: center; gap: 10px;
-  background: rgba(255,255,255,.03); border-radius: 8px; padding: 6px 10px;
+.npc-perk { font-size: 14px; color: var(--text-dim); padding: 10px 14px; }
+.npc-mission, .npc-request, .npc-offer {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 52px; padding: 6px 14px; font-size: 15px; border-top: 1px solid var(--border);
 }
-.npc-offer.used { opacity: .45; }
-.npc-offer-label { flex: 1; font-size: 13px; }
-.npc-offer-btn { min-width: 120px; }
-.npc-disc { color: var(--green); font-size: 11px; }
+.npc-mission:empty, .npc-request:empty { display: none; }
+.npc-task, .npc-offer-label { flex: 1; }
+.npc-prog { font-family: var(--font-num); color: var(--text-dim); font-size: 13px; }
+.npc-card .buy-btn { flex: none; min-width: 124px; padding: 6px 10px; }
+.npc-offer.used { opacity: .5; }
+.npc-disc { color: var(--green); font-size: 13px; }
 
 /* ---- Ajustes: volume ---- */
 .cfg-vol { width: 100%; accent-color: var(--gold); margin-top: 6px; }
@@ -309,22 +295,8 @@
 /* Especialização de classe (Arquétipo + Arma ideal)                     */
 /* ===================================================================== */
 /* Papel e arquétipo numa faixa só de etiquetas — antes eram duas linhas empilhadas por herói. */
-.hm-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 1px 0 2px; }
-.hm-tag {
-  display: inline-flex; align-items: center; gap: 3px;
-  font-size: 11px; font-family: var(--font-num); font-weight: 700;
-  border: 1px solid currentColor; border-radius: 12px; padding: 1px 7px;
-  letter-spacing: .3px; opacity: .95; white-space: nowrap;
-}
-.hm-arch { color: var(--text-dim); border-color: var(--border-hi); font-weight: 400; }
-.hm-arch.matched { color: var(--gold); border-color: var(--gold); }
 /* "→🔨" = a arma ideal ainda não está equipada. É dica acionável, por isso fica no card;
    o nome da arma por extenso vive no tooltip (specTip), que é onde referência deve morar. */
-.hm-ideal { opacity: 0.9; }
-.hm-spec-on {
-  color: #1a1408; background: linear-gradient(90deg, var(--gold), var(--gold-hi));
-  border-radius: 12px; padding: 0 6px; font-weight: 700; font-size: 11px;
-}
 .hero-mini.spec-on {
   border-color: var(--gold);
   box-shadow: 0 0 12px rgba(232,163,61,0.28);
@@ -486,7 +458,7 @@
 .guild-head { margin-bottom: 16px; }
 .guild-locked { opacity: .55; }
 .guild-name { font-family: var(--font-display); font-size: 16px; }
-.guild-text { font-size: 13px; line-height: 1.45; }
+.guild-text { font-size: 14px; line-height: 1.45; }
 .guild-text.dim, .guild-time { color: var(--text-dim); }
 .guild-bar { height: 6px; background: rgba(255,255,255,.06); border-radius: 4px; overflow: hidden; }
 .guild-bar div { height: 100%; background: var(--gold); border-radius: 4px; }
@@ -497,4 +469,3 @@
 .guild-done { border-color: var(--green); }
 .guild-party { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .guild-chip.on { border-color: var(--gold); background: rgba(232,163,61,.14); }
-.hm-away { font-size: 11px; color: var(--gold); text-align: center; }

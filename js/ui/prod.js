@@ -12,9 +12,11 @@ Object.assign(UI, {
   // ---------- Aba: Produção ----------
 
   renderProd(c) {
-    // seletor de quantidade
-    c.appendChild(this.buyAmountBar('Comprar:', 'buyAmount', 'prod',
-      amt => amt === 'max' ? 'Comprar o máximo possível' : `Comprar ${amt} por vez`));
+    this.tabHeader(c, {
+      title: 'Produção', line: 'Quem junta ouro por você, mesmo com o jogo fechado.',
+      more: `A cada <b>${GEN_MILESTONE}</b> unidades do mesmo gerador, a produção dele dobra. As melhorias aparecem no fim da lista.`,
+      side: this.buyAmountBar('Comprar:', 'buyAmount', 'prod', amt => amt === 'max' ? 'Comprar o máximo possível' : `Comprar ${amt} por vez`),
+    });
 
     // geradores
     const list = this.el('div', 'gen-list');
@@ -49,7 +51,7 @@ Object.assign(UI, {
       this.R.gens.push({ id: g.id, btn, prodEl, ownedEl: info.querySelector('.gen-owned') });
     }
     if (!this.R.gens.length) {
-      list.appendChild(this.el('div', 'empty-hint', `${ADVISOR.icon} <b>${ADVISOR.name}:</b> <i>"Clique na moeda para juntar seus primeiros 15 de ouro!"</i>`));
+      list.appendChild(this.el('div', 'empty-hint', 'Toque na moeda para juntar seus primeiros 15 de ouro.'));
     }
     // silhueta do próximo gerador: mostra que há mais por vir, e quanto falta
     const next = this.R.gens.length && GENERATORS.find(g => !Game.genVisible(g) && !(g.reqPrestige > S.prestiges));

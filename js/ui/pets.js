@@ -3,11 +3,12 @@
 Object.assign(UI, {
 
   renderPets(c) {
-    c.appendChild(this.el('h3', 'section-title', `🐾 Mascotes <span class="bag-count">${S.pets.active.length}/${Game.petSlots()} ativos</span>`));
-    c.appendChild(this.el('p', 'tab-intro',
-      'Mascotes <b>ativos</b> concedem seus bônus. Eles ganham XP com abates (e mais rápido em eclipses); ' +
-      'alimente-os com recursos para acelerar. Aos níveis <b>25</b> e <b>50</b> eles <b>evoluem</b> (bônus ×1,5 e ×2).' +
-      (Game.hasResearch('vinculo') ? '' : ' A pesquisa <b>Vínculo Animal</b> 💞 permite 2 ativos ao mesmo tempo.')));
+    this.tabHeader(c, {
+      title: 'Mascotes', count: `${S.pets.active.length}/${Game.petSlots()} ativos`,
+      line: 'Só os mascotes ativos dão bônus.',
+      more: 'Eles ganham experiência a cada inimigo vencido, mais rápido em eclipses, e quando comem. Nos níveis <b>25</b> e <b>50</b> evoluem: o bônus vira ×1,5 e ×2.' +
+        (Game.hasResearch('vinculo') ? '' : ' A pesquisa <b>Vínculo Animal</b> permite ter 2 ativos.'),
+    });
 
     const grid = this.el('div', 'pet-grid');
     this.R.pets = [];

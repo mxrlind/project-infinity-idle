@@ -10,6 +10,10 @@ Object.assign(UI, {
     const complexes = Game.activeComplexes();
     const conn = this.baseSel !== null ? Game.roomConnections(this.baseSel) : null;
 
+    this.tabHeader(c, {
+      title: 'Base', line: 'Cada sala produz um recurso ou um bônus. Salas vizinhas se fortalecem.',
+      more: 'Só contam salas construídas lado a lado, nunca na diagonal, e o bônus segue o <b>menor nível</b> entre elas. Para mudar uma sala de lugar, arraste ou use <b>Mover</b>.',
+    });
     this.renderBaseScene(c);
     c.appendChild(this.baseSynergyBar(syns, complexes));
 
@@ -157,11 +161,6 @@ Object.assign(UI, {
         `<span class="sec-next">${activeKeys.size}/${ROOM_SYNERGIES.length} combinações</span>`,
       open: false,
     });
-    legendBody.appendChild(this.el('p', 'tab-intro',
-      'Só contam salas <b>construídas</b> e <b>ortogonalmente vizinhas</b> (lado a lado, nunca na diagonal). ' +
-      'Todo bônus escala com o <b>MENOR nível</b> entre as salas envolvidas — subir só uma não adianta. ' +
-      'Arraste (ou use <b>⇄ Mover</b>) para reposicionar.'));
-
     // 🟣 Complexos primeiro: são o topo do sistema e o que dá o objetivo de arranjo.
     legendBody.appendChild(this.el('div', 'syn-legend-title', '🟣 Complexos — 3 salas conectadas entre si'));
     const cxList = this.el('div', 'syn-legend');

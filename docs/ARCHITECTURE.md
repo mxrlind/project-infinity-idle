@@ -13,7 +13,8 @@ js/core/        — format (fmt…), state (S + save/load/import), sound (Web Au
 js/data/        — o conteúdo do jogo por assunto (economy, heroes, gear, guild…), sem regra de jogo
 js/engine/      — objeto Game: um arquivo por sistema; core.js cria o objeto, modifiers.js junta os
                   multiplicadores de todos os sistemas e loop.js tem o tick e o offline
-js/ui/          — objeto UI: core.js (utilitários e init), tabs.js (registro das abas) e uma tela por arquivo
+js/ui/          — objeto UI: core.js (utilitários e init), tabs.js (registro das abas), story.js (cenas)
+                  e uma tela por arquivo
 js/main.js      — boot() e o único setInterval
 img/            — artes estáticas (ver "Assets visuais")
 tools/          — scripts rodados à mão (folha de ícones, manifesto de arte, versão do cache)
@@ -46,16 +47,25 @@ Fora isso, `UI.updateDynamic()` roda a cada tick e só atualiza **texto/classe/l
 
 1. Um arquivo em `js/ui/` com `render<Aba>(c)` (cria o DOM uma vez, guarda referências em `this.R`) e
    `update<Aba>()` (só troca texto/classe/largura; roda a cada tick enquanto a aba está aberta).
-2. Uma linha em `TABS` (`js/ui/tabs.js`): quando abre (`unlocked`), quem desenha (`render`/`update`) e,
+2. Uma linha em `TABS` (`js/ui/tabs.js`): em que grupo do menu fica (`group`, um dos `TAB_GROUPS`), quando abre (`unlocked`), quem desenha (`render`/`update`) e,
    opcionalmente, `alert`, que acende o ponto dourado quando há algo para fazer lá.
 3. O `<script>` no `index.html`.
+
+Todo `render<Aba>` começa com `UI.tabHeader(c, {title, count, line, more, side})`: título, uma frase e a
+explicação longa atrás do "?". Para trocar HTML a cada tick use `UI.put(el, html)`, que só escreve se mudou.
+
+### Cenas de história
+
+`UI.showScene({kicker, title, lines, art, reward, cta, onCta})` (`js/ui/story.js`, `css/story.css`). O texto
+das fases fica em `PHASE_LORE` (`js/data/story.js`): até 3 frases de 80 letras, e há teste cobrando isso.
 
 `this.R` é zerado a cada render. Referência que precisa sobreviver à troca de aba (painel esquerdo,
 topo) não pode morar nele: foi o que congelava os números da lista de Recursos.
 
 ## Densidade de tela: a regra das seções
 
-As abas com muito conteúdo (Heróis, Base) usam `UI.section(parent, {id, title, summary, open})`, que
+Em Heróis, `UI.sectionsAsPanels(box, key)` transforma as seções em abas internas, uma aberta por vez.
+As outras abas com muito conteúdo usam `UI.section(parent, {id, title, summary, open})`, que
 devolve o corpo de uma seção recolhível. O contrato:
 
 - O **cabeçalho fechado carrega o número que importa** (`3 melhorias!`, `65% → 80%`, `3/21 ativas`).
@@ -114,7 +124,7 @@ Também limpa os emojis das dicas (`title`), onde imagem não cabe.
 - **Arte nova** = JPG quadrado de fundo escuro em `img/_staging/<pasta>/`, rodar o script e subir o
   `?v=` de `icons.webp` em `css/icons.css` (o `bump-version.js` não mexe nele).
 
-- **Retratos de herói**: `UI.renderRecruit()` (`js/ui/heroes.js`) cria uma `<div class="hero-portrait">` por linha de herói com `background-image` apontando para `img/heroes/${def.id}.jpg`; o CSS aplica `filter: grayscale` enquanto o herói não foi contratado (`.hero-locked .hero-portrait`).
+- **Retratos de herói**: as cartas do time e da reserva usam a arte grande; `UI.renderRecruit()` (`js/ui/heroes.js`) cria uma `<div class="hero-portrait">` por linha de herói com `background-image` apontando para `img/heroes/${def.id}.jpg`; o CSS aplica `filter: grayscale` enquanto o herói não foi contratado (`.hero-locked .hero-portrait`).
 - **Inimigos**: o botão `.enemy-box` (painel de combate) contém um `<img class="enemy-img">` cujo `src` é atualizado a cada tick em `UI.updateCombat()` com base em `cb.boss` e `cb.wave % 8`, mapeando para `e1..e8` ou `boss`. Como os PNGs têm fundo transparente, o `drop-shadow` do `.enemy-box` continua funcionando por cima da arte.
 - **Convenção de nomes**: ao adicionar um novo herói em `HEROES` (data/heroes.js), o arquivo `img/heroes/{id}.jpg` precisa existir com esse exato `id` — não há fallback automático se faltar.
 - **Manifesto de arte** (`js/data/art-manifest.js`): mapeia pasta de `img/` → nomes de arquivo existentes.

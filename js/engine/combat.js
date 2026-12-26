@@ -39,6 +39,14 @@ Object.assign(Game, {
     return t;
   },
 
+  // O time derruba o próximo chefe a tempo? need ≤ 1: sim. 2,3 = precisa de 2,3× o dano atual.
+  // Estimativa: não conta críticos, cliques nem a mecânica do chefe.
+  bossForecast() {
+    const c = S.combat, wave = Math.ceil(c.wave / 10) * 10;
+    const study = Math.min(BOSS_STUDY_MAX, 1 + BOSS_STUDY_PER_TRY * (c.bossTries || 0));
+    return { wave, need: this.enemyMaxHp(wave, true) / (this._teamDpsCache * study * this.bossTimeLimit()) };
+  },
+
   spawnEnemy() {
     const c = S.combat;
     const w = this.worldInfo();

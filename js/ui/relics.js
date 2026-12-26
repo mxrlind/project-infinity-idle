@@ -40,16 +40,16 @@ Object.assign(UI, {
     // Aberta quando há relíquia achada e slot vago — ou seja, quando há uma DECISÃO a tomar.
     const body = this.section(c, {
       id: 'heroes.relics',
-      title: '🔮 Relíquias',
+      title: 'Relíquias',
       summary: owned.length
-        ? `<b class="sec-strong">${equipped}</b>/${RELIC_SLOTS} equipadas<span class="sec-next">${owned.length}/${RELICS.length} achadas</span>`
-        : 'nenhuma ainda',
+        ? `${equipped}/${RELIC_SLOTS} em uso`
+        : 'nenhuma',
       open: owned.length > 0 && equipped < RELIC_SLOTS,
     });
 
     if (!owned.length) {
       body.appendChild(this.el('div', 'empty-hint',
-        `${ADVISOR.icon} <b>${ADVISOR.name}:</b> <i>"Relíquias são rarísssimas: chefes fortes as guardam, e o Colecionador na Cidade troca uma por vez. Cada uma muda profundamente como você joga — escolha com cuidado."</i>`));
+        'Nenhuma ainda. Chefes a partir da onda 20 guardam relíquias, e o Colecionador da Cidade troca uma por vez.'));
       return;
     }
 
@@ -90,7 +90,7 @@ Object.assign(UI, {
 
     // inventário: relíquias possuídas mas não equipadas
     const inv = owned.filter(id => !activeIds.includes(id));
-    panel.appendChild(this.el('h3', 'section-title relic-inv-title', `Inventário <span class="bag-count">${inv.length}</span>`));
+    panel.appendChild(this.el('h3', 'section-title relic-inv-title', `Guardadas <span class="bag-count">${inv.length}</span>`));
     if (!inv.length) {
       panel.appendChild(this.el('div', 'empty-hint', 'Todas as relíquias encontradas já estão equipadas.'));
     } else {
@@ -110,7 +110,7 @@ Object.assign(UI, {
       ${this.iconImgHtml(`img/relics/${def.id}.jpg`, def.icon, 'rc-icon', 'div')}
       <div class="rc-name">${def.name}</div>
       <div class="rc-chips">${chips}</div>
-      <button class="buy-btn rc-equip">Equipar</button>`;
+      <button class="buy-btn afford rc-equip">Equipar</button>`;
     card.title = def.desc;
     card.querySelector('.rc-equip').onclick = () => {
       if (!Game.equipRelicFirstFree(relicId)) { this.toast('🔮 Todas as vagas ocupadas — desequipe uma antes.', '#ff6b5e'); return; }

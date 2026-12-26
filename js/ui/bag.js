@@ -15,21 +15,18 @@ Object.assign(UI, {
     const upgrades = S.forge.inventory.filter(item =>
       fielders.some(heroId => Game.itemDeltaForHero(item.uid, heroId) > 0)
     ).length;
-    // AUDIT O6: sem o clamp, uma carta com `rarity` fora do intervalo (save importado corrompido)
-    // deixava `bestRar` undefined e quebrava o render inteiro da aba em `bestRar.color` mais abaixo.
-    const best = n ? Math.max(...S.forge.inventory.map(i => Math.min(RARITIES.length - 1, Math.max(0, i.rarity || 0)))) : -1;
-    const bestRar = best >= 0 ? RARITIES[best] : null;
     const body = this.section(c, {
       id: 'heroes.bag',
-      title: '🎒 Bolsa',
+      title: 'Bolsa',
       summary: !n ? 'vazia'
         : upgrades
-          ? `<b class="sec-strong sec-ok">${upgrades} melhoria${upgrades > 1 ? 's' : ''}!</b><span class="sec-next">${n}/${FORGE_INVENTORY_CAP}</span>`
-          : `<b class="sec-strong">${n}</b>/${FORGE_INVENTORY_CAP}<span class="sec-next" style="color:${bestRar.color}">melhor: ${bestRar.name}</span>`,
+          ? `<b class="sec-strong sec-ok">${upgrades} melhor${upgrades > 1 ? 'es' : ''}</b>`
+          : `${n}/${FORGE_INVENTORY_CAP}`,
       open: upgrades > 0,
     });
     if (!n) {
-      body.appendChild(this.el('div', 'empty-hint', `${ADVISOR.icon} <b>${ADVISOR.name}:</b> <i>"Forje cartas na aba Forja — elas se acumulam aqui para você equipar quando quiser."</i>`));
+      body.appendChild(this.el('div', 'empty-hint', 'Vazia. As cartas feitas na aba Forja aparecem aqui para você equipar.'));
+      this.renderGearSets(body);   // gearsets.js
       return;
     }
     // AUDIT B8: ao contrário dos outros listKeys de isNewRow (ids de conteúdo fixo, finito), o uid da
@@ -42,7 +39,9 @@ Object.assign(UI, {
     }
     const grid = this.el('div', 'bag-grid');
     for (const item of S.forge.inventory) grid.appendChild(this.bagCard(item));
+    body.appendChild(this.el('p', 'panel-line', 'Toque em uma carta e depois em um herói.'));
     body.appendChild(grid);
+    this.renderGearSets(body);   // gearsets.js
   },
 
   // carta da bolsa: arrastável, selecionável, com botão de desmanchar
@@ -99,6 +98,9 @@ Object.assign(UI, {
     else this._selected = { type, id };                                        // troca a seleção
     this.dirty.heroes = true;
     this.renderActive();
+    // carta escolhida: sobe até o time. Herói escolhido: mostra a ficha.
+    const now = this._selected && document.querySelector(type === 'card' ? '.field-head' : '.hero-detail');
+    if (now) now.scrollIntoView({ block: type === 'card' ? 'start' : 'nearest', behavior: 'smooth' });
   },
 
   slotClicked(i) {
@@ -107,26 +109,6 @@ Object.assign(UI, {
     this._selected = null;
     this.dirty.heroes = true;
     this.renderActive();
-  },
-
-  gearChipClicked(heroId, slotId) {
-    const sel = this._selected;
-    if (sel && sel.type === 'card') {
-      const item = Game.findForgeItem(sel.id);
-      if (item && item.slot === slotId) {
-        Game.equipItem(sel.id, heroId);
-        this._selected = null;
-        this.dirty.heroes = true;
-        this.renderActive();
-      }
-      return;
-    }
-    const h = S.heroes[heroId];
-    if (h && h.gear[slotId]) {
-      if (!Game.unequipItem(heroId, slotId)) { this.toast('🎒 Bolsa cheia!', '#ff6b5e'); return; }
-      this.dirty.heroes = true;
-      this.renderActive();
-    }
   },
 
   // troca posições de dois heróis (campo↔campo, campo↔reserva); setFieldSlot desloca o ocupante

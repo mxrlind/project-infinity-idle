@@ -44,12 +44,14 @@ Object.assign(UI, {
   renderForge(c) {
     if (!Game.forgeUnlocked()) return;
 
-    c.appendChild(this.el('h3', 'section-title', '🔨 Forja de Armas'));
-    c.appendChild(this.el('p', 'forge-intro',
-      'Gaste recursos para forjar equipamento. Cada carta revela raridade e <b>afixos</b> — as cartas vão para a <b>Bolsa</b> (na aba Heróis), onde você as equipa ou desmancha quando quiser.'));
-
+    const bag = this.el('button', 'cfg-btn', '');
+    bag.onclick = () => { this._panel.heroes = 'heroes.bag'; this.openTab('heroes'); };
+    this.tabHeader(c, {
+      title: 'Forja', line: 'Troque recursos por uma carta de arma ou amuleto.', side: bag,
+      more: 'A cor da barra mostra a chance de cada raridade: quanto mais à direita, mais rara. As cartas vão para a <b>Bolsa</b>, na aba Heróis, onde você equipa ou desmancha.',
+    });
     const panel = this.el('div', 'forge-panel');
-    this.R.forge = { tiers: [], panel };
+    this.R.forge = { tiers: [], panel, bag };
 
     const tiers = this.el('div', 'forge-tiers');
     for (const t of FORGE_TIERS) {
@@ -58,7 +60,7 @@ Object.assign(UI, {
       const npcName = t.unlockAt ? NPCS_BY_ID[t.unlockAt.npc].name : '';
       btn.innerHTML = `<div class="ft-head">${this.iconImgHtml(`img/forge-tiers/${t.id}.jpg`, t.icon, 'ft-ico')} ${t.name}</div>
         <div class="ft-odds">${unlocked ? this.forgeOddsHtml(t) : `<span class="ft-lock">🔒 amizade nv ${t.unlockAt.lvl} com ${npcName}</span>`}</div>
-        <div class="ft-cost"></div>`;
+        <div class="ft-cost"></div>${unlocked ? '<span class="ft-go">Forjar</span>' : ''}`;
       if (unlocked) btn.title = this.forgeOddsTip(t);
       btn.onclick = () => { if (Game.forgeItem(t.id)) this.updateDynamic(); };
       tiers.appendChild(btn);
@@ -109,8 +111,8 @@ Object.assign(UI, {
       this.setAfford(ref.btn, ok);
       ref.btn.title = full ? 'Bolsa cheia — equipe ou desmanche cartas na aba Heróis' : '';
     }
+    this.put(this.R.forge.bag, `Abrir a Bolsa <b>${S.forge.inventory.length}/${FORGE_INVENTORY_CAP}</b>`);
     const statHtml = `<span>Forjados: <b>${S.forge.forged}</b></span>` +
-      `<span>Bolsa: <b>${S.forge.inventory.length}/${FORGE_INVENTORY_CAP}</b></span>` +
       (full ? '<span class="forge-wait">⚠️ bolsa cheia — equipe ou desmanche na aba Heróis</span>' : '');
     if (statHtml !== this.R.forge._statHtml) { this.R.forge._statHtml = statHtml; this.R.forge.stat.innerHTML = statHtml; }
   },
