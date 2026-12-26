@@ -42,10 +42,9 @@ Sai com código 1 se algum teste falhar, e roda automaticamente a cada push
 
 A mesma suíte também abre no browser em `tests/index.html` (útil pra inspecionar o estado no console),
 e `tests/sim.html` roda o simulador de balanceamento — use-o antes de mexer em qualquer número de
-`js/data.js`.
+`js/data/`.
 
-> Ao adicionar um arquivo novo ao motor, inclua-o **nos dois** carregadores: `tests/index.html` e a
-> lista `ENGINE` de `tests/run.js`. Senão as duas suítes divergem em silêncio.
+> Arquivo novo entra só no `index.html`: os testes e o simulador leem a lista de lá.
 
 ## Documentação
 
@@ -61,30 +60,32 @@ e `tests/sim.html` roda o simulador de balanceamento — use-o antes de mexer em
 |---|---|---|
 | 1 | Clique, geradores, upgrades | início |
 | 2 | Heróis, combate automático, chefes, equipamentos | 2.500 |
-| 3 | Base (8 salas) | 200 mil |
+| 3 | Base (13 salas) | 200 mil |
 | 4 | Talentos (3 árvores) | 10 milhões |
 | 5 | Prestígio (Essência permanente) | 500 milhões |
 | 6 | Eventos mundiais | 5 bilhões (ou 1º prestígio) |
-| 7–8 | Teasers ("???" na navegação) | 500 bi / 100 tri |
+| 7 | Guilda (estandartes e expedições) | 500 bilhões |
 
 Detalhes completos de cada sistema — geradores, heróis, salas, talentos, conquistas, eventos, fórmulas de custo/produção — estão em [docs/FEATURES.md](docs/FEATURES.md).
 
 ## Arquitetura (resumo)
 
 ```
-index.html      — estrutura da página
-style.css       — tema "grimório obsidiana"
-js/format.js    — formatação de números gigantes
-js/data.js      — TODO o conteúdo do jogo (data-driven)
-js/state.js     — estado + save/load/export/import
-js/game.js      — motor: produção, combate, prestígio, eventos, offline, áudio
-js/ui.js        — renderização das abas, feedback visual, modais
-js/main.js      — boot + loop principal (tick de 100ms)
-img/            — retratos de heróis, inimigos, textura de fundo, favicon (artes estáticas)
+index.html      — esqueleto da página e a ÚNICA lista de arquivos, na ordem de carregamento
+css/            — base, panel, prod, heroes, base-room, progress, feedback, responsive, forge, world
+js/core/        — format (fmt…), state (S + save/load/import), sound (Web Audio)
+js/data/        — o conteúdo do jogo por assunto (economy, heroes, gear, guild…), sem regra de jogo
+js/engine/      — objeto Game: um arquivo por sistema; core.js cria o objeto, modifiers.js junta os
+                  multiplicadores de todos os sistemas e loop.js tem o tick e o offline
+js/ui/          — objeto UI: core.js (utilitários e init), tabs.js (registro das abas) e uma tela por arquivo
+js/main.js      — boot() e o único setInterval
+img/            — artes estáticas (ver "Assets visuais")
+tools/          — scripts rodados à mão (manifesto de arte, versão do cache)
+tests/          — fórmulas puras e simulador; load-engine.js lê a lista de motor do próprio index.html
 ```
 
 Detalhes de como cada peça se conecta e como adicionar novo conteúdo (gerador, herói, sala, talento, conquista, evento) estão em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Segredos
 
-Existem 4 conquistas secretas e outras curiosidades escondidas — não documentadas aqui de propósito. Se quiser a lista completa mesmo assim (ou estiver debugando), ela está em `js/data.js` na constante `ACHIEVEMENTS` (`secret: true`).
+Existem 4 conquistas secretas e outras curiosidades escondidas — não documentadas aqui de propósito. Se quiser a lista completa mesmo assim (ou estiver debugando), ela está em `js/data/achievements.js`, na constante `ACHIEVEMENTS` (`secret: true`).

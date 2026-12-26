@@ -1,4 +1,4 @@
-// ===== Testes das fórmulas puras de js/game.js (+ layers.js/worldtree.js) =====
+// ===== Testes das fórmulas puras de js/engine/ =====
 // Item 7 da AUDIT.md ("zero testes automatizados"). Cobre as fórmulas citadas explicitamente
 // (genCost, essenceGain, enemyGold) mais as outras de mesma natureza (heroLvlCost, enemyMaxHp,
 // roomCost, ascensionGain, worldTreeCost) — todas puras: leem `S`/`data.js`, não tocam DOM.
@@ -842,13 +842,20 @@ test('loadGame: S.v reflete SAVE_VERSION atual após o load, não a versão em q
 test('goldPerSec: renda do Mercado recebe globalProdMult junto com os geradores', () => {
   S = defaultState();
   S.rooms.mercado = 1;
-  S.combat.maxWave = 50;
-  const before = Game.goldPerSec();
-  S.ach.c1 = true; // qualquer conquista já vale +1% em globalProdMult
-  const after = Game.goldPerSec();
-  assertTrue(after > before, 'uma conquista nova deveria aumentar TODA a renda, incluindo a do Mercado');
-  const mult = Game.globalProdMult();
-  assertClose(after, (0 + Game.mercadoGoldPerSec()) * mult, 1e-6, 'sem geradores, goldPerSec = mercado × globalProdMult, exatamente');
+  S.gens.mina = 50;
+  S.combat.maxWave = 5;   // onda baixa: longe do teto
+  const raw = Game.mercadoGoldPerSec();
+  assertTrue(raw > 0 && raw < Game.gensProd(), 'abaixo do teto, vale a conta da onda');
+  assertClose(Game.goldPerSec(), (Game.gensProd() + raw) * Game.globalProdMult(), 1e-6);
+});
+
+test('mercadoGoldPerSec: nunca passa da produção dos geradores (trava o laço ouro → onda → ouro)', () => {
+  S = defaultState();
+  S.rooms.mercado = 15;
+  S.combat.maxWave = 200;
+  assertEqual(Game.mercadoGoldPerSec(), 0, 'sem geradores não há renda de Mercado');
+  S.gens.mina = 50;
+  assertEqual(Game.mercadoGoldPerSec(), Game.gensProd(), 'na onda 200 o Mercado só dobra a produção');
 });
 
 // ---------- Primeira relíquia garantida na onda 20 (AUDIT D6) ----------
@@ -944,6 +951,83 @@ test('growWorldTree também conta pra meta build (mesmo tipo que subir sala)', (
   S.daily.goals = [{ id: 'build', prog: 0, need: 2, claimed: false }];
   Game.growWorldTree(1);
   assertTrue(S.daily.goals[0].prog > 0, 'crescer a Árvore do Mundo deveria progredir a mesma meta build');
+});
+
+// ---------- Guilda ----------
+
+function guildState() {
+  S = defaultState();
+  S.unlocked.phase7 = true;
+  S.res.energia = 1e6;
+  for (const id of ['bran', 'lyra', 'magnus', 'vex']) S.heroes[id] = { lvl: 10, gear: { arma: null, amuleto: null }, fieldSlot: null };
+  S.heroes.lyra.fieldSlot = 0;
+  Game._fieldDirty = Game._gearDirty = Game._baseDirty = true;
+  Game.setBanner('solar');
+}
+
+test('Guilda: fundar é de graça, trocar custa energia, e o bônus só vale para o que o estandarte cobre', () => {
+  guildState();
+  assertEqual(S.res.energia, 1e6, 'fundação grátis');
+  assertClose(Game.guildMult('gold'), 1 + GUILD_BONUS_BASE, 1e-9);
+  assertEqual(Game.guildMult('dps'), 1);
+  assertTrue(Game.setBanner('selvagem'));
+  assertTrue(S.res.energia < 1e6, 'trocar cobra energia');
+  assertEqual(Game.guildMult('gold'), 1);
+});
+
+test('Guilda: só parte quem está na Reserva, dentro do limite, com vaga e energia', () => {
+  guildState();
+  assertTrue(!Game.canStartExpedition('patrulha', []), 'grupo vazio');
+  assertTrue(!Game.canStartExpedition('patrulha', ['lyra']), 'Lyra está em campo');
+  assertTrue(!Game.canStartExpedition('patrulha', ['bran', 'vex']), 'patrulha leva 1');
+  assertTrue(!Game.canStartExpedition('ruinas', ['bran', 'bran']), 'herói repetido');
+  assertTrue(!Game.canStartExpedition('covil', ['bran']), 'nível da guilda');
+  S.res.energia = 0;
+  assertTrue(!Game.startExpedition('patrulha', ['bran']), 'sem energia');
+  S.res.energia = 1e6;
+  assertTrue(Game.startExpedition('patrulha', ['bran']));
+  assertTrue(!Game.startExpedition('ruinas', ['vex']), 'nível 1 só tem uma vaga');
+  assertTrue(!Game.setFieldSlot('bran', 1), 'quem está fora não vai a campo');
+});
+
+test('Guilda: papel e reino certos rendem mais', () => {
+  guildState();
+  const def = EXPEDITIONS_BY_ID.patrulha;
+  assertClose(Game.expQuality(def, ['bran']), 1, 1e-9, 'tanque do Reino Solar = espólio cheio');
+  assertClose(Game.expQuality(def, ['vex']), GUILD_HERO_BASE, 1e-9, 'sem afinidade');
+});
+
+test('Guilda: coleta só na hora, paga o combinado na partida e sobrevive ao prestígio', () => {
+  guildState();
+  Game.startExpedition('patrulha', ['bran']);
+  const loot = Object.assign({}, S.guild.exps[0].loot);
+  assertTrue(!Game.claimExpedition(0), 'ainda na estrada');
+  S.earned = 1e12;
+  assertTrue(Game.doPrestige());
+  assertEqual(S.guild.exps.length, 1);
+  assertTrue(!Game.heroAway('bran'), 'o prestígio libera o herói');
+  S.guild.exps[0].until = Date.now() - 1;
+  assertEqual(Game.tickGuild(), 1, 'avisa a volta');
+  assertEqual(Game.tickGuild(), 0, 'uma vez só');
+  const antes = S.res.madeira;
+  assertTrue(Game.claimExpedition(0));
+  assertEqual(S.res.madeira - antes, loot.madeira);
+  assertTrue(!Game.claimExpedition(0), 'não coleta duas vezes');
+  assertEqual(S.guild.done, 1);
+});
+
+test('Guilda: save adulterado é normalizado em vez de quebrar a aba', () => {
+  guildState();
+  const g = Game.sanitizeGuild({ banner: 'x', lvl: 'a', xp: -5, exps: [
+    null, { id: 'nada' }, { id: 'patrulha', heroes: ['bran', 'fantasma'], until: Infinity, loot: { gold: 1e9, madeira: '<b>' }, renown: 1e99, relic: 7 }] });
+  assertEqual(g.banner, null);
+  assertEqual(g.lvl, 1);
+  assertEqual(g.exps.length, 1);
+  assertEqual(g.exps[0].heroes.join(), 'bran');
+  assertEqual(g.exps[0].loot.madeira, 0);
+  assertEqual(g.exps[0].loot.gold, undefined);
+  assertTrue(Number.isFinite(g.exps[0].until) && g.exps[0].relic <= 1 && g.exps[0].renown <= 15);
+  assertEqual(JSON.stringify(Game.sanitizeGuild(undefined)), JSON.stringify(defaultState().guild), 'save antigo, sem guilda');
 });
 
 runTests();

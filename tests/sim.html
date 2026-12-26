@@ -19,34 +19,7 @@
 </p>
 <pre id="out">Pronto. Use Sim.run(...) no console.</pre>
 
-<script>
-// ---- Stubs: o motor chama UI.* e Sound.* livremente; aqui tudo é no-op silencioso. ----
-window.UI = new Proxy({ dirty: {}, R: {} }, {
-  get(t, k) {
-    if (k in t) return t[k];
-    if (k === 'esc') return (s) => String(s);
-    return () => {};
-  },
-  set(t, k, v) { t[k] = v; return true; },
-});
-</script>
-<script src="/js/format.js"></script>
-<script src="/js/data.js"></script>
-<script src="/js/state.js"></script>
-<script src="/js/game.js"></script>
-<script src="/js/expansion.js"></script>
-<script src="/js/relics.js"></script>
-<script src="/js/bosses.js"></script>
-<script src="/js/gearsets.js"></script>
-<script src="/js/layers.js"></script>
-<script src="/js/worldtree.js"></script>
-<script>
-// Sound é definido em game.js — neutraliza depois de carregado (sem WebAudio no simulador).
-Sound.play = () => {};
-Sound.ensure = () => {};
-Sound.tone = () => {};
-if (typeof Sound.startMusic === 'function') Sound.startMusic = () => {};
-</script>
-<script src="/tests/sim.js"></script>
+<script src="load-engine.js"></script>
+<script src="sim.js"></script>
 </body>
 </html>

@@ -1,0 +1,228 @@
+/* ===== Números flutuantes ===== */
+#float-layer { position: fixed; inset: 0; pointer-events: none; z-index: 200; }
+/* ---------- Seções recolhíveis (UI.section) ---------- */
+/* Cabeçalho de uma linha: título à esquerda, o número que importa à direita. Fechado, ocupa 38px em
+   vez das centenas de pixels do conteúdo — é o que mantém as telas densas legíveis sem tirar nada. */
+.sec { margin: 14px 0 0; }
+.sec-head {
+  width: 100%;
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 12px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--gold);
+  font-family: var(--font-display); font-size: 19px; letter-spacing: 0.3px;
+  cursor: pointer; text-align: left;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.sec-head:hover { background: rgba(255,255,255,0.06); border-color: var(--border-hi); }
+.sec-caret {
+  color: var(--text-dim); font-size: 11px; flex: 0 0 auto;
+  transition: transform 0.15s ease;
+}
+.sec-open > .sec-head > .sec-caret { transform: rotate(90deg); }
+.sec-title { flex: 1 1 auto; min-width: 0; }
+/* Numa coluna estreita (a lateral da Base tem 330px) o resumo espremia o título até ele quebrar
+   palavra por palavra. Com wrap, o resumo desce inteiro para a linha de baixo. */
+.sec-head { flex-wrap: wrap; row-gap: 2px; }
+.sec-summary { margin-left: auto; }
+.sec-summary {
+  flex: 0 0 auto;
+  font-family: var(--font-num); font-size: 12px; color: var(--text-dim);
+  display: flex; align-items: center; gap: 6px;
+}
+.sec-strong { color: var(--gold-hi); font-weight: 700; }
+.sec-strong.sec-ok { color: var(--green); }
+.sec-next { color: var(--text-dim); opacity: 0.75; }
+.sec-body { display: none; padding-top: 4px; }
+.sec-open > .sec-body { display: block; }
+/* Uma seção aberta ganha um filete lateral: deixa claro onde o conteúdo dela começa e termina. */
+.sec-open > .sec-body {
+  border-left: 2px solid var(--border);
+  margin-left: 5px; padding-left: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sec-caret, .sec-head { transition: none; }
+}
+
+.float-num {
+  position: absolute;
+  font-family: var(--font-num); font-weight: 700; font-size: 17px;
+  color: var(--gold-hi);
+  text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+  animation: floatUp 1.4s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes floatUp {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-70px) scale(1.25); }
+}
+/* Número que ACUMULA enquanto o jogador clica rápido (UI.floatAccum): fica parado somando, com um
+   "bump" a cada clique, e só sobe quando os cliques param. Sem `animation`, senão ele começa a subir
+   no primeiro clique da rajada. `translateX(-50%)` centraliza no ponto de origem — o acumulador não
+   usa o deslocamento aleatório do float comum, porque ficar pulando de lado enquanto soma é ruído. */
+.float-num.float-held {
+  animation: none;
+  opacity: 1;
+  transform: translateX(-50%);
+}
+.float-num.float-bump { animation: floatBump 0.14s ease-out; }
+@keyframes floatBump {
+  0%   { transform: translateX(-50%) scale(1); }
+  45%  { transform: translateX(-50%) scale(1.18); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .float-num.float-bump { animation: none; }
+}
+
+/* ===== Toasts ===== */
+#toast-layer {
+  position: fixed; bottom: 20px; right: 20px; z-index: 300;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.toast {
+  background: var(--panel2);
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 14px;
+  opacity: 0; transform: translateX(30px);
+  transition: all 0.35s ease;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+}
+.toast.show { opacity: 1; transform: none; }
+.toast-big {
+  font-size: 18px; font-weight: 700;
+  padding: 16px 26px;
+  animation: toastBigIn 0.4s ease;
+}
+@keyframes toastBigIn { 0% { transform: scale(0.7) translateX(30px); } 60% { transform: scale(1.08) translateX(0); } 100% { transform: scale(1); } }
+
+/* ===== Flash de tela (drops raros) ===== */
+.screen-flash {
+  position: fixed; inset: 0; z-index: 500; pointer-events: none;
+  opacity: 0; transition: opacity 0.15s ease;
+}
+.screen-flash.show { opacity: 0.3; }
+.screen-flash.shake-body { animation: bodyShake 0.4s ease; }
+@keyframes bodyShake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+  100% { transform: none; }
+}
+
+/* Feedback Visual (#14): partículas de drop lendário + confete de conquista, sempre respeitando
+   S.flashFx / prefers-reduced-motion (checado em JS antes de criar qualquer .fx-particle). */
+.fx-particle {
+  position: fixed; z-index: 550; pointer-events: none;
+  top: 50%; left: 50%; font-size: 20px;
+  animation: fxParticleBurst 0.9s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+}
+@keyframes fxParticleBurst {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--fx-x)), calc(-50% + var(--fx-y))) scale(1.1); opacity: 0; }
+}
+.fx-confetti {
+  position: fixed; z-index: 550; pointer-events: none;
+  top: -20px; left: var(--fx-left); width: 8px; height: 14px;
+  background: var(--fx-color); opacity: 0.95;
+  animation: fxConfettiFall var(--fx-dur) ease-in forwards;
+}
+@keyframes fxConfettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(70vh) rotate(var(--fx-rot)); opacity: 0; }
+}
+
+/* Chefe (#14): barra de HP e retrato crescem quando o combate é contra um chefe */
+.hp-bar.hp-bar-boss {
+  height: 24px; max-width: 520px;
+  box-shadow: 0 0 16px rgba(255, 60, 40, 0.45);
+  animation: bossBarPulse 1.6s ease-in-out infinite;
+}
+@keyframes bossBarPulse {
+  0%, 100% { box-shadow: 0 0 16px rgba(255, 60, 40, 0.45); }
+  50% { box-shadow: 0 0 26px rgba(255, 90, 60, 0.7); }
+}
+
+/* ===== Moeda dourada ===== */
+.golden-coin {
+  position: fixed; z-index: 250;
+  font-size: 42px;
+  background: transparent; border: none; cursor: pointer;
+  animation: goldenFloat 2s ease-in-out infinite, goldenIn 0.5s ease;
+  filter: drop-shadow(0 0 16px rgba(255, 215, 0, 0.8));
+}
+.golden-coin:hover { transform: scale(1.2); }
+@keyframes goldenFloat { 0%, 100% { margin-top: 0; } 50% { margin-top: -12px; } }
+@keyframes goldenIn { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+.golden-coin.golden-urgent {
+  animation: goldenFloat 0.6s ease-in-out infinite, goldenUrgentPulse 0.6s ease-in-out infinite;
+}
+@keyframes goldenUrgentPulse {
+  0%, 100% { filter: drop-shadow(0 0 16px rgba(255, 215, 0, 0.8)); transform: scale(1); }
+  50% { filter: drop-shadow(0 0 36px rgba(255, 70, 40, 0.95)); transform: scale(1.12); }
+}
+
+/* ===== Modal ===== */
+#modal-layer {
+  position: fixed; inset: 0; z-index: 400;
+  background: rgba(5, 4, 10, 0.75);
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(3px);
+}
+#modal-layer.hidden { display: none; }
+/* Segunda trava, independente do JS: uma camada de modal SEM conteúdo nunca captura clique. Ela é
+   fixa, em tela cheia e com z-index 400 — se ficar visível e vazia, vira uma placa de vidro invisível
+   que engole todos os cliques do jogo (o sintoma que aparecia como "botão de compra congelado").
+   `:empty` cobre o caso de o conteúdo ter sido limpo sem repor a classe `hidden`. */
+#modal-layer:empty { pointer-events: none; background: none; backdrop-filter: none; }
+.modal-box {
+  position: relative;
+  background: var(--panel2);
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+  padding: 26px 30px;
+  max-width: 480px; width: 90%;
+  /* nunca mais alto que a tela: rola por dentro pra o ✕/título continuarem alcançáveis no mobile */
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 20px 80px rgba(0,0,0,0.7);
+  animation: bannerIn 0.3s ease;
+}
+.modal-box h3 { font-family: var(--font-display); font-size: 24px; color: var(--gold); margin-bottom: 10px; }
+.modal-text { font-size: 15px; line-height: 1.6; margin-bottom: 14px; }
+.modal-row { display: flex; gap: 10px; margin-top: 10px; }
+.modal-close {
+  position: absolute; top: 10px; right: 12px;
+  background: transparent; border: none; color: var(--text-dim);
+  font-size: 16px; cursor: pointer;
+}
+.modal-close:hover { color: var(--text); }
+
+/* ===== Modal de Lore/Códex ===== */
+.lore-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.lore-icon { font-size: 34px; }
+.lore-head h3 { margin-bottom: 2px; }
+.lore-sub { font-size: 12px; color: var(--text-dim); font-style: italic; }
+.lore-body { min-height: 3.2em; }
+.lore-tip {
+  background: rgba(232, 163, 61, 0.08);
+  border: 1px solid rgba(232, 163, 61, 0.3);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.codex-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; max-height: 50vh; overflow-y: auto; }
+
+.hidden { display: none !important; }
+
+/* ===== Scrollbars ===== */
+::-webkit-scrollbar { width: 9px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: #5a4a80; }
+

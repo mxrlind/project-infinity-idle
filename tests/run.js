@@ -6,9 +6,7 @@
 // commit nem em CI. Aqui o processo sai com código 1 se algum teste falhar, que é o que um hook de
 // pre-commit ou um workflow de CI precisa.
 //
-// A ordem de carregamento espelha tests/index.html de propósito — se um arquivo novo do motor entrar
-// lá, precisa entrar AQUI também (a lista ENGINE abaixo), senão a suíte de browser e a de terminal
-// divergem silenciosamente.
+// A lista de arquivos do motor vem do index.html (ver load-engine.js): não há segunda lista para manter.
 
 const fs = require('fs');
 const path = require('path');
@@ -16,17 +14,12 @@ const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..');
 
-// só o motor — nunca ui.js/main.js (as fórmulas testadas não tocam DOM, e main.js iniciaria o loop
-// do jogo e um autosave capaz de sobrescrever save de verdade)
-const ENGINE = [
-  'js/format.js', 'js/data.js', 'js/state.js', 'js/game.js', 'js/expansion.js',
-  'js/relics.js', 'js/bosses.js', 'js/gearsets.js', 'js/layers.js', 'js/worldtree.js',
-  'js/daily.js',
-];
+const { engineFiles, stubUI, SILENCE_SOUND } = require('./load-engine.js');
+const ENGINE = engineFiles(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'));
 
 // ---------- stubs de browser ----------
 // Superfície real usada pelo motor: localStorage (state.js), performance.now e document.hidden
-// (expansion.js), window.AudioContext (game.js). Nada mais.
+// (pets/mercado), window.AudioContext (core/sound.js). Nada mais.
 
 function fakeElement() {
   const el = {
@@ -63,16 +56,7 @@ const sandbox = {
     querySelectorAll: () => [],
     body: fakeElement(),
   },
-  // o motor chama UI.log/UI.toast/Sound.play no meio da lógica (spawnEnemy, buyGen, killEnemy...):
-  // sem este Proxy, testar essas funções morre num ReferenceError. Mesmo stub de tests/index.html.
-  UI: new Proxy({ dirty: {}, R: {} }, {
-    get(t, k) {
-      if (k in t) return t[k];
-      if (k === 'esc') return (s) => String(s);
-      return () => {};
-    },
-    set(t, k, v) { t[k] = v; return true; },
-  }),
+  UI: stubUI(),
 };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
@@ -91,7 +75,7 @@ function load(rel) {
 }
 
 for (const f of ENGINE) load(f);
-vm.runInContext('Sound.play = () => {}; Sound.ensure = () => {}; Sound.tone = () => {};', sandbox);
+vm.runInContext(SILENCE_SOUND, sandbox);
 load('tests/framework.js');
 // argumento opcional: outro arquivo de teste (caminho relativo à raiz do projeto ou absoluto),
 // útil pra rodar um subconjunto durante desenvolvimento

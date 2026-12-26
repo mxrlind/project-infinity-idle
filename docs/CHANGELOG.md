@@ -2,6 +2,32 @@
 
 ## Não lançado
 
+### Refatoração em módulos, Guilda e fim da explosão da economia (2026-12-26)
+
+**Organização.** `game.js`, `expansion.js`, `data.js`, `ui.js`, `ui-ext.js` e `style.css` viraram
+`js/core`, `js/data`, `js/engine`, `js/ui` e `css/`, um arquivo por sistema. O comportamento foi
+conferido contra a versão antiga antes de qualquer mudança de regra: 1h30 de jogo simulado com o mesmo
+resultado e 45 telas em 3 saves com o mesmo HTML.
+- Aba é uma linha em `TABS` (`js/ui/tabs.js`); cada tela tem o seu `update`, no lugar de um
+  `updateDynamic` único para todas.
+- Custos passam por `Game.canAfford` / `Game.pay`.
+- `index.html` é a única lista de arquivos; testes e simulador leem dele.
+
+**Novo: Guilda (Fase 7)**, no lugar do teaser "em breve". Ver FEATURES §26. Dá uso à Energia, que
+nada no jogo gastava. **Novo: pontos dourados** nas abas com algo para fazer (§27).
+
+**Equilíbrio.** A sala Mercado rendia em função da maior onda, sem teto: mais ouro → mais DPS → mais
+onda → mais Mercado. Com o jogador automático (0,5 ataque/s), a run chegava a 6e245 de ouro e onda
+1499 aos 80 min. Agora o Mercado no máximo dobra a produção dos geradores: 1e16 e onda 80 no mesmo
+ponto, 9e24 e onda 130 aos 160 min.
+
+**Correções.**
+- A lista de Recursos parava de atualizar depois da primeira troca de aba.
+- No celular as abas ocupavam quase metade da tela; agora são uma faixa rolável.
+- No celular o botão das salas da Base passava 13px da tela.
+
+Testes 78→**84**.
+
 ### Versionamento de cache (`?v=N`) nos scripts e no CSS
 
 O GitHub Pages serve com `max-age=600`; sem versão na URL, logo após um deploy o navegador podia

@@ -1,0 +1,96 @@
+/* ===== Responsivo ===== */
+@media (max-width: 900px) {
+  #topbar { flex-wrap: wrap; row-gap: 8px; }
+  #game-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  #panel-toggle { display: inline-flex; align-items: center; order: 5; }
+  #panel-toggle::after { content: 'Recursos'; font-size: 12px; margin-left: 6px; }
+
+  #layout { display: flex; flex-direction: column; height: calc(100vh - 57px); }
+  body { overflow: hidden; }
+  .talent-trees { grid-template-columns: 1fr; }
+
+  /* painel esquerdo vira uma barra sempre visível (moeda de clique + ouro nunca ficam escondidos) */
+  #left-panel {
+    flex: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    padding: 10px 14px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    overflow: visible;
+  }
+  #gold-box { text-align: left; }
+  #gold-amount { font-size: 22px; }
+  #gold-label { font-size: 13px; }
+  #click-coin { width: 56px; height: 56px; margin: 0; }
+  .coin-shine { top: 5px; left: 8px; width: 16px; height: 9px; }
+  #click-power-label { margin: 0; font-size: 11px; }
+
+  /* Mão preferida: posição da moeda de clique na barra superior do celular */
+  body[data-hand="left"]  #click-coin { order: -1; margin: 0; }              /* canhoto: à esquerda */
+  body[data-hand="left"]  #click-power-label { order: -1; }
+  body[data-hand="right"] #click-coin { order: 5; margin-left: auto; }       /* destro: à direita */
+  body[data-hand="right"] #click-power-label { order: 6; }
+
+  /* recursos/buffs/conquista mais próxima/crônicas ficam recolhidos atrás do ☰ */
+  #left-extra {
+    display: none;
+    flex-basis: 100%;
+    max-height: 55vh;
+    overflow-y: auto;
+  }
+  #left-panel.open #left-extra { display: block; }
+
+  /* AUDIT B13: com #left-panel.open (Recursos) mostrando #left-extra por inteiro, o conteúdo do
+     painel esquerdo podia superar a altura disponível e espremer #main-panel a 0 — nada do jogo
+     (incluindo a moeda dourada) ficava visível/clicável enquanto o painel estivesse aberto. */
+  #main-panel { flex: 1 1 auto; min-height: 30vh; }
+
+  /* Alvos de toque confortáveis no celular (~44px, recomendação de acessibilidade) — só afeta o mobile */
+  .buy-btn { min-height: 44px; }
+  .buy-amt { min-height: 40px; padding: 4px 16px; font-size: 13px; }
+  .cfg-seg-btn { min-height: 44px; }
+  #codex-btn { min-height: 40px; display: inline-flex; align-items: center; }
+  .bc-scrap { min-height: 34px; }
+  .cfg-vol { height: 26px; }               /* slider de volume era fino demais pra arrastar com o dedo */
+}
+
+@media (max-width: 480px) {
+  #topbar { padding: 8px 12px; gap: 8px; }
+  #game-title { font-size: 19px; }
+  #phase-wrap { min-width: 0; }
+  #phase-badge { font-size: 13px; padding: 2px 10px; }
+  #essence-badge { font-size: 12px; padding: 3px 10px; }
+  #codex-btn { font-size: 12px; padding: 4px 10px; }
+  #tab-content { padding: 12px 12px 30px; }
+  .tab-btn { font-size: 14px; padding: 8px 12px; flex: none; }
+  #tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .up-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .room-grid { grid-template-columns: 1fr; }
+  .base-grid { gap: 6px; }
+  .base-cell { min-height: 104px; padding: 6px 4px 5px; }
+  .base-icon { font-size: 26px; }
+  .base-name { font-size: 11px; }
+  .base-build { font-size: 10px; padding: 4px 3px; }
+  .ach-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .field-grid, .bench-grid, .bag-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .hm-name { font-size: 12px; }
+  .hm-portrait { width: 34px; height: 34px; }
+  .field-slot { min-height: 140px; }
+  .synergy-bar { gap: 10px; padding: 8px 10px; }
+}
+
+/* ===== Acessibilidade: movimento reduzido ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .screen-flash { display: none; }
+  .fx-particle, .fx-confetti { display: none; }
+}
+

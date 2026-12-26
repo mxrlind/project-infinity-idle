@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera js/art-manifest.js a partir do que existe em img/.
+"""Gera js/data/art-manifest.js a partir do que existe em img/.
 
 O jogo emite <img> com fallback pro emoji (UI.iconImgHtml). Sem manifesto, TODA área ainda sem arte
 dispara um 404 por ícone — eram ~90 requisições falhas por carregamento, enchendo o console de erro
@@ -12,7 +12,7 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG = os.path.join(ROOT, 'img')
-OUT = os.path.join(ROOT, 'js', 'art-manifest.js')
+OUT = os.path.join(ROOT, 'js', 'data', 'art-manifest.js')
 SKIP = {'_staging'}
 EXTS = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'}
 

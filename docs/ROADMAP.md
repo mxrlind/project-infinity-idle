@@ -1,5 +1,8 @@
 # Roadmap da Grande Expansão — 15 sistemas restantes
 
+> **Nota (2026-12-26):** os arquivos citados abaixo são os de antes da divisão em `js/core`, `js/data`,
+> `js/engine` e `js/ui`. O mapa atual está em [ARCHITECTURE.md](ARCHITECTURE.md).
+
 Documento de planejamento derivado do doc de game design do usuário ("idle game onde todos os
 sistemas dependem entre si"). Numeração segue o doc original (16 itens). **#1 Rework de Heróis já
 foi implementado** (ver [CHANGELOG.md](CHANGELOG.md) → *Papéis de Combate*). Este arquivo cobre os

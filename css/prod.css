@@ -1,0 +1,97 @@
+/* ===== Botões de compra ===== */
+.buy-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+.buy-label { color: var(--text-dim); font-size: 13px; margin-right: 4px; }
+.buy-amt {
+  font-family: var(--font-num); font-size: 12px;
+  background: var(--panel2); color: var(--text-dim);
+  border: 1px solid var(--border); border-radius: 6px;
+  padding: 4px 12px; cursor: pointer;
+}
+.buy-amt.active { color: var(--gold); border-color: var(--gold); }
+
+.buy-btn {
+  font-family: var(--font-body); font-weight: 700; font-size: 13px;
+  min-width: 130px;
+  background: var(--panel2);
+  color: #6e6552;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: not-allowed;
+  transition: all 0.15s;
+  text-align: center;
+}
+.buy-btn.afford {
+  background: linear-gradient(180deg, #3a2f14, #2b2210);
+  color: var(--gold-hi);
+  border-color: var(--gold);
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(232, 163, 61, 0.15);
+}
+.buy-btn.afford:hover { background: linear-gradient(180deg, #4a3c18, #352a12); transform: translateY(-1px); }
+.buy-btn.afford:active { transform: translateY(1px); }
+.btn-cost { font-family: var(--font-num); font-weight: 400; font-size: 11px; opacity: 0.85; }
+.cost-missing { color: var(--ember); }
+
+/* ===== Geradores ===== */
+.gen-list { display: flex; flex-direction: column; gap: 8px; }
+.gen-row {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 14px;
+  cursor: help; /* a descrição do gerador virou tooltip (title) nesta linha */
+}
+.row-enter { animation: rowIn 0.35s ease; }
+.row-enter-sm { animation: rowIn 0.3s ease; }
+@keyframes rowIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.gen-row:hover { border-color: var(--border-hi); }
+.gen-info { flex: 1; min-width: 0; }
+.gen-thumb {
+  width: 44px; height: 44px; flex: none;
+  object-fit: cover; border-radius: 8px;
+  border: 1px solid var(--border);
+  display: block;
+}
+.gen-icon { font-size: 20px; }
+.gen-name { font-size: 15px; font-weight: 700; }
+.gen-owned { font-family: var(--font-num); font-size: 12px; color: var(--gold); margin-left: 6px; }
+.gen-prod { font-family: var(--font-num); font-size: 12.5px; color: var(--green); margin-top: 1px; }
+
+/* ===== Upgrades ===== */
+.up-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.up-card {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: left;
+  color: var(--text);
+  cursor: not-allowed;
+  transition: all 0.15s;
+  font-family: var(--font-body);
+  opacity: 0.6;
+}
+.up-card.afford { opacity: 1; border-color: var(--arcane); cursor: pointer; box-shadow: 0 0 12px rgba(143, 111, 216, 0.12); }
+.up-card.afford:hover { transform: translateY(-2px); border-color: #b9a0f0; }
+.up-icon { font-size: 28px; height: 40px; line-height: 40px; }
+img.up-icon { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); display: block; }
+img.res-icon { width: 18px; height: 18px; object-fit: cover; border-radius: 4px; vertical-align: middle; border: 1px solid var(--border); }
+img.gear-art { width: 16px; height: 16px; object-fit: cover; border-radius: 3px; vertical-align: middle; }
+.bc-icon img.gear-art { width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--border); }
+/* arte custom (com fallback pro emoji) nas demais áreas — dimensiona o <img>; o <span>/<div>
+   de fallback continua no tamanho de fonte original definido pela própria classe. */
+img.tal-ico   { width: 22px; height: 22px; object-fit: cover; border-radius: 5px; vertical-align: middle; border: 1px solid var(--border); }
+img.ach-icon  { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+img.ev-icon   { width: 22px; height: 22px; object-fit: cover; border-radius: 5px; vertical-align: middle; margin-right: 6px; }
+img.bsb-ico   { width: 20px; height: 20px; object-fit: cover; border-radius: 4px; vertical-align: middle; }
+img.ft-ico    { width: 24px; height: 24px; object-fit: cover; border-radius: 5px; vertical-align: middle; }
+img.gs-icon   { width: 30px; height: 30px; object-fit: cover; border-radius: 6px; vertical-align: middle; }
+img.rq-icon   { width: 26px; height: 26px; object-fit: cover; border-radius: 5px; vertical-align: middle; }
+img.relic-slot-icon { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; }
+img.rc-icon   { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
+.up-name { font-weight: 700; font-size: 14px; margin: 4px 0 2px; }
+.up-desc { font-size: 12px; color: var(--text-dim); }
+.up-cost { font-family: var(--font-num); font-size: 11px; color: var(--gold); margin-top: 6px; }
+

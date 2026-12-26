@@ -1,6 +1,6 @@
 // Incrementa o ?v=N de todos os <script>/<link> locais do index.html.
 // Rodar antes de publicar qualquer mudança em JS/CSS: o GitHub Pages cacheia por 10 min e, sem isso,
-// o navegador mistura arquivos novos e antigos (ex.: expansion.js novo chamando função que o game.js antigo não tem).
+// o navegador mistura arquivos novos e antigos (ex.: um js/ui/ novo chamando função que o js/engine/ antigo não tem).
 // Uso: node tools/bump-version.js
 const fs = require('fs');
 const path = require('path');

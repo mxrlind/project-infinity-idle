@@ -1,0 +1,123 @@
+/* ===== Project Infinity Idle — grimório obsidiana ===== */
+
+:root {
+  --bg: #0b0a10;
+  --bg2: #12101a;
+  --panel: #16131f;
+  --panel2: #1d1929;
+  --border: #2c2440;
+  --border-hi: #453764;
+  --text: #d8d2c4;
+  --text-dim: #8d8579;
+  --gold: #e8a33d;
+  --gold-hi: #ffd700;
+  --ember: #ff6b5e;
+  --arcane: #8f6fd8;
+  --green: #5fbf6b;
+  --font-display: 'Grenze Gotisch', serif;
+  --font-body: 'Alegreya Sans', sans-serif;
+  --font-num: 'JetBrains Mono', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  background:
+    radial-gradient(1200px 600px at 70% -10%, rgba(143, 111, 216, var(--arcane-glow, 0.08)), transparent 60%),
+    radial-gradient(900px 500px at 10% 110%, rgba(232, 163, 61, 0.06), transparent 60%),
+    linear-gradient(rgba(11, 10, 16, 0.94), rgba(11, 10, 16, 0.94)),
+    url("../img/bg-texture.jpg");
+  background-size: auto, auto, auto, cover;
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow: hidden;
+  user-select: none;
+  touch-action: manipulation; /* evita o zoom de duplo-toque ao clicar rápido (ex.: moeda) sem desativar o pinch-to-zoom */
+  transition: background 0.6s ease;
+}
+
+/* grão sutil */
+#grain {
+  position: fixed; inset: 0; pointer-events: none; z-index: 999; opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+/* ===== Topo ===== */
+#topbar {
+  display: flex; align-items: center; gap: 18px;
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(29, 25, 41, 0.9), rgba(18, 16, 26, 0.7));
+}
+
+#game-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: 1px;
+  color: var(--text);
+  cursor: pointer;
+  text-shadow: 0 0 24px rgba(232, 163, 61, 0.25);
+}
+#game-title span { color: var(--gold); }
+
+#panel-toggle {
+  display: none;
+  font-size: 20px;
+  background: transparent; color: var(--text-dim);
+  border: 1px solid var(--border-hi); border-radius: 8px;
+  padding: 4px 10px; cursor: pointer;
+}
+
+#phase-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 160px; }
+#phase-badge {
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: var(--arcane);
+  border: 1px solid var(--border-hi);
+  border-radius: 20px;
+  padding: 3px 14px;
+  background: rgba(143, 111, 216, 0.08);
+}
+#phase-progress {
+  height: 5px; border-radius: 3px;
+  background: rgba(143, 111, 216, 0.12);
+  overflow: hidden;
+  margin: 0 4px;
+}
+#phase-progress-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--arcane), #b9a0f0);
+  transition: width 0.4s ease;
+}
+
+#codex-btn {
+  font-family: var(--font-body); font-weight: 700; font-size: 13px;
+  background: transparent; color: var(--gold);
+  border: 1px solid var(--border-hi); border-radius: 20px;
+  padding: 5px 14px; cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+#codex-btn:hover { border-color: var(--gold-hi); color: var(--gold-hi); }
+/* AUDIT D8: badge de completude — só aparece quando há algo a mostrar (pct > 0, ver updateCodexBadge) */
+.codex-pct-badge {
+  font-size: 11px; font-weight: 700; color: var(--bg);
+  background: var(--gold-hi); border-radius: 10px; padding: 1px 6px; margin-left: 4px;
+}
+.codex-pct-badge:empty { display: none; }
+
+#essence-badge {
+  margin-left: auto;
+  font-family: var(--font-num);
+  font-size: 14px;
+  color: var(--gold);
+  border: 1px solid rgba(232, 163, 61, 0.4);
+  border-radius: 20px;
+  padding: 4px 14px;
+  background: rgba(232, 163, 61, 0.07);
+}
+.ess-icon { margin-right: 4px; }
+

@@ -1,0 +1,104 @@
+// ===== Aba Produção =====
+
+Object.assign(UI, {
+
+  // Chamado pelo motor após uma compra de gerador: força a checagem de "apareceu alguém novo na
+  // lista?" no próximo tick, em vez de esperar o intervalo de 3s. Existe para que comprar NÃO precise
+  // marcar a aba como suja (o que reconstruiria o DOM inteiro debaixo do clique do jogador).
+  invalidateProdVisibility() {
+    this._lastProdCheck = undefined;
+  },
+
+  // ---------- Aba: Produção ----------
+
+  renderProd(c) {
+    // seletor de quantidade
+    c.appendChild(this.buyAmountBar('Comprar:', 'buyAmount', 'prod',
+      amt => amt === 'max' ? 'Comprar o máximo possível' : `Comprar ${amt} por vez`));
+
+    // geradores
+    const list = this.el('div', 'gen-list');
+    this.R.gens = [];
+    for (const g of GENERATORS) {
+      if (!Game.genVisible(g)) continue;
+      const owned = S.gens[g.id] || 0;
+
+      const row = this.el('div', 'gen-row' + (this.isNewRow('gens', g.id) ? ' row-enter' : ''));
+      row.title = g.flavor; // descrição vira tooltip (padrão Cookie Clicker) — linha a menos por gerador na lista
+
+      if (this.hasArt(`img/gens/${g.id}.jpg`)) {
+        const thumb = this.el('img', 'gen-thumb');
+        thumb.src = `img/gens/${g.id}.jpg`;
+        thumb.alt = '';
+        thumb.onerror = () => thumb.replaceWith(Object.assign(document.createElement('span'), { className: 'gen-icon', textContent: g.icon }));
+        row.appendChild(thumb);
+      } else {
+        row.appendChild(this.el('span', 'gen-icon', g.icon));
+      }
+
+      const info = this.el('div', 'gen-info');
+      info.appendChild(this.el('div', 'gen-name', `${g.name} <span class="gen-owned">×${owned}</span>`));
+      const prodEl = this.el('div', 'gen-prod', '');
+      info.appendChild(prodEl);
+      row.appendChild(info);
+
+      const btn = this.el('button', 'buy-btn');
+      btn.onclick = () => { if (Game.buyGen(g.id, this.buyAmount)) this.updateDynamic(); };
+      row.appendChild(btn);
+      list.appendChild(row);
+      this.R.gens.push({ id: g.id, btn, prodEl, ownedEl: info.querySelector('.gen-owned') });
+    }
+    if (!this.R.gens.length) {
+      list.appendChild(this.el('div', 'empty-hint', `${ADVISOR.icon} <b>${ADVISOR.name}:</b> <i>"Clique na moeda para juntar seus primeiros 15 de ouro!"</i>`));
+    }
+    c.appendChild(list);
+
+    // upgrades
+    const ups = Game.visibleUpgrades();
+    this.R.ups = [];
+    if (ups.length) {
+      c.appendChild(this.el('h3', 'section-title', 'Upgrades'));
+      const grid = this.el('div', 'up-grid');
+      for (const u of ups) {
+        const b = this.el('button', 'up-card');
+        b.innerHTML = `${this.iconImgHtml(`img/upgrades/${u.id}.jpg`, u.icon, 'up-icon')}<div class="up-name">${u.name}</div><div class="up-desc">${u.desc}</div><div class="up-cost">${fmt(u.cost)} ouro</div>`;
+        b.onclick = () => { if (Game.buyUpgrade(u.id)) { this.dirty.prod = true; this.renderActive(); } };
+        grid.appendChild(b);
+        this.R.ups.push({ cost: u.cost, btn: b });
+      }
+      c.appendChild(grid);
+    }
+  },
+
+  updateProd() {
+    for (const ref of this.R.gens) {
+      // P5: genMaxBuy() era chamado 2× por linha por tick com "Máx" selecionado — calcula `n` uma
+      // vez e deriva o custo dele.
+      const n = this.buyAmount === 'max' ? Game.genMaxBuy(ref.id) : this.buyAmount;
+      const cost = Game.genCost(ref.id, Math.max(1, n));
+      const afford = this.buyAmount === 'max' ? n > 0 : S.gold >= cost;
+      // P4: só reescreve o innerHTML do botão quando o rótulo realmente muda (evita reparsing por
+      // tick num valor que só varia quando o ouro cruza um limiar de compra ou o modo ×1/×10/Máx muda).
+      const sig = this.buyAmount + ':' + n + ':' + cost;
+      if (sig !== ref._sig) {
+        ref._sig = sig;
+        ref.btn.innerHTML = `Comprar ${this.buyAmount === 'max' ? (n > 0 ? '×' + n : '×0') : '×' + this.buyAmount}<br><span class="btn-cost">${fmt(cost)} ouro</span>`;
+      }
+      this.setAfford(ref.btn, afford);
+      ref.ownedEl.textContent = '×' + (S.gens[ref.id] || 0);
+      ref.prodEl.textContent = fmtRate(Game.genProd(ref.id) * Game.globalProdMult());
+    }
+    for (const ref of this.R.ups) {
+      this.setAfford(ref.btn, S.gold >= ref.cost);
+    }
+    // novos geradores/upgrades podem ter ficado visíveis
+    if (this._lastProdCheck === undefined || Date.now() - this._lastProdCheck > 3000) {
+      this._lastProdCheck = Date.now();
+      const visible = GENERATORS.filter(g => Game.genVisible(g)).length;
+      if (visible !== this.R.gens.length || Game.visibleUpgrades().length !== this.R.ups.length) {
+        this.dirty.prod = true;
+        this.renderActive();
+      }
+    }
+  },
+});

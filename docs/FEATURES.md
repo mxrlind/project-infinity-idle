@@ -1,6 +1,6 @@
 # Features — Project Infinity Idle
 
-Documentação completa de todas as funcionalidades implementadas, organizadas por sistema. Números e fórmulas refletem `js/data.js` e `js/game.js` no estado atual do projeto.
+Documentação completa de todas as funcionalidades implementadas, organizadas por sistema. Números e fórmulas refletem `js/data/` e `js/engine/` no estado atual do projeto.
 
 ## Índice
 
@@ -36,12 +36,11 @@ O jogo é dividido em fases que desbloqueiam progressivamente, com base no **our
 | 4 | Iluminação | 10 milhões | Aba Talentos |
 | 5 | Transcendência | 500 milhões | Aba Prestígio |
 | 6 | Convergência | 5 bilhões (ou 1º prestígio, o que vier primeiro) | Eventos mundiais |
-| 7 | ??? | 500 bilhões | Teaser: aba "🔒???" aparece na navegação com dica do Mestre Aldric |
-| 8 | ??? | 100 trilhões | Reservado para conteúdo futuro (Megaprojetos) |
+| 7 | Estandartes do Norte | 500 bilhões | Aba Guilda (ver seção 26) |
 
 Cada desbloqueio dispara: uma fala do **Mestre Aldric** nas Crônicas, um toast "🔓 Novo sistema desbloqueado!", um efeito sonoro e a exibição da nova aba na navegação. A lógica vive em `Game.updatePhases()`.
 
-O badge de fase no topo (`#phase-badge`) mostra sempre a fase mais alta já atingida, com numeração romana (I–VIII).
+O badge de fase no topo (`#phase-badge`) mostra sempre a fase mais alta já atingida, com numeração romana (I–VII).
 
 ---
 
@@ -50,7 +49,7 @@ O badge de fase no topo (`#phase-badge`) mostra sempre a fase mais alta já atin
 - **Ouro** é o recurso central; toda ação de compra consome ouro (exceto talentos, que usam Conhecimento).
 - **Poder de clique**: começa em 1 e é multiplicado por upgrades de clique, pelo talento *Mãos Rápidas* (+25%/nível) e pela Essência (+2%/ponto). Upgrades do tipo `clickProd` (Toque de Midas, Mão do Infinito) somam uma fração da produção/s ao valor do clique, fazendo o clique escalar junto com a produção passiva em vez de ficar obsoleto.
 - **Clique também ataca inimigos**: na aba Heróis, clicar no monstro causa dano igual a `max(1, DPS_do_time × 0.05 + poder_de_clique × 0.5)`.
-- Números exibidos usam sufixos (K, Mi, Bi, Tri, Qa, Qi, Sx, Sp, Oc, No, Dc...) e caem para notação científica além disso — ver `js/format.js`.
+- Números exibidos usam sufixos (K, Mi, Bi, Tri, Qa, Qi, Sx, Sp, Oc, No, Dc...) e caem para notação científica além disso — ver `js/core/format.js`.
 
 ---
 
@@ -108,7 +107,7 @@ Upgrades só aparecem na lista quando o jogador já tem ~25% do custo (ou, para 
 
 **Combate é 100% automático**: o time inteiro ataca o inimigo atual continuamente (`DPS do time × dt` a cada tick). O jogador só precisa contratar, nivelar e equipar — clicar no inimigo é um bônus opcional de dano extra.
 
-- **Nível de herói**: custo cresce ×1.08 por nível; DPS do herói = `DPS_base × nível × 2^⌊nível/18⌋ × multiplicador_de_equipamento`. Ou seja, marco a cada 18 níveis também dobra o DPS daquele herói. (Era 25; ver `HERO_MILESTONE` em `js/data.js` — com 25 o combate divergia permanentemente da curva de HP do inimigo e travava de vez por volta da onda 45.)
+- **Nível de herói**: custo cresce ×1.08 por nível; DPS do herói = `DPS_base × nível × 2^⌊nível/18⌋ × multiplicador_de_equipamento`. Ou seja, marco a cada 18 níveis também dobra o DPS daquele herói. (Era 25; ver `HERO_MILESTONE` em `js/data/heroes.js` — com 25 o combate divergia permanentemente da curva de HP do inimigo e travava de vez por volta da onda 45.)
 - **DPS do time** = soma do DPS de todos os heróis, multiplicado por: `(1 + 10%×nível do Quartel) × (1 + 10%×talento Fúria) × (1 + 1%×conquistas) × buffs ativos`.
 - **Ondas**: o inimigo atual sobe de onda a cada abate. HP do inimigo = `15 × 1.45^(onda-1)`, ×9 se for chefe. Cada onda exibe uma ilustração de monstro (8 inimigos comuns alternando em ciclo, mais uma arte exclusiva de chefe) em vez de um emoji.
 - **Chefes**: aparecem a cada onda múltipla de 10. Têm um cronômetro (30s + 3s por nível do talento *Paciência*) — se não forem derrotados a tempo, o time recua para "treinar" (5 abates de inimigos normais antes de desafiar o chefe de novo). O log informa **quanto DPS faltou** (`×2,3`, por exemplo), para a parede virar uma meta concreta.
@@ -341,7 +340,7 @@ Calendário interno permanente (sobrevive ao prestígio): **1 hora do mundo = 50
 
 Climas (sorteio a cada 4–10h do mundo, ~55% de chance): 🌧️ Chuva (+30% materiais, não no inverno), ⛈️ Tempestade (+60% energia, −10% ouro), 🌨️ Neve (+20% drop, só inverno), 🌕 Lua Cheia (+25% DPS, +20% ouro por abate, só à noite), 🌑 Eclipse (raro: conhecimento ×2, XP de mascote +50%; com a pesquisa Portais Estelares, chefes dão +1 ✦).
 
-Dados em `SEASONS`/`WEATHERS` (js/data.js); motor em `Game.worldInfo/tickWorld/worldMults` (js/expansion.js).
+Dados em `SEASONS`/`WEATHERS` (js/data/world.js); motor em `Game.worldInfo/tickWorld/worldMults` (js/engine/world.js).
 
 ## 19. Mascotes
 
@@ -354,7 +353,7 @@ Permanentes (sobrevivem ao prestígio). Só mascotes **ativos** (1 slot; 2 com a
 | 🐉 Dragão (Épico) | +2% ouro, +0,3% drop | 3 relíquias com o Colecionador |
 | 🔥 Fênix (Lendário) | +1% Essência; ninho de ouro pós-prestígio (+0,2%/nível do ouro da run, teto 25%) | 1º prestígio |
 
-Novos mascotes = só cadastrar em `PETS` (js/data.js).
+Novos mascotes = só cadastrar em `PETS` (js/data/pets.js).
 
 ## 20. Pesquisa (árvore tecnológica)
 
@@ -391,3 +390,36 @@ Além dos 4 originais: 🔤 digitar `aldric` em qualquer tela; 🕸️ um pontin
 ## 25. Áudio 2.0
 
 Ganho-mestre com **slider de volume** em Ajustes; anti-sobreposição (mesmo som não repete em <60ms); novos efeitos (pesquisa, mascote, evolução, NPC, venda, erro, lore, clima, portal); **música ambiente gerativa** (pentatônica sintetizada, toggle em Ajustes, com fade-in/out). Tudo WebAudio, sem arquivos.
+
+## 26. Guilda e expedições (Fase 7)
+
+Abre com 500 bilhões de ouro ganhos na run e é **permanente** (sobrevive a prestígio e ascensão).
+
+**Estandarte.** Bônus de +10% no nível 1 e +4% por nível. Fundar é grátis; trocar custa 30 min de energia.
+
+| Estandarte | Bônus | Heróis do reino |
+|---|---|---|
+| ☀️ Reino Solar | produção de ouro | Bran, Seraphine, Io, Kael |
+| 🐺 Reino Selvagem | DPS do time | Thora, Vex, Nyx |
+| 🔮 Reino Arcano | conhecimento e velocidade de pesquisa | Lyra, Magnus, Orin |
+
+**Expedições.** Levam heróis da Reserva, custam ⚡ Energia (25% do que o Gerador renderia na viagem, mínimo de 5/min) e correm em tempo real, inclusive com o jogo fechado.
+
+| Destino | Tempo | Nível | Grupo | Papéis ideais | Espólio | Renome |
+|---|---|---|---|---|---|---|
+| 🥾 Patrulha da Fronteira | 15 min | 1 | 1 | Tanque, Berserker | madeira, pedra | 15 |
+| 🏛️ Ruínas Submersas | 1 h | 1 | 2 | Mago, Necromante | ferro, cristal | 70 |
+| 🐫 Caravana do Sul | 2 h | 3 | 2 | Bardo, Duelista | madeira, produção ×1,5 por 20 min | 160 |
+| 📜 Biblioteca Afundada | 4 h | 5 | 3 | Mago, Bardo | conhecimento | 350 |
+| 🐲 Covil Esquecido | 8 h | 7 | 3 | Berserker, Assassino, Tanque | cristal, 12% de relíquia | 800 |
+
+- Cada herói soma 60% ao espólio, +25% com papel ideal e +15% se for do reino do estandarte.
+- O espólio é calculado na partida. No prestígio os heróis são liberados e a expedição continua.
+- Quem está fora não vai a campo. Chamar de volta perde espólio e energia.
+- Níveis 4 e 9 abrem a 2ª e a 3ª expedição simultânea.
+
+Dados em `js/data/guild.js`, motor em `js/engine/guild.js`, tela em `js/ui/guild.js`.
+
+## 27. Avisos nas abas
+
+Um ponto dourado marca a aba que tem algo para fazer agora: slot de campo vago, talento pagável, pesquisa ociosa, missão ou pedido pronto na Cidade, expedição de volta, prestígio que ao menos dobra a Essência, Árvore do Mundo pronta para crescer.

@@ -1,0 +1,65 @@
+// ===== Dados: fases, Ascensão e Árvore do Mundo =====
+
+
+// ---- Fases de progressão (desbloqueadas por ouro ganho na run, permanentes) ----
+const PHASES = [
+  { id: 1, name: 'O Despertar',       at: 0 },
+  { id: 2, name: 'Chamado às Armas',  at: 2500 },        // heróis + combate
+  { id: 3, name: 'Fundações',         at: 200e3 },       // base
+  { id: 4, name: 'Iluminação',        at: 10e6 },        // talentos
+  { id: 5, name: 'Transcendência',    at: 500e6 },       // prestígio
+  { id: 6, name: 'Convergência',      at: 5e9 },         // eventos mundiais
+  { id: 7, name: 'Estandartes do Norte', at: 500e9 },    // guilda
+  // AUDIT D3 (2026-09-21): removida a Fase 8 (100T, "teaser megaprojetos") — nunca teve notificação em
+  // updatePhases() nem qualquer conteúdo por trás, um beco sem saída pro jogador que chegasse lá. O
+  // endgame declarado do jogo é a Árvore do Mundo + Ascensão (Roadmap #12/#13), sistemas que já existem
+  // e não dependem de PHASES — desbloqueiam por prestígio/ascensão, não por ouro ganho na run.
+];
+
+
+// ---- Progressão em Camadas (roadmap #13) — Ascensão acima do Prestígio ----
+// Run → Prestígio (existente) → Ascensão (aqui). Cada camada superior reseta a de baixo em troca
+// de uma moeda mais rara e permanente. Config centralizada aqui; motor em engine/layers.js.
+const ASCENSION_ESSENCE_REQ = 50;    // essência mínima acumulada pra ganhar >=1 ponto de ascensão
+
+const ASCENSION_PRESTIGE_REQ = 10;   // prestígios necessários (na camada atual) pra liberar o botão
+
+const ASCENSION_BONUS_PER_POINT = 0.05; // +5% produção/DPS/essência por ⬟, permanente — nunca reseta
+
+const LAYERS = [
+  { id: 'prestige', name: 'Prestígio', icon: '🌅', currency: 'essence', currencyIcon: '✦' },
+  { id: 'ascension', name: 'Ascensão', icon: '🌌', currency: 'ascPoints', currencyIcon: '⬟',
+    unlockAt: { prestiges: ASCENSION_PRESTIGE_REQ } },
+];
+
+
+// ---- Árvore do Mundo (roadmap #12) — sumidouro de longuíssimo prazo ----
+// Consome essência (#13) + conhecimento — ambos persistem entre prestígios/ascensões — e madeira/cristal
+// da run atual. Nível é permanente (nunca reseta, nem no prestígio nem na ascensão) e dá um bônus pequeno
+// e permanente por nível; cruzar um estágio concede Pontos de Ascensão de presente, fechando o ciclo com
+// #13 (drops → build → chefes → recursos → recomeço). Custos são uma aproximação inicial, ajustável por
+// playtesting — mesmo espírito de "implementação parcial, por design" do #13. Motor em engine/worldtree.js.
+const WORLD_TREE = {
+  // AUDIT D1 (2026-09-21): bases 1.15/1.20/1.28/1.32 com estágios até nível 1000 exigiam recursos na
+  // casa de 1e18-1e24+ nos últimos 2/3 estágios — muito além do que a run produz em qualquer curva
+  // realista (essenceGain = (earned/1e8)^0.45). Bases achatadas (~1.06-1.10) e estágios reposicionados
+  // (0/5/15/40/80/150) deixam o estágio final (🌌 Cósmica) difícil de alcançar, não impossível.
+  maxLevel: 150,
+  bonusPerLevel: 0.01,   // +1% produção/DPS/essência por nível, cumulativo
+  costAt(lvl) {
+    return {
+      essence:      Math.floor(1   * Math.pow(1.06,  lvl)),
+      conhecimento: Math.floor(20  * Math.pow(1.07,  lvl)),
+      madeira:      Math.floor(300 * Math.pow(1.085, lvl)),
+      cristal:      Math.floor(25  * Math.pow(1.095, lvl)),
+    };
+  },
+  stages: [
+    { at: 0,   name: 'Broto',            icon: '🌱' },
+    { at: 5,   name: 'Muda',             icon: '🌿' },
+    { at: 15,  name: 'Árvore Jovem',     icon: '🌳' },
+    { at: 40,  name: 'Árvore Ancestral', icon: '🌲' },
+    { at: 80,  name: 'Árvore Gigante',   icon: '🌴' },
+    { at: 150, name: 'Árvore Cósmica',   icon: '🌌' },
+  ],
+};

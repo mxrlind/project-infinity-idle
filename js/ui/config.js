@@ -1,0 +1,105 @@
+// ===== Aba Ajustes =====
+
+Object.assign(UI, {
+
+  // botão liga/desliga: `label()` lê o estado atual, `flip()` inverte
+  cfgToggle(box, label, flip) {
+    const b = this.el('button', 'cfg-btn', label());
+    b.onclick = () => { flip(); b.innerHTML = label(); };
+    box.appendChild(b);
+  },
+
+  renderConfig(c) {
+    const box = this.el('div', 'config-box');
+
+    this.cfgToggle(box, () => S.sound ? '🔊 Som: Ligado' : '🔇 Som: Desligado', () => {
+      S.sound = !S.sound;
+      Sound.ensure();
+      if (!S.sound) Sound.stopMusic();
+      else if (S.audio.music) Sound.startMusic();
+    });
+
+    // volume-mestre (efeitos + música)
+    const volWrap = this.el('div', 'cfg-hand');
+    volWrap.appendChild(this.el('div', 'cfg-hand-label', `🎚️ Volume <small>(efeitos e música)</small>`));
+    const vol = this.el('input', 'cfg-vol');
+    vol.type = 'range'; vol.min = 0; vol.max = 100; vol.value = Math.round((S.audio.vol || 0.7) * 100);
+    vol.oninput = () => Sound.setVolume(vol.value / 100);
+    vol.onchange = () => Sound.play('click');
+    volWrap.appendChild(vol);
+    box.appendChild(volWrap);
+
+    this.cfgToggle(box, () => '🎵 Música ambiente: ' + (S.audio.music ? 'Ligada' : 'Desligada'), () => {
+      S.audio.music = !S.audio.music;
+      if (S.audio.music) Sound.startMusic(); else Sound.stopMusic();
+    });
+    if (Game.hasResearch('autocomprador')) {
+      this.cfgToggle(box, () => '🤖 Autocomprador: ' + (S.research.autoBuy ? 'Ligado' : 'Desligado'),
+        () => { S.research.autoBuy = !S.research.autoBuy; });
+    }
+    this.cfgToggle(box, () => '✨ Efeitos de tela cheia: ' + (S.flashFx ? 'Ligados' : 'Desligados'),
+      () => { S.flashFx = !S.flashFx; });
+
+    // Mão preferida (mobile): posição da moeda de clique na barra superior
+    const handWrap = this.el('div', 'cfg-hand');
+    handWrap.appendChild(this.el('div', 'cfg-hand-label', '🖐️ Mão preferida <small>(posição da moeda no celular)</small>'));
+    const seg = this.el('div', 'cfg-seg');
+    const mkHand = (val, label) => {
+      const b = this.el('button', 'cfg-seg-btn' + (S.hand === val ? ' active' : ''), label);
+      b.onclick = () => { S.hand = val; this.applyHand(); this.dirty.config = true; this.renderActive(); };
+      return b;
+    };
+    seg.appendChild(mkHand('left', '👈 Canhoto (esquerda)'));
+    seg.appendChild(mkHand('right', 'Destro (direita) 👉'));
+    handWrap.appendChild(seg);
+    box.appendChild(handWrap);
+
+    const saveBtn = this.el('button', 'cfg-btn', '💾 Salvar agora');
+    saveBtn.onclick = () => { saveGame(); this.toast('💾 Jogo salvo!', '#5fbf6b'); };
+    box.appendChild(saveBtn);
+
+    const expBtn = this.el('button', 'cfg-btn', '📤 Exportar save');
+    expBtn.onclick = () => {
+      this.showModal(`<h3>Exportar save</h3><textarea class="save-area" readonly>${exportSave()}</textarea><p><small>Copie e guarde este código.</small></p>`, true);
+    };
+    box.appendChild(expBtn);
+
+    const impBtn = this.el('button', 'cfg-btn', '📥 Importar save');
+    impBtn.onclick = () => {
+      const m = this.showModal(`<h3>Importar save</h3><textarea class="save-area" placeholder="Cole o código do save aqui"></textarea><button class="cfg-btn" id="imp-go">Importar</button>`, true);
+      m.querySelector('#imp-go').onclick = () => {
+        const ok = importSave(m.querySelector('textarea').value);
+        if (ok) location.reload();
+        else this.toast('❌ Save inválido', '#ff6b5e');
+      };
+    };
+    box.appendChild(impBtn);
+
+    const resetBtn = this.el('button', 'cfg-btn danger', '☠️ Resetar TUDO (apagar save)');
+    resetBtn.onclick = () => {
+      this.confirmModal('Apagar <b>todo o progresso</b>, incluindo essência e conquistas?<br><small>Isso não é prestígio. É o fim.</small>', () => {
+        hardReset();
+        location.reload();
+      });
+    };
+    box.appendChild(resetBtn);
+
+    box.appendChild(this.statsBox());
+    c.appendChild(box);
+  },
+
+  statsBox() {
+    const st = this.el('div', 'stats-box');
+    st.innerHTML = `<h3 class="section-title">Estatísticas</h3>
+      <div>Ouro total (todas as runs): <b>${fmt(S.allEarned)}</b></div>
+      <div>Cliques na moeda: <b>${fmt(S.clicks)}</b></div>
+      <div>Monstros derrotados: <b>${fmt(S.combat.kills)}</b> · Chefes: <b>${fmt(S.combat.bossKills)}</b></div>
+      <div>Maior onda: <b>${S.combat.maxWave}</b></div>
+      <div>Moedas douradas coletadas: <b>${S.goldenClicks}</b></div>
+      <div>Eventos testemunhados: <b>${S.eventsSeen}</b></div>
+      <div>Prestígios: <b>${S.prestiges}</b> · Essência: <b>✦ ${fmt(S.essence)}</b></div>
+      <div>Tempo de jogo: <b>${fmtTime(S.playTime)}</b></div>
+      <div>Fase atual: <b>${Game.currentPhase().id} — ${Game.currentPhase().name}</b></div>`;
+    return st;
+  },
+});
