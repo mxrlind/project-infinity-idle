@@ -19,8 +19,8 @@ Object.assign(Game, {
     const after = this.npcLevel(npcId);
     if (after > before) {
       const def = NPCS_BY_ID[npcId];
-      UI.log(`${def.icon} Amizade com <b>${def.name}</b> subiu para o nível <b>${after}</b>! <i>(${def.perk})</i>`);
-      UI.toast(`${def.icon} ${def.name} — amizade nv ${after}!`, '#5fbf6b');
+      UI.log(L(`${def.icon} Amizade com <b>${def.name}</b> subiu para o nível <b>${after}</b>! <i>(${def.perk})</i>`, `${def.icon} Friendship with <b>${def.name}</b> rose to level <b>${after}</b>! <i>(${def.perk})</i>`));
+      UI.toast(L(`${def.icon} ${def.name} — amizade nv ${after}!`, `${def.icon} ${def.name} — friendship lv ${after}!`), '#5fbf6b');
       Sound.play('npc');
     }
     UI.dirty.city = true;
@@ -72,9 +72,9 @@ Object.assign(Game, {
         break;
       case 'mago': {
         const spells = [
-          { buff: 'prod', mult: 2.5, name: 'Chuva Dourada', icon: '🪙' },
-          { buff: 'dps', mult: 3, name: 'Fúria Arcana', icon: '⚡' },
-          { buff: 'click', mult: 5, name: 'Dedo do Trovão', icon: '👆' },
+          { buff: 'prod', mult: 2.5, name: L('Chuva Dourada', 'Golden Rain'), icon: '🪙' },
+          { buff: 'dps', mult: 3, name: L('Fúria Arcana', 'Arcane Fury'), icon: '⚡' },
+          { buff: 'click', mult: 5, name: L('Dedo do Trovão', 'Thunder Finger'), icon: '👆' },
         ];
         const a = Math.floor(rng() * spells.length);
         offers.push(Object.assign({ kind: 'buff', dur: 600 }, spells[a]));
@@ -86,9 +86,9 @@ Object.assign(Game, {
       }
       case 'alquimista': {
         const potions = [
-          { pid: 'sabedoria', name: 'Poção de Sabedoria', icon: '📘', buff: 'know', mult: 3, dur: 600, mats: { madeira: 80, pedra: 60 } },
-          { pid: 'sorte', name: 'Poção da Sorte', icon: '🍀', drop: 0.25, dur: 900, mats: { ferro: 50, cristal: 1 } },
-          { pid: 'vigor', name: 'Poção de Vigor', icon: '🍖', petxp: 2, dur: 900, mats: { madeira: 60, ferro: 30 } },
+          { pid: 'sabedoria', name: L('Poção de Sabedoria', 'Wisdom Potion'), icon: '📘', buff: 'know', mult: 3, dur: 600, mats: { madeira: 80, pedra: 60 } },
+          { pid: 'sorte', name: L('Poção da Sorte', 'Luck Potion'), icon: '🍀', drop: 0.25, dur: 900, mats: { ferro: 50, cristal: 1 } },
+          { pid: 'vigor', name: L('Poção de Vigor', 'Vigor Potion'), icon: '🍖', petxp: 2, dur: 900, mats: { madeira: 60, ferro: 30 } },
         ];
         const a = Math.floor(rng() * potions.length);
         offers.push(Object.assign({ kind: 'potion' }, potions[a]));
@@ -96,7 +96,7 @@ Object.assign(Game, {
         // NPCs como Progressão (#9): amizade máxima com a Alquimista abre o Elixir Supremo,
         // que combina os 3 efeitos das poções normais (produção + drop + XP de mascote) de uma vez.
         if (this.npcLevel('alquimista') >= 5) {
-          offers.push({ pid: 'elixir', name: 'Elixir Supremo', icon: '🌟', kind: 'potion',
+          offers.push({ pid: 'elixir', name: L('Elixir Supremo', 'Supreme Elixir'), icon: '🌟', kind: 'potion',
             buff: 'prod', mult: 2, drop: 0.15, petxp: 1.5, dur: 900, mats: { madeira: 150, ferro: 100, cristal: 2 } });
         }
         break;
@@ -129,7 +129,7 @@ Object.assign(Game, {
         S.npcs.request[npc.id] = { res: r.res, need: rneed, claimed: false };
       }
     }
-    if (this.npcsUnlocked()) UI.log(`🏘️ A Cidade acordou: estoques e missões dos moradores foram renovados.`);
+    if (this.npcsUnlocked()) UI.log(L(`🏘️ A Cidade acordou: estoques e missões dos moradores foram renovados.`, `🏘️ The City woke up: residents' stocks and quests were renewed.`));
     UI.dirty.city = true;
   },
 
@@ -143,32 +143,32 @@ Object.assign(Game, {
         const g = MARKET_GOODS_BY_ID[o.res];
         this.ensureMarket();
         const gold = Math.ceil(this.marketUnitVal(o.res) * o.n * (1 - o.disc));
-        const tag = o.blackmarket ? '🏴 <b>Mercado Negro</b> — ' : '';
+        const tag = o.blackmarket ? L('🏴 <b>Mercado Negro</b> — ', '🏴 <b>Black Market</b> — ') : '';
         return { o, label: `${tag}${g.icon} ${fmt(o.n)} ${g.name} <span class="npc-disc">(−${Math.round(o.disc * 100)}%)</span>`, cost: { gold } };
       }
       case 'temper':
-        return { o, label: `🔥 <b>Temperar</b>: +10% no poder-base de um item equipado aleatório`, cost: { gold: Math.ceil(eg * 25), ferro: 40 } };
+        return { o, label: L(`🔥 <b>Temperar</b>: +10% no poder-base de um item equipado aleatório`, `🔥 <b>Temper</b>: +10% base power on a random equipped item`), cost: { gold: Math.ceil(eg * 25), ferro: 40 } };
       case 'reroll':
-        return { o, label: `🎲 <b>Reforjar</b>: sorteia de novo os afixos de uma carta aleatória da Bolsa`, cost: { gold: Math.ceil(eg * 15), cristal: 1 } };
+        return { o, label: L(`🎲 <b>Reforjar</b>: sorteia de novo os afixos de uma carta aleatória da Bolsa`, `🎲 <b>Reforge</b>: rerolls the affixes of a random card in the Bag`), cost: { gold: Math.ceil(eg * 15), cristal: 1 } };
       case 'enchant':
-        return { o, label: `🪄 <b>Encantamento Arcano</b>: reforja os afixos do item mais raro da Bolsa com rolagem <b>perfeita</b> (sempre no topo do intervalo)`, cost: { gold: Math.ceil(eg * 40), cristal: 3, conhecimento: 40 } };
+        return { o, label: L(`🪄 <b>Encantamento Arcano</b>: reforja os afixos do item mais raro da Bolsa com rolagem <b>perfeita</b> (sempre no topo do intervalo)`, `🪄 <b>Arcane Enchantment</b>: reforges the affixes of the rarest item in the Bag with a <b>perfect</b> roll (always at the top of the range)`), cost: { gold: Math.ceil(eg * 40), cristal: 3, conhecimento: 40 } };
       // AUDIT B4: o.icon/o.name normalmente vêm de NPC_MISSIONS/potions hardcoded, mas S.npcs.offers
       // sobrevive a export/import — um save importado pode trazer uma oferta com HTML malicioso.
       case 'buff':
-        return { o, label: `${UI.esc(o.icon)} <b>${UI.esc(o.name)}</b>: ${o.buff === 'prod' ? 'produção' : o.buff === 'dps' ? 'dano' : 'clique'} ${fmtMult(o.mult)} por ${fmtTime(o.dur)}`, cost: { gold: Math.ceil(eg * 30 * magoDisc) } };
+        return { o, label: `${UI.esc(o.icon)} <b>${UI.esc(o.name)}</b>: ${o.buff === 'prod' ? L('produção', 'production') : o.buff === 'dps' ? L('dano', 'damage') : L('clique', 'click')} ${fmtMult(o.mult)} ${L('por', 'for')} ${fmtTime(o.dur)}`, cost: { gold: Math.ceil(eg * 30 * magoDisc) } };
       case 'potion': {
         const dur = o.dur * this.researchFactor('potion');
         const power = 1 + 0.05 * this.npcLevel('alquimista');
-        const buffNames = { know: 'conhecimento', prod: 'produção', dps: 'dano', click: 'clique' };
+        const buffNames = { know: L('conhecimento', 'knowledge'), prod: L('produção', 'production'), dps: L('dano', 'damage'), click: L('clique', 'click') };
         const effs = [];
         if (o.buff) effs.push(`${buffNames[o.buff] || o.buff} ×${dec((o.mult * power), 1)}`);
-        if (o.drop) effs.push(`chance de item +${Math.round(o.drop * power * 100)}%`);
-        if (o.petxp) effs.push(`XP de mascote ×${dec((o.petxp * power), 1)}`);
-        return { o, label: `${UI.esc(o.icon)} <b>${UI.esc(o.name)}</b>: ${effs.join(' · ')} por ${fmtTime(dur)}`, cost: Object.assign({}, o.mats) };
+        if (o.drop) effs.push(L(`chance de item +${Math.round(o.drop * power * 100)}%`, `item drop chance +${Math.round(o.drop * power * 100)}%`));
+        if (o.petxp) effs.push(L(`XP de mascote ×${dec((o.petxp * power), 1)}`, `pet XP ×${dec((o.petxp * power), 1)}`));
+        return { o, label: `${UI.esc(o.icon)} <b>${UI.esc(o.name)}</b>: ${effs.join(' · ')} ${L('por', 'for')} ${fmtTime(dur)}`, cost: Object.assign({}, o.mats) };
       }
       case 'relic': {
         const cost = 3 + S.npcs.relics * 2;
-        return { o, label: `🏺 <b>Trocar relíquia</b> (${S.npcs.relics}/${NPC_RELICS_FOR_DRAGON} para o Dragão 🐉) — paga em conhecimento`, cost: { cristal: cost } };
+        return { o, label: L(`🏺 <b>Trocar relíquia</b> (${S.npcs.relics}/${NPC_RELICS_FOR_DRAGON} para o Dragão 🐉) — paga em conhecimento`, `🏺 <b>Trade relic</b> (${S.npcs.relics}/${NPC_RELICS_FOR_DRAGON} toward the Dragon 🐉) — paid in knowledge`), cost: { cristal: cost } };
       }
     }
     return null;
@@ -187,11 +187,11 @@ Object.assign(Game, {
     if (o.kind === 'temper') {
       const equipped = [];
       for (const hid in S.heroes) for (const slot of GEAR_SLOTS) if (S.heroes[hid].gear[slot.id]) equipped.push({ hid, slot: slot.id });
-      if (!equipped.length) { UI.toast('Nenhum item equipado!', '#ff6b5e'); return false; }
+      if (!equipped.length) { UI.toast(L('Nenhum item equipado!', 'No item equipped!'), '#ff6b5e'); return false; }
       temperTarget = equipped[Math.floor(Math.random() * equipped.length)];
     }
-    if (o.kind === 'reroll' && !S.forge.inventory.length) { UI.toast('Bolsa vazia!', '#ff6b5e'); return false; }
-    if (o.kind === 'enchant' && !S.forge.inventory.length) { UI.toast('Bolsa vazia!', '#ff6b5e'); return false; }
+    if (o.kind === 'reroll' && !S.forge.inventory.length) { UI.toast(L('Bolsa vazia!', 'Bag is empty!'), '#ff6b5e'); return false; }
+    if (o.kind === 'enchant' && !S.forge.inventory.length) { UI.toast(L('Bolsa vazia!', 'Bag is empty!'), '#ff6b5e'); return false; }
 
     this.pay(info.cost);
 
@@ -200,8 +200,8 @@ Object.assign(Game, {
       case 'bundle':
         S.res[o.res] = (S.res[o.res] || 0) + o.n;
         UI.log(o.blackmarket
-          ? `🏴 O Mercado Negro de ${def.name} entregou <b>${fmt(o.n)}</b> ${MARKET_GOODS_BY_ID[o.res].name} — sem perguntas.`
-          : `${def.icon} ${def.name} entregou <b>${fmt(o.n)}</b> ${MARKET_GOODS_BY_ID[o.res].name}.`);
+          ? L(`🏴 O Mercado Negro de ${def.name} entregou <b>${fmt(o.n)}</b> ${MARKET_GOODS_BY_ID[o.res].name} — sem perguntas.`, `🏴 ${def.name}'s Black Market delivered <b>${fmt(o.n)}</b> ${MARKET_GOODS_BY_ID[o.res].name} — no questions asked.`)
+          : `${def.icon} ${def.name} ${L('entregou', 'delivered')} <b>${fmt(o.n)}</b> ${MARKET_GOODS_BY_ID[o.res].name}.`);
         break;
       case 'temper': {
         const t = temperTarget;
@@ -209,7 +209,7 @@ Object.assign(Game, {
         item.mult *= 1.10;
         this._gearDirty = true;
         const hdef = HEROES_BY_ID[t.hid];
-        UI.log(`${def.icon} ${def.name} temperou ${item.icon} de <b>${hdef.name}</b>: agora +${Math.round(item.mult * 100)}% de dano!`);
+        UI.log(L(`${def.icon} ${def.name} temperou ${item.icon} de <b>${hdef.name}</b>: agora +${Math.round(item.mult * 100)}% de dano!`, `${def.icon} ${def.name} tempered ${item.icon}'s <b>${hdef.name}</b>: now +${Math.round(item.mult * 100)}% damage!`));
         UI.dirty.heroes = true;
         break;
       }
@@ -217,7 +217,7 @@ Object.assign(Game, {
         const item = S.forge.inventory[Math.floor(Math.random() * S.forge.inventory.length)];
         const tier = FORGE_TIERS[1];   // reforja com as regras da Fornalha
         item.affixes = this.rollAffixes(item.rarity, tier);
-        UI.log(`${def.icon} ${def.name} reforjou ${item.icon}: ${item.affixes.map(a => UI.affixLabel(a)).join(' · ') || 'sem afixos'}.`);
+        UI.log(`${def.icon} ${def.name} ${L('reforjou', 'reforged')} ${item.icon}: ${item.affixes.map(a => UI.affixLabel(a)).join(' · ') || L('sem afixos', 'no affixes')}.`);
         UI.dirty.heroes = true;
         break;
       }
@@ -225,7 +225,7 @@ Object.assign(Game, {
         let best = S.forge.inventory[0];
         for (const it of S.forge.inventory) if (it.rarity > best.rarity) best = it;
         best.affixes = this.rollAffixes(best.rarity, FORGE_TIERS[2], best.element, true);   // rolagem perfeita (Encantamento, #9)
-        UI.log(`${def.icon} ${def.name} encantou ${best.icon}: ${best.affixes.map(a => UI.affixLabel(a)).join(' · ') || 'sem afixos'} <i>(rolagem perfeita)</i>.`);
+        UI.log(L(`${def.icon} ${def.name} encantou ${best.icon}: ${best.affixes.map(a => UI.affixLabel(a)).join(' · ') || 'sem afixos'} <i>(rolagem perfeita)</i>.`, `${def.icon} ${def.name} enchanted ${best.icon}: ${best.affixes.map(a => UI.affixLabel(a)).join(' · ') || 'sem afixos'} <i>(perfect roll)</i>.`));
         UI.dirty.heroes = true;
         break;
       }
@@ -233,7 +233,7 @@ Object.assign(Game, {
         const mults = {};
         mults[o.buff] = o.mult;
         this.addBuff('mago_' + o.buff, o.name, o.icon, o.dur, mults);
-        UI.log(`${def.icon} ${def.name} lançou <b>${o.name}</b>!`);
+        UI.log(L(`${def.icon} ${def.name} lançou <b>${o.name}</b>!`, `${def.icon} ${def.name} cast <b>${o.name}</b>!`));
         break;
       }
       case 'potion': {
@@ -244,7 +244,7 @@ Object.assign(Game, {
         if (o.drop) mults.drop = o.drop * power;
         if (o.petxp) mults.petxp = o.petxp * power;
         this.addBuff('pocao_' + o.pid, o.name, o.icon, dur, mults);
-        UI.log(`${def.icon} Você bebeu <b>${o.name}</b>. ${def.name}: <i>"${def.lines[0]}"</i>`);
+        UI.log(L(`${def.icon} Você bebeu <b>${o.name}</b>. ${def.name}: <i>"${def.lines[0]}"</i>`, `${def.icon} You drank <b>${o.name}</b>. ${def.name}: <i>"${def.lines[0]}"</i>`));
         break;
       }
       case 'relic': {
@@ -252,7 +252,7 @@ Object.assign(Game, {
         const know = Math.ceil(20 + S.npcs.relics * 15);
         S.res.conhecimento += know;
         this.addRep(npcId, 15);
-        UI.log(`${def.icon} Relíquia trocada! <b>+${fmt(know)}</b> 📘 conhecimento. ${def.name}: <i>"${def.lines[Math.floor(Math.random() * def.lines.length)]}"</i>`);
+        UI.log(L(`${def.icon} Relíquia trocada! <b>+${fmt(know)}</b> 📘 conhecimento. ${def.name}: <i>"${def.lines[Math.floor(Math.random() * def.lines.length)]}"</i>`, `${def.icon} Relic traded! <b>+${fmt(know)}</b> 📘 knowledge. ${def.name}: <i>"${def.lines[Math.floor(Math.random() * def.lines.length)]}"</i>`));
         if (S.npcs.relics >= NPC_RELICS_FOR_DRAGON) this.checkPetGrants();
         this.grantRelic();   // Relíquias (#6): o Colecionador também entrega uma relíquia de verdade
         break;
@@ -278,7 +278,7 @@ Object.assign(Game, {
       if (m.prog >= m.need) {
         m.done = true;
         const def = NPCS_BY_ID[npcId];
-        UI.toast(`${def.icon} Missão de ${def.name} concluída! Colete na Cidade.`, '#5fbf6b');
+        UI.toast(L(`${def.icon} Missão de ${def.name} concluída! Colete na Cidade.`, `${def.icon} ${def.name}'s quest complete! Collect it in the City.`), '#5fbf6b');
         Sound.play('achievement');
         UI.dirty.city = true;
       }
@@ -300,7 +300,7 @@ Object.assign(Game, {
     this.addRep(npcId, 8);
     S.npcs.missionsDone = (S.npcs.missionsDone || 0) + 1;
     const def = NPCS_BY_ID[npcId];
-    UI.log(`${def.icon} Missão de <b>${def.name}</b> cumprida: <b>+${fmt(reward)}</b> ouro e +8 amizade!`);
+    UI.log(L(`${def.icon} Missão de <b>${def.name}</b> cumprida: <b>+${fmt(reward)}</b> ouro e +8 amizade!`, `${def.icon} <b>${def.name}</b>'s quest fulfilled: <b>+${fmt(reward)}</b> gold and +8 friendship!`));
     Sound.play('golden');
     UI.dirty.city = true;
     return true;
@@ -320,7 +320,7 @@ Object.assign(Game, {
     this.dailyEvent('request', 1);   // Metas do Dia (AUDIT D7)
     const def = NPCS_BY_ID[npcId];
     const g = MARKET_GOODS_BY_ID[req.res];
-    UI.log(`${def.icon} <b>${def.name}</b> recebeu <b>${fmt(req.need)}</b> ${g ? g.name : req.res} e pagou <b>+${fmt(reward)}</b> ouro (+10 amizade)!`);
+    UI.log(L(`${def.icon} <b>${def.name}</b> recebeu <b>${fmt(req.need)}</b> ${g ? g.name : req.res} e pagou <b>+${fmt(reward)}</b> ouro (+10 amizade)!`, `${def.icon} <b>${def.name}</b> received <b>${fmt(req.need)}</b> ${g ? g.name : req.res} and paid <b>+${fmt(reward)}</b> gold (+10 friendship)!`));
     Sound.play('golden');
     UI.dirty.city = true;
     return true;

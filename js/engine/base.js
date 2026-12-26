@@ -17,7 +17,7 @@ Object.assign(Game, {
     if (!this.pay(this.roomCost(roomId))) return false;
     S.rooms[roomId] = this.roomLvl(roomId) + 1;
     const r = ROOMS_BY_ID[roomId];
-    UI.log(`${r.icon} <b>${r.name}</b> agora é nível ${S.rooms[roomId]}!`);
+    UI.log(L(`${r.icon} <b>${r.name}</b> agora é nível ${S.rooms[roomId]}!`, `${r.icon} <b>${r.name}</b> is now level ${S.rooms[roomId]}!`));
     Sound.play('build');
     UI.dirty.base = true;
     this._baseDirty = true;

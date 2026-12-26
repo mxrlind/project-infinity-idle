@@ -49,7 +49,7 @@ Object.assign(Game, {
     if (S.combat.bossShiftT <= 0) {
       S.combat.bossShiftPhys = !S.combat.bossShiftPhys;
       S.combat.bossShiftT = mech.shiftEvery;
-      UI.log(`${mech.icon} O <b>Rei Demônio</b> troca de resistência: agora vulnerável a dano <b>${S.combat.bossShiftPhys ? 'MÁGICO' : 'FÍSICO'}</b>.`);
+      UI.log(L(`${mech.icon} O <b>Rei Demônio</b> troca de resistência: agora vulnerável a dano <b>${S.combat.bossShiftPhys ? L('MÁGICO', 'MAGIC') : L('FÍSICO', 'PHYSICAL')}</b>.`, `${mech.icon} The <b>Demon King</b> swaps resistance: now vulnerable to <b>${S.combat.bossShiftPhys ? L('MÁGICO', 'MAGIC') : L('FÍSICO', 'PHYSICAL')}</b> damage.`));
     }
   },
 

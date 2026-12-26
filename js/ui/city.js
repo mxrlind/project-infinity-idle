@@ -6,8 +6,8 @@ Object.assign(UI, {
     Game.ensureNpcDay();
     const w = Game.worldInfo();
     this.tabHeader(c, {
-      title: 'Cidade', count: `dia ${w.day}`, line: 'Ajude os moradores e ganhe a amizade deles.',
-      more: 'Pedidos, missões e ofertas se renovam a cada dia do mundo (20 minutos reais). Cada nível de amizade melhora a vantagem daquele morador, para sempre.',
+      title: L('Cidade', 'City'), count: L(`dia ${w.day}`, `day ${w.day}`), line: L('Ajude os moradores e ganhe a amizade deles.', 'Help the residents and earn their friendship.'),
+      more: L('Pedidos, missões e ofertas se renovam a cada dia do mundo (20 minutos reais). Cada nível de amizade melhora a vantagem daquele morador, para sempre.', 'Orders, quests and offers renew each world day (20 real minutes). Each friendship level improves that resident\'s perk, forever.'),
     });
     const grid = this.el('div', 'city-grid');
     c.appendChild(grid);
@@ -22,7 +22,7 @@ Object.assign(UI, {
       const line = def.lines[Math.floor(rng() * def.lines.length)];
 
       const card = this.el('div', 'npc-card' + (this.isNewRow('npc', def.id) ? ' row-enter' : ''));
-      card.innerHTML = `
+      card.innerHTML = L(`
         <div class="npc-head">
           ${this.iconImgHtml(`img/npcs/${def.id}.jpg`, def.icon, 'npc-icon', 'span', 'npc-portrait')}
           <div class="npc-who">
@@ -35,17 +35,30 @@ Object.assign(UI, {
         <div class="npc-perk">${def.perk}</div>
         <div class="npc-mission"></div>
         <div class="npc-request"></div>
-        <div class="npc-offers"></div>`;
+        <div class="npc-offers"></div>`, `
+<div class="npc-head">
+${this.iconImgHtml(`img/npcs/${def.id}.jpg`, def.icon, 'npc-icon', 'span', 'npc-portrait')}
+<div class="npc-who">
+<div class="npc-name"><b>${def.name}</b> <span class="hero-title">${def.title}</span></div>
+<div class="npc-line">"${line}"</div>
+<div class="npc-friend-lvl">Friendship <b>${lvl}</b></div>
+<div class="npc-friend-bar"><div class="npc-friend-fill" style="width:${nextXp ? Math.min(100, (xp - NPC_FRIEND_XP[lvl]) / (nextXp - NPC_FRIEND_XP[lvl]) * 100) : 100}%"></div></div>
+</div>
+</div>
+<div class="npc-perk">${def.perk}</div>
+<div class="npc-mission"></div>
+<div class="npc-request"></div>
+<div class="npc-offers"></div>`);
 
       // missão do dia
       const m = S.npcs.mission[def.id];
       const mBox = card.querySelector('.npc-mission');
       if (m) {
         const mt = NPC_MISSIONS[def.id].text.replace('{n}', m.need);
-        if (m.claimed) mBox.innerHTML = `<span class="npc-task"><s>${mt}</s></span><span class="mkt-up">✓ feita</span>`;
+        if (m.claimed) mBox.innerHTML = L(`<span class="npc-task"><s>${mt}</s></span><span class="mkt-up">✓ feita</span>`, `<span class="npc-task"><s>${mt}</s></span><span class="mkt-up">✓ done</span>`);
         else if (m.done) {
           mBox.innerHTML = `<span class="npc-task">${mt}</span>`;
-          const claim = this.el('button', 'buy-btn afford npc-claim', 'Coletar');
+          const claim = this.el('button', 'buy-btn afford npc-claim', L('Coletar', 'Collect'));
           claim.onclick = () => { if (Game.claimMission(def.id)) { this.dirty.city = true; this.renderActive(); } };
           mBox.appendChild(claim);
         } else {
@@ -59,11 +72,11 @@ Object.assign(UI, {
       if (req) {
         const g = MARKET_GOODS_BY_ID[req.res];
         const have = S.res[req.res] || 0;
-        const rt = `Quero <b>${fmt(req.need)}</b> ${g ? g.icon + ' ' + g.name : req.res}`;
-        if (req.claimed) rBox.innerHTML = `<span class="npc-task"><s>${rt}</s></span><span class="mkt-up">✓ entregue</span>`;
+        const rt = L(`Quero <b>${fmt(req.need)}</b> ${g ? g.icon + ' ' + g.name : req.res}`, `I want <b>${fmt(req.need)}</b> ${g ? g.icon + ' ' + g.name : req.res}`);
+        if (req.claimed) rBox.innerHTML = L(`<span class="npc-task"><s>${rt}</s></span><span class="mkt-up">✓ entregue</span>`, `<span class="npc-task"><s>${rt}</s></span><span class="mkt-up">✓ delivered</span>`);
         else {
           rBox.innerHTML = `<span class="npc-task">${rt} <span class="npc-prog">${fmt(Math.min(have, req.need))}/${fmt(req.need)}</span></span>`;
-          const deliver = this.el('button', 'buy-btn npc-claim', 'Entregar');
+          const deliver = this.el('button', 'buy-btn npc-claim', L('Entregar', 'Deliver'));
           this.setAfford(deliver, have >= req.need);
           deliver.onclick = () => { if (Game.claimRequest(def.id)) { this.dirty.city = true; this.renderActive(); } };
           rBox.appendChild(deliver);
@@ -82,7 +95,7 @@ Object.assign(UI, {
         const costHtml = this.costHtml(info.cost, COST_ICONS, new Set(Object.keys(info.cost)));
         row.innerHTML = `<div class="npc-offer-label">${info.label}</div>`;
         const btn = this.el('button', 'buy-btn npc-offer-btn');
-        btn.innerHTML = used ? 'Esgotado hoje' : `Comprar<br><span class="btn-cost">${costHtml}</span>`;
+        btn.innerHTML = used ? L('Esgotado hoje', 'Sold out today') : L(`Comprar<br><span class="btn-cost">${costHtml}</span>`, `Buy<br><span class="btn-cost">${costHtml}</span>`);
         this.setAfford(btn, !used && Game.canAfford(info.cost));
         btn.onclick = () => { if (Game.useOffer(def.id, i)) { this.dirty.city = true; this.renderActive(); } else Sound.play('error'); };
         row.appendChild(btn);

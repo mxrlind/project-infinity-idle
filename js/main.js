@@ -1,6 +1,9 @@
 // ===== Loop principal =====
 
 (function boot() {
+  // primeira abertura: escolher o idioma antes de o jogo começar (o clique recarrega a página)
+  if (!savedLang() && canSaveLang()) { showLangScreen(); return; }
+
   const loaded = loadGame();
   const showFieldMigrationNotice = !!S._fieldSlotMigrated;
   delete S._fieldSlotMigrated;
@@ -26,12 +29,12 @@
   // progresso só existe neste aparelho: depois de 3h de jogo, lembra de guardar cópia (1x por quinzena)
   if (S.playTime > 3 * 3600 && Date.now() - S.lastBackup > 14 * 86400000) {
     S.lastBackup = Date.now();
-    UI.toast('Que tal guardar uma cópia do seu progresso? Ajustes, Exportar save.', '#e8a33d', true);
+    UI.toast(L('Que tal guardar uma cópia do seu progresso? Ajustes, Exportar save.', 'How about keeping a copy of your progress? Settings, Export save.'), '#e8a33d', true);
   }
-  if (recovered) UI.toast('Seu save estava danificado. Recuperamos a última cópia boa.', '#e8a33d', true);
+  if (recovered) UI.toast(L('Seu save estava danificado. Recuperamos a última cópia boa.', 'Your save was damaged. We recovered the last good copy.'), '#e8a33d', true);
   if (showFieldMigrationNotice) {
     UI.log(`${ADVISOR.icon} <b>${ADVISOR.name}:</b> <i>"${ADVISOR_TIPS.fieldMigration}"</i>`);
-    UI.toast('⚔️ Novo: Campo de Batalha!', '#4fa8d8', true);
+    UI.toast(L('⚔️ Novo: Campo de Batalha!', '⚔️ New: Battlefield!'), '#4fa8d8', true);
   }
 
   let lastTick = performance.now();

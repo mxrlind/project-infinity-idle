@@ -123,7 +123,7 @@ Object.assign(Game, {
     if (totalOwnedBefore === 0) UI.log(`${ADVISOR.icon} <b>${ADVISOR.name}:</b> <i>"${ADVISOR_TIPS.firstGen}"</i>`);
     // marco de quantidade cruzado?
     if (Math.floor((before + count) / GEN_MILESTONE) > Math.floor(before / GEN_MILESTONE)) {
-      UI.log(`${g.icon} <b>${g.name}</b> atingiu ${Math.floor((before + count) / GEN_MILESTONE) * GEN_MILESTONE} unidades — produção <b>×2</b>!`);
+      UI.log(L(`${g.icon} <b>${g.name}</b> atingiu ${Math.floor((before + count) / GEN_MILESTONE) * GEN_MILESTONE} unidades — produção <b>×2</b>!`, `${g.icon} <b>${g.name}</b> reached ${Math.floor((before + count) / GEN_MILESTONE) * GEN_MILESTONE} units — production <b>×2</b>!`));
       UI.toast(`${g.icon} ${g.name} ×2!`, '#e8a33d');
     }
     Sound.play('buy');
@@ -142,7 +142,7 @@ Object.assign(Game, {
     if (!u || S.upgrades[upId] || S.gold < u.cost) return false;
     S.gold -= u.cost;
     S.upgrades[upId] = true;
-    UI.log(`${u.icon} Melhoria: <b>${u.name}</b> — ${u.desc}`);
+    UI.log(L(`${u.icon} Melhoria: <b>${u.name}</b> — ${u.desc}`, `${u.icon} Upgrade: <b>${u.name}</b> — ${u.desc}`));
     Sound.play('upgrade');
     UI.dirty.prod = true;
     return true;

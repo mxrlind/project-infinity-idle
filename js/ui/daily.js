@@ -34,12 +34,12 @@ Object.assign(UI, {
       const pct = Math.min(100, (g.prog / g.need) * 100);
       const estado = g.claimed ? ' claimed' : (pronto ? ' ready' : '');
       const acao = g.claimed
-        ? '<span class="daily-check" role="img" aria-label="prêmio coletado">✓</span>'
+        ? `<span class="daily-check" role="img" aria-label="${L('prêmio coletado', 'prize collected')}">✓</span>`
         : (pronto
-          ? `<button class="daily-claim" data-daily="${this.esc(g.id)}" aria-label="Coletar prêmio de: ${this.esc(def.label(g.need))}">Coletar</button>`
+          ? L(`<button class="daily-claim" data-daily="${this.esc(g.id)}" aria-label="Coletar prêmio de: ${this.esc(def.label(g.need))}">Coletar</button>`, `<button class="daily-claim" data-daily="${this.esc(g.id)}" aria-label="Collect prize for: ${this.esc(def.label(g.need))}">Collect</button>`)
           : `<span class="daily-prog" aria-hidden="true">${fmt(g.prog)}/${fmt(g.need)}</span>`);
       const texto = def.label(g.need);
-      const situacao = g.claimed ? 'prêmio coletado' : (pronto ? 'cumprida, pronta para coletar' : `${fmt(g.prog)} de ${fmt(g.need)}`);
+      const situacao = g.claimed ? L('prêmio coletado', 'prize collected') : (pronto ? L('cumprida, pronta para coletar', 'complete, ready to collect') : L(`${fmt(g.prog)} de ${fmt(g.need)}`, `${fmt(g.prog)} of ${fmt(g.need)}`));
       return `
         <div class="daily-goal${estado}" role="listitem">
           <div class="daily-icon" aria-hidden="true">${this.iconImgHtml('', def.icon, 'daily')}</div>
@@ -54,18 +54,22 @@ Object.assign(UI, {
     }).join('');
 
     const selo = streak > 0
-      ? `<span class="daily-streak" title="Recompensas ×${dec(Game.dailyStreakMult(), 1)} — cresce ${Math.round(DAILY_STREAK_BONUS * 100)}% por dia seguido, até ${DAILY_STREAK_MAX} dias"
-           aria-label="Sequência de ${streak} dia${streak > 1 ? 's' : ''} seguidos, recompensas multiplicadas por ${dec(Game.dailyStreakMult(), 1)}">🔥 ${streak}d</span>`
+      ? L(`<span class="daily-streak" title="Recompensas ×${dec(Game.dailyStreakMult(), 1)} — cresce ${Math.round(DAILY_STREAK_BONUS * 100)}% por dia seguido, até ${DAILY_STREAK_MAX} dias"
+           aria-label="Sequência de ${streak} dia${streak > 1 ? 's' : ''} seguidos, recompensas multiplicadas por ${dec(Game.dailyStreakMult(), 1)}">🔥 ${streak}d</span>`, `<span class="daily-streak" title="Rewards ×${dec(Game.dailyStreakMult(), 1)} — grows ${Math.round(DAILY_STREAK_BONUS * 100)}% per consecutive day, up to ${DAILY_STREAK_MAX} days"
+aria-label="Streak of ${streak} day${streak > 1 ? 's' : ''} in a row, rewards multiplied by ${dec(Game.dailyStreakMult(), 1)}">🔥 ${streak}d</span>`)
       : '';
 
     const bonus = podeBonus
-      ? `<button class="daily-bonus" data-daily-bonus="1">🎯 Coletar bônus do dia (+${fmt(Game.dailyBonusReward())} ouro)</button>`
-      : (S.daily.bonusClaimed ? `<div class="daily-doneline">✓ Dia completo — volte amanhã para manter a sequência</div>` : '');
+      ? L(`<button class="daily-bonus" data-daily-bonus="1">🎯 Coletar bônus do dia (+${fmt(Game.dailyBonusReward())} ouro)</button>`, `<button class="daily-bonus" data-daily-bonus="1">🎯 Collect daily bonus (+${fmt(Game.dailyBonusReward())} gold)</button>`)
+      : (S.daily.bonusClaimed ? L(`<div class="daily-doneline">✓ Dia completo — volte amanhã para manter a sequência</div>`, `<div class="daily-doneline">✓ Day complete — come back tomorrow to keep the streak</div>`) : '');
 
-    box.innerHTML = `
+    box.innerHTML = L(`
       <div class="daily-title" id="daily-title">Metas do dia ${selo}</div>
       <div class="daily-list" role="list" aria-labelledby="daily-title">${linhas}</div>
-      ${bonus}`;
+      ${bonus}`, `
+<div class="daily-title" id="daily-title">Daily goals ${selo}</div>
+<div class="daily-list" role="list" aria-labelledby="daily-title">${linhas}</div>
+${bonus}`);
 
     box.querySelectorAll('[data-daily]').forEach(btn => {
       btn.onclick = () => {

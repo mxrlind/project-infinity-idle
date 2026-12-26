@@ -3,13 +3,13 @@
 
 // ---- Fases de progressão (desbloqueadas por ouro ganho na run, permanentes) ----
 const PHASES = [
-  { id: 1, name: 'O Despertar',       at: 0 },
-  { id: 2, name: 'Chamado às Armas',  at: 2500 },        // heróis + combate
-  { id: 3, name: 'Fundações',         at: 200e3 },       // base
-  { id: 4, name: 'Iluminação',        at: 10e6 },        // talentos
-  { id: 5, name: 'Transcendência',    at: 500e6 },       // prestígio
-  { id: 6, name: 'Convergência',      at: 5e9 },         // eventos mundiais
-  { id: 7, name: 'Estandartes do Norte', at: 500e9 },    // guilda
+  { id: 1, name: L('O Despertar', 'The Awakening'),       at: 0 },
+  { id: 2, name: L('Chamado às Armas', 'Call to Arms'),  at: 2500 },        // heróis + combate
+  { id: 3, name: L('Fundações', 'Foundations'),         at: 200e3 },       // base
+  { id: 4, name: L('Iluminação', 'Enlightenment'),        at: 10e6 },        // talentos
+  { id: 5, name: L('Transcendência', 'Transcendence'),    at: 500e6 },       // prestígio
+  { id: 6, name: L('Convergência', 'Convergence'),      at: 5e9 },         // eventos mundiais
+  { id: 7, name: L('Estandartes do Norte', 'Banners of the North'), at: 500e9 },    // guilda
   // AUDIT D3 (2026-09-21): removida a Fase 8 (100T, "teaser megaprojetos") — nunca teve notificação em
   // updatePhases() nem qualquer conteúdo por trás, um beco sem saída pro jogador que chegasse lá. O
   // endgame declarado do jogo é a Árvore do Mundo + Ascensão (Roadmap #12/#13), sistemas que já existem
@@ -33,8 +33,8 @@ const ASCENSION_PRESTIGE_REQ = 10;   // prestígios necessários (na camada atua
 const ASCENSION_BONUS_PER_POINT = 0.05; // +5% de produção/DPS/essência por ⬟, permanente — nunca reseta
 
 const LAYERS = [
-  { id: 'prestige', name: 'Prestígio', icon: '🌅', currency: 'essence', currencyIcon: '✦' },
-  { id: 'ascension', name: 'Ascensão', icon: '🌌', currency: 'ascPoints', currencyIcon: '⬟',
+  { id: 'prestige', name: L('Prestígio', 'Prestige'), icon: '🌅', currency: 'essence', currencyIcon: '✦' },
+  { id: 'ascension', name: L('Ascensão', 'Ascension'), icon: '🌌', currency: 'ascPoints', currencyIcon: '⬟',
     unlockAt: { prestiges: ASCENSION_PRESTIGE_REQ } },
 ];
 
@@ -61,11 +61,11 @@ const WORLD_TREE = {
     };
   },
   stages: [
-    { at: 0,   name: 'Broto',            icon: '🌱' },
-    { at: 5,   name: 'Muda',             icon: '🌿' },
-    { at: 15,  name: 'Árvore Jovem',     icon: '🌳' },
-    { at: 40,  name: 'Árvore Ancestral', icon: '🌲' },
-    { at: 80,  name: 'Árvore Gigante',   icon: '🌴' },
-    { at: 150, name: 'Árvore Cósmica',   icon: '🌌' },
+    { at: 0,   name: L('Broto', 'Sprout'),            icon: '🌱' },
+    { at: 5,   name: L('Muda', 'Sapling'),             icon: '🌿' },
+    { at: 15,  name: L('Árvore Jovem', 'Young Tree'),     icon: '🌳' },
+    { at: 40,  name: L('Árvore Ancestral', 'Ancient Tree'), icon: '🌲' },
+    { at: 80,  name: L('Árvore Gigante', 'Giant Tree'),   icon: '🌴' },
+    { at: 150, name: L('Árvore Cósmica', 'Cosmic Tree'),   icon: '🌌' },
   ],
 };

@@ -27,7 +27,7 @@ Object.assign(Game, {
     const lvl = this.talentLvl(talId);
     S.res.conhecimento -= this.talentCost(talId);
     S.talents[talId] = lvl + 1;
-    UI.log(`${t.icon} Talento <b>${t.name}</b> nível ${lvl + 1}!`);
+    UI.log(L(`${t.icon} Talento <b>${t.name}</b> nível ${lvl + 1}!`, `${t.icon} Talent <b>${t.name}</b> level ${lvl + 1}!`));
     Sound.play('upgrade');
     UI.dirty.talents = true;
     return true;

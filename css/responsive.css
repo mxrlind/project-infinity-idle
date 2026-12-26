@@ -5,6 +5,7 @@
 
   #panel-toggle { display: inline-flex; align-items: center; order: 5; }
   #panel-toggle::after { content: 'Recursos'; font-size: 12px; margin-left: 6px; }
+  html[lang="en"] #panel-toggle::after { content: 'Resources'; }
 
   #layout { display: flex; flex-direction: column; }
   body { overflow: hidden; }

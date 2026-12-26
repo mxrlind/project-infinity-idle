@@ -1,6 +1,6 @@
 // ===== Interface: núcleo. Aqui nasce o objeto UI; cada arquivo de js/ui/ acrescenta uma tela a ele. =====
 
-const COST_ICONS = { gold: 'ouro', madeira: '🪵', pedra: '🪨', ferro: '⛓️', cristal: '💠', conhecimento: '📘', energia: '⚡' };
+const COST_ICONS = { gold: L('ouro', 'gold'), madeira: '🪵', pedra: '🪨', ferro: '⛓️', cristal: '💠', conhecimento: '📘', energia: '⚡' };
 
 const UI = {
 
@@ -44,7 +44,7 @@ const UI = {
     const bar = this.el('div', 'buy-bar' + (extraCls ? ' ' + extraCls : ''));
     bar.appendChild(this.el('span', 'buy-label', label));
     for (const amt of [1, 10, 'max']) {
-      const b = this.el('button', 'buy-amt' + (this[prop] === amt ? ' active' : ''), amt === 'max' ? 'Máx' : '×' + amt);
+      const b = this.el('button', 'buy-amt' + (this[prop] === amt ? ' active' : ''), amt === 'max' ? L('Máx', 'Max') : '×' + amt);
       b.setAttribute('aria-pressed', this[prop] === amt ? 'true' : 'false');
       b.setAttribute('aria-label', ariaLabel(amt));
       b.onclick = () => { this[prop] = amt; this.dirty[dirtyKey] = true; this.renderActive(); };
@@ -132,9 +132,9 @@ const UI = {
     if (!o.more) return head;
     const more = this.el('div', 'tab-more hidden', o.more);
     const btn = this.el('button', 'tab-help', '?');
-    btn.setAttribute('aria-label', 'Como funciona');
+    btn.setAttribute('aria-label', L('Como funciona', 'How it works'));
     btn.setAttribute('aria-expanded', 'false');
-    btn.title = 'Como funciona';
+    btn.title = L('Como funciona', 'How it works');
     btn.onclick = () => btn.setAttribute('aria-expanded', String(!more.classList.toggle('hidden')));
     head.querySelector('h2').appendChild(btn);
     c.appendChild(more);

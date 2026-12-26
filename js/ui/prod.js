@@ -13,9 +13,9 @@ Object.assign(UI, {
 
   renderProd(c) {
     this.tabHeader(c, {
-      title: 'Produção', line: 'Quem junta ouro por você, mesmo com o jogo fechado.',
-      more: `A cada <b>${GEN_MILESTONE}</b> unidades do mesmo gerador, a produção dele dobra. As melhorias aparecem no fim da lista.`,
-      side: this.buyAmountBar('Comprar:', 'buyAmount', 'prod', amt => amt === 'max' ? 'Comprar o máximo possível' : `Comprar ${amt} por vez`),
+      title: L('Produção', 'Production'), line: L('Quem junta ouro por você, mesmo com o jogo fechado.', 'Those who gather gold for you, even with the game closed.'),
+      more: L(`A cada <b>${GEN_MILESTONE}</b> unidades do mesmo gerador, a produção dele dobra. As melhorias aparecem no fim da lista.`, `Every <b>${GEN_MILESTONE}</b> units of the same generator, its production doubles. Upgrades appear at the end of the list.`),
+      side: this.buyAmountBar(L('Comprar:', 'Buy:'), 'buyAmount', 'prod', amt => amt === 'max' ? L('Comprar o máximo possível', 'Buy as many as possible') : L(`Comprar ${amt} por vez`, `Buy ${amt} at a time`)),
     });
 
     // geradores
@@ -51,14 +51,15 @@ Object.assign(UI, {
       this.R.gens.push({ id: g.id, btn, prodEl, ownedEl: info.querySelector('.gen-owned') });
     }
     if (!this.R.gens.length) {
-      list.appendChild(this.el('div', 'empty-hint', 'Toque na moeda para juntar seus primeiros 15 de ouro.'));
+      list.appendChild(this.el('div', 'empty-hint', L('Toque na moeda para juntar seus primeiros 15 de ouro.', 'Tap the coin to gather your first 15 gold.')));
     }
     // silhueta do próximo gerador: mostra que há mais por vir, e quanto falta
     const next = this.R.gens.length && GENERATORS.find(g => !Game.genVisible(g) && !(g.reqPrestige > S.prestiges));
     if (next) {
       list.appendChild(this.el('div', 'gen-row gen-next',
-        `<span class="gen-icon">🔒</span><div class="gen-info"><div class="gen-name">???</div>
-         <div class="gen-next-hint">Aparece quando você juntar ${fmt(next.baseCost * 0.4)} de ouro</div></div>`));
+        L(`<span class="gen-icon">🔒</span><div class="gen-info"><div class="gen-name">???</div>
+         <div class="gen-next-hint">Aparece quando você juntar ${fmt(next.baseCost * 0.4)} de ouro</div></div>`, `<span class="gen-icon">🔒</span><div class="gen-info"><div class="gen-name">???</div>
+<div class="gen-next-hint">Appears once you gather ${fmt(next.baseCost * 0.4)} gold</div></div>`)));
     }
     c.appendChild(list);
 
@@ -66,11 +67,11 @@ Object.assign(UI, {
     const ups = Game.visibleUpgrades();
     this.R.ups = [];
     if (ups.length) {
-      c.appendChild(this.el('h3', 'section-title', 'Melhorias'));
+      c.appendChild(this.el('h3', 'section-title', L('Melhorias', 'Upgrades')));
       const grid = this.el('div', 'up-grid');
       for (const u of ups) {
         const b = this.el('button', 'up-card');
-        b.innerHTML = `${this.iconImgHtml(`img/upgrades/${u.id}.jpg`, u.icon, 'up-icon')}<div class="up-name">${u.name}</div><div class="up-desc">${u.desc}</div><div class="up-cost">${fmt(u.cost)} ouro</div>`;
+        b.innerHTML = L(`${this.iconImgHtml(`img/upgrades/${u.id}.jpg`, u.icon, 'up-icon')}<div class="up-name">${u.name}</div><div class="up-desc">${u.desc}</div><div class="up-cost">${fmt(u.cost)} ouro</div>`, `${this.iconImgHtml(`img/upgrades/${u.id}.jpg`, u.icon, 'up-icon')}<div class="up-name">${u.name}</div><div class="up-desc">${u.desc}</div><div class="up-cost">${fmt(u.cost)} gold</div>`);
         b.onclick = () => { if (Game.buyUpgrade(u.id)) { this.dirty.prod = true; this.renderActive(); } };
         grid.appendChild(b);
         this.R.ups.push({ cost: u.cost, btn: b });
@@ -91,12 +92,12 @@ Object.assign(UI, {
       const sig = this.buyAmount + ':' + n + ':' + cost;
       if (sig !== ref._sig) {
         ref._sig = sig;
-        ref.btn.innerHTML = `Comprar ${this.buyAmount === 'max' ? (n > 0 ? '×' + n : '×0') : '×' + this.buyAmount}<br><span class="btn-cost">${fmt(cost)} ouro</span>`;
+        ref.btn.innerHTML = L(`Comprar ${this.buyAmount === 'max' ? (n > 0 ? '×' + n : '×0') : '×' + this.buyAmount}<br><span class="btn-cost">${fmt(cost)} ouro</span>`, `Buy ${this.buyAmount === 'max' ? (n > 0 ? '×' + n : '×0') : '×' + this.buyAmount}<br><span class="btn-cost">${fmt(cost)} gold</span>`);
       }
       this.setAfford(ref.btn, afford);
       ref.ownedEl.textContent = '×' + (S.gens[ref.id] || 0);
       const g = GENERATORS_BY_ID[ref.id], owned = S.gens[ref.id] || 0, mult = Game.genMult(ref.id) * Game.globalProdMult();
-      ref.prodEl.textContent = owned ? fmtRate(g.prod * owned * mult) : `rende ${fmtRate(g.prod * mult)} cada`;
+      ref.prodEl.textContent = owned ? fmtRate(g.prod * owned * mult) : L(`rende ${fmtRate(g.prod * mult)} cada`, `yields ${fmtRate(g.prod * mult)} each`);
     }
     for (const ref of this.R.ups) {
       this.setAfford(ref.btn, S.gold >= ref.cost);

@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+### 1.4.0: jogo em inglês (2026-12-26)
+
+- **Idioma:** na primeira abertura o jogo pergunta English ou Português; dá para trocar em Ajustes. Todos os textos têm as duas versões.
+- **Números:** em inglês, ponto decimal e sufixos K, M, B, T.
+
 ### 1.3.1: cartas de Mascotes, Pesquisa, Guilda e Conquistas (2026-12-26)
 
 - **Mascotes:** retrato grande; os que faltam aparecem como silhueta, com o que fazer para tê-los. O bônus

@@ -157,7 +157,7 @@ Object.assign(UI, {
   spawnGoldenCoin() {
     if (document.querySelector('.golden-coin')) return;
     const coin = this.el('button', 'golden-coin', '🌟');
-    coin.title = 'Uma moeda dourada! Rápido!';
+    coin.title = L('Uma moeda dourada! Rápido!', 'A golden coin! Quick!');
     const main = document.getElementById('main-panel').getBoundingClientRect();
     let left = main.left + 40 + Math.random() * Math.max(50, main.width - 120);
     let top = main.top + 60 + Math.random() * Math.max(50, main.height - 160);
@@ -172,7 +172,7 @@ Object.assign(UI, {
       const res = Game.clickGolden();
       const o = this.floatOrigin(ev, coin);
       if (res.kind === 'gold') this.floatText(o.x, o.y, '+' + fmt(res.amount), '#ffd700');
-      else this.floatText(o.x, o.y, 'FRENESI ×7!', '#ffd700');
+      else this.floatText(o.x, o.y, L('FRENESI ×7!', 'FRENZY ×7!'), '#ffd700');
       coin.remove();
     };
     document.body.appendChild(coin);
@@ -210,11 +210,11 @@ Object.assign(UI, {
     const b = document.getElementById('event-banner');
     b.className = '';
     this.positionEventBanner(b);
-    b.innerHTML = `<span class="ev-icon">🧙</span> <b>Mercador Errante</b> — "Um pacto, viajante? Pode ser produção, poder... ou algo brilhante." `;
-    const btn = this.el('button', 'merchant-btn', `Aceitar (${fmt(price)} ouro)`);
+    b.innerHTML = L(`<span class="ev-icon">🧙</span> <b>Mercador Errante</b> — "Um pacto, viajante? Pode ser produção, poder... ou algo brilhante." `, `<span class="ev-icon">🧙</span> <b>Wandering Merchant</b> — "A pact, traveler? It can be production, power... or something shiny." `);
+    const btn = this.el('button', 'merchant-btn', L(`Aceitar (${fmt(price)} ouro)`, `Accept (${fmt(price)} gold)`));
     btn.onclick = () => {
       if (Game.acceptMerchant(price)) b.classList.add('hidden');
-      else this.toast('Ouro insuficiente!', '#ff6b5e');
+      else this.toast(L('Ouro insuficiente!', 'Not enough gold!'), '#ff6b5e');
     };
     b.appendChild(btn);
     clearTimeout(this._bannerT);

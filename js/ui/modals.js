@@ -16,7 +16,7 @@ Object.assign(UI, {
     box.tabIndex = -1;
     if (closable) {
       const x = this.el('button', 'modal-close', '✕');
-      x.setAttribute('aria-label', 'Fechar');
+      x.setAttribute('aria-label', L('Fechar', 'Close'));
       x.onclick = () => this.closeModal();
       box.appendChild(x);
     }
@@ -61,9 +61,9 @@ Object.assign(UI, {
   confirmModal(html, onYes) {
     const box = this.showModal(`<div class="modal-text">${html}</div>`, true);
     const row = this.el('div', 'modal-row');
-    const yes = this.el('button', 'cfg-btn danger', 'Confirmar');
+    const yes = this.el('button', 'cfg-btn danger', L('Confirmar', 'Confirm'));
     yes.onclick = () => { this.closeModal(); onYes(); };
-    const no = this.el('button', 'cfg-btn', 'Cancelar');
+    const no = this.el('button', 'cfg-btn', L('Cancelar', 'Cancel'));
     no.onclick = () => this.closeModal();
     row.appendChild(yes); row.appendChild(no);
     box.appendChild(row);
@@ -93,14 +93,21 @@ Object.assign(UI, {
       </div>`;
     }).join('');
 
-    const box = this.showModal(`<h3>📖 Códex de ${ADVISOR.name}</h3>
+    const box = this.showModal(L(`<h3>📖 Códex de ${ADVISOR.name}</h3>
       <div class="modal-text">Releia as histórias já vividas nesta jornada.</div>
       <div class="codex-list">${rows}</div>
       <h3 class="codex-sec">🗂️ Completude <span class="bag-count">${Math.round(comp.pct * 100)}%</span></h3>
       <div class="codex-cats">${compRows}</div>
       <h3 class="codex-sec">🏺 Descobertas <span class="bag-count">${found.length}/${LORE_ITEMS.length}</span></h3>
-      <div class="codex-list">${loreRows || '<div class="modal-text"><i>Nada descoberto ainda. O mundo guarda segredos para quem explora...</i></div>'}</div>
-      ${missing > 0 && found.length > 0 ? `<div class="modal-text codex-missing"><i>${missing} fragmento(s) ainda perdidos por aí.</i></div>` : ''}`, true);
+      <div class="codex-list">${loreRows || L('<div class="modal-text"><i>Nada descoberto ainda. O mundo guarda segredos para quem explora...</i></div>', '<div class="modal-text"><i>Nothing discovered yet. The world keeps secrets for those who explore...</i></div>')}</div>
+      ${missing > 0 && found.length > 0 ? L(`<div class="modal-text codex-missing"><i>${missing} fragmento(s) ainda perdidos por aí.</i></div>`, `<div class="modal-text codex-missing"><i>${missing} fragment(s) still lost out there.</i></div>`) : ''}`, `<h3>📖 ${ADVISOR.name}'s Codex</h3>
+<div class="modal-text">Reread the stories already lived on this journey.</div>
+<div class="codex-list">${rows}</div>
+<h3 class="codex-sec">🗂️ Completion <span class="bag-count">${Math.round(comp.pct * 100)}%</span></h3>
+<div class="codex-cats">${compRows}</div>
+<h3 class="codex-sec">🏺 Discoveries <span class="bag-count">${found.length}/${LORE_ITEMS.length}</span></h3>
+<div class="codex-list">${loreRows || L('<div class="modal-text"><i>Nada descoberto ainda. O mundo guarda segredos para quem explora...</i></div>', '<div class="modal-text"><i>Nothing discovered yet. The world keeps secrets for those who explore...</i></div>')}</div>
+${missing > 0 && found.length > 0 ? L(`<div class="modal-text codex-missing"><i>${missing} fragmento(s) ainda perdidos por aí.</i></div>`, `<div class="modal-text codex-missing"><i>${missing} fragment(s) still lost out there.</i></div>`) : ''}`), true);
 
     box.querySelectorAll('.codex-entry[data-key]').forEach(btn => {
       btn.onclick = () => this.showLoreModal(btn.dataset.key);
@@ -108,7 +115,7 @@ Object.assign(UI, {
     box.querySelectorAll('.codex-entry[data-lore]').forEach(btn => {
       btn.onclick = () => {
         const l = LORE_ITEMS.find(x => x.id === btn.dataset.lore);
-        this.showScene({ kicker: l.kind, title: l.title, lines: [l.text], icon: l.icon, cta: 'Voltar', onCta: () => this.showCodex() });
+        this.showScene({ kicker: l.kind, title: l.title, lines: [l.text], icon: l.icon, cta: L('Voltar', 'Back'), onCta: () => this.showCodex() });
       };
     });
   },

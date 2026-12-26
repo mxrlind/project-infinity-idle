@@ -44,8 +44,8 @@ Object.assign(Game, {
       def = pool[Math.floor(Math.random() * pool.length)];
     }
     S.relics.owned[def.id] = true;
-    UI.log(`${def.icon} <b>Relíquia encontrada: ${def.name}!</b> ${def.desc}`);
-    UI.toast(`${def.icon} Relíquia: ${def.name}!`, '#e8a33d', true);
+    UI.log(L(`${def.icon} <b>Relíquia encontrada: ${def.name}!</b> ${def.desc}`, `${def.icon} <b>Relic found: ${def.name}!</b> ${def.desc}`));
+    UI.toast(L(`${def.icon} Relíquia: ${def.name}!`, `${def.icon} Relic: ${def.name}!`), '#e8a33d', true);
     UI.legendaryFlash('#e8a33d', true);
     Sound.play('drop');
     UI.dirty.heroes = true;

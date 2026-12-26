@@ -68,8 +68,8 @@ Object.assign(Game, {
     S.daily.goals = this.rollDailyGoals(hoje);
     S.daily.bonusClaimed = false;
     if (!primeiraVez) {
-      UI.log('🎯 <b>Novas Metas do Dia!</b> Confira o painel à esquerda.');
-      UI.toast('🎯 Metas do Dia renovadas!', '#e8a33d');
+      UI.log(L('🎯 <b>Novas Metas do Dia!</b> Confira o painel à esquerda.', '🎯 <b>New Daily Goals!</b> Check the panel on the left.'));
+      UI.toast(L('🎯 Metas do Dia renovadas!', '🎯 Daily Goals renewed!'), '#e8a33d');
     }
     UI.dirty.left = true;
   },
@@ -82,7 +82,7 @@ Object.assign(Game, {
       if (!def || def.type !== type || g.prog >= g.need) continue;
       g.prog = Math.min(g.need, g.prog + n);
       if (g.prog >= g.need) {
-        UI.toast(`${def.icon} Meta do Dia cumprida! Colete o prêmio.`, '#5fbf6b');
+        UI.toast(L(`${def.icon} Meta do Dia cumprida! Colete o prêmio.`, `${def.icon} Daily Goal complete! Collect your prize.`), '#5fbf6b');
         Sound.play('achievement');
       }
       UI.dirty.left = true;
@@ -116,7 +116,7 @@ Object.assign(Game, {
     const reward = this.dailyReward(g);
     this.gainGold(reward);                 // recompensa é ouro NOVO (não devolução) — ver Game.refundGold
     S.daily.totalDone = (S.daily.totalDone || 0) + 1;
-    UI.log(`${def.icon} <b>Meta do Dia cumprida:</b> ${def.label(g.need)} — <b>+${fmt(reward)}</b> ouro!`);
+    UI.log(L(`${def.icon} <b>Meta do Dia cumprida:</b> ${def.label(g.need)} — <b>+${fmt(reward)}</b> ouro!`, `${def.icon} <b>Daily Goal complete:</b> ${def.label(g.need)} — <b>+${fmt(reward)}</b> gold!`));
     Sound.play('golden');
     UI.dirty.left = true;
     return true;
@@ -135,8 +135,8 @@ Object.assign(Game, {
     }
     const reward = this.dailyBonusReward();
     this.gainGold(reward);
-    UI.log(`🎯 <b>Todas as Metas do Dia cumpridas!</b> Bônus de <b>+${fmt(reward)}</b> ouro · sequência de <b>${S.daily.streak}</b> dia${S.daily.streak > 1 ? 's' : ''} (×${dec(this.dailyStreakMult(), 1)} nas recompensas).`);
-    UI.toast(`🎯 Sequência: ${S.daily.streak} dias!`, '#e8a33d', true);
+    UI.log(L(`🎯 <b>Todas as Metas do Dia cumpridas!</b> Bônus de <b>+${fmt(reward)}</b> ouro · sequência de <b>${S.daily.streak}</b> dia${S.daily.streak > 1 ? 's' : ''} (×${dec(this.dailyStreakMult(), 1)} nas recompensas).`, `🎯 <b>All Daily Goals complete!</b> Bonus of <b>+${fmt(reward)}</b> gold · streak of <b>${S.daily.streak}</b> day${S.daily.streak > 1 ? 's' : ''} (×${dec(this.dailyStreakMult(), 1)} on rewards).`));
+    UI.toast(L(`🎯 Sequência: ${S.daily.streak} dias!`, `🎯 Streak: ${S.daily.streak} days!`), '#e8a33d', true);
     UI.legendaryFlash('#e8a33d', true);
     Sound.play('prestige');
     UI.dirty.left = true;

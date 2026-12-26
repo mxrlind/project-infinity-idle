@@ -24,8 +24,7 @@ jogadores. Nenhum sistema novo é necessário.
   no plano grátis (31/12 às 21h de Brasília), ou no dia da cobrança no plano pago.
 - **Progresso só no aparelho:** limpar o navegador apaga tudo. Há exportação e lembrete quinzenal;
   salvar na nuvem exigiria servidor.
-- **Inglês:** o público de idle games é grande fora do Brasil. Os textos estão espalhados no código,
-  então traduzir é um projeto próprio.
+- **Inglês:** feito na 1.4.0 (escolha na primeira abertura e em Ajustes). Falta um nativo ou um testador de fora conferir o texto.
 - **Monetização:** `js/monetization.js` não está ligado e não deve ir para produção como está.
 
 ## 3. Está padronizado?

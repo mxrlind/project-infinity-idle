@@ -45,7 +45,7 @@ Object.assign(Game, {
     const def = this.researchDef(id);
     this.pay(this.researchCost(def));
     S.research.queue.push({ id, left: def.time });
-    UI.log(`${def.icon} Pesquisa iniciada: <b>${def.name}</b> (${fmtTime(def.time)})`);
+    UI.log(L(`${def.icon} Pesquisa iniciada: <b>${def.name}</b> (${fmtTime(def.time)})`, `${def.icon} Research started: <b>${def.name}</b> (${fmtTime(def.time)})`));
     Sound.play('upgrade');
     UI.dirty.research = true;
     return true;
@@ -62,7 +62,7 @@ Object.assign(Game, {
       else S.res[k] += back;
     }
     S.research.queue.splice(index, 1);
-    UI.log(`${def.icon} Pesquisa <b>${def.name}</b> cancelada (50% reembolsado).`);
+    UI.log(L(`${def.icon} Pesquisa <b>${def.name}</b> cancelada (50% reembolsado).`, `${def.icon} Research <b>${def.name}</b> cancelled (50% refunded).`));
     UI.dirty.research = true;
     return true;
   },
@@ -72,8 +72,8 @@ Object.assign(Game, {
   completeResearch(id) {
     const def = this.researchDef(id);
     S.research.done[id] = true;
-    UI.log(`${def.icon} <b>Pesquisa concluída: ${def.name}!</b> ${def.desc}.`);
-    UI.toast(`${def.icon} ${def.name} concluída!`, '#5fbf6b', true);
+    UI.log(L(`${def.icon} <b>Pesquisa concluída: ${def.name}!</b> ${def.desc}.`, `${def.icon} <b>Research complete: ${def.name}!</b> ${def.desc}.`));
+    UI.toast(L(`${def.icon} ${def.name} concluída!`, `${def.icon} ${def.name} complete!`), '#5fbf6b', true);
     Sound.play('research');
     this.missionEvent('research', 1);
     if (def.unlock === 'coruja') this.grantPet('coruja');

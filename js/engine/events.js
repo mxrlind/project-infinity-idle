@@ -34,7 +34,7 @@ Object.assign(Game, {
         const iron = 20 + Math.ceil(S.combat.maxWave);
         S.res.pedra += stone;
         S.res.ferro += iron;
-        UI.showEventBanner(ev, `+${fmt(stone)} pedra, +${fmt(iron)} ferro!`);
+        UI.showEventBanner(ev, L(`+${fmt(stone)} pedra, +${fmt(iron)} ferro!`, `+${fmt(stone)} stone, +${fmt(iron)} iron!`));
         break;
       }
       case 'buff': {
@@ -56,7 +56,7 @@ Object.assign(Game, {
         break;
       }
     }
-    UI.log(`${ev.icon} <b>Evento:</b> ${ev.desc}`);
+    UI.log(L(`${ev.icon} <b>Evento:</b> ${ev.desc}`, `${ev.icon} <b>Event:</b> ${ev.desc}`));
   },
 
   acceptMerchant(price) {
@@ -64,14 +64,14 @@ Object.assign(Game, {
     S.gold -= price;
     const roll = Math.random();
     if (roll < 0.45) {
-      this.addBuff('pactoProd', 'Pacto do Mercador', '🧙', 240, { prod: 3 });
-      UI.log('🧙 O pacto foi selado: <b>produção ×3 por 4 minutos</b>!');
+      this.addBuff('pactoProd', L('Pacto do Mercador', 'Merchant\'s Pact'), '🧙', 240, { prod: 3 });
+      UI.log(L('🧙 O pacto foi selado: <b>produção ×3 por 4 minutos</b>!', '🧙 The pact is sealed: <b>production ×3 for 4 minutes</b>!'));
     } else if (roll < 0.8) {
-      this.addBuff('pactoDps', 'Lâmina do Mercador', '🧙', 240, { dps: 4 });
-      UI.log('🧙 O pacto foi selado: <b>dano ×4 por 4 minutos</b>!');
+      this.addBuff('pactoDps', L('Lâmina do Mercador', 'Merchant\'s Blade'), '🧙', 240, { dps: 4 });
+      UI.log(L('🧙 O pacto foi selado: <b>dano ×4 por 4 minutos</b>!', '🧙 The pact is sealed: <b>damage ×4 for 4 minutes</b>!'));
     } else {
       this.awardGear();
-      UI.log('🧙 O mercador entregou um <b>equipamento misterioso</b>!');
+      UI.log(L('🧙 O mercador entregou um <b>equipamento misterioso</b>!', '🧙 The merchant delivered a <b>mysterious item</b>!'));
     }
     Sound.play('upgrade');
     return true;
@@ -84,11 +84,11 @@ Object.assign(Game, {
     if (roll < 0.5) {
       const gain = Math.max(this.clickPower() * 150, this.goldPerSec() * 90);
       this.gainGold(gain);
-      UI.log(`🌟 Moeda dourada! <b>+${fmt(gain)}</b> ouro instantâneo!`);
+      UI.log(L(`🌟 Moeda dourada! <b>+${fmt(gain)}</b> ouro instantâneo!`, `🌟 Golden coin! <b>+${fmt(gain)}</b> instant gold!`));
       return { kind: 'gold', amount: gain };
     } else {
-      this.addBuff('frenesi', 'Frenesi Dourado', '🌟', 30, { prod: 7 });
-      UI.log('🌟 Moeda dourada! <b>FRENESI: produção ×7 por 30s!</b>');
+      this.addBuff('frenesi', L('Frenesi Dourado', 'Golden Frenzy'), '🌟', 30, { prod: 7 });
+      UI.log(L('🌟 Moeda dourada! <b>FRENESI: produção ×7 por 30s!</b>', '🌟 Golden coin! <b>FRENZY: production ×7 for 30s!</b>'));
       return { kind: 'frenzy' };
     }
   },

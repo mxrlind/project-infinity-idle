@@ -9,10 +9,10 @@ Object.assign(UI, {
     const b = document.getElementById('event-banner');
     b.className = 'boss-banner';
     this.positionEventBanner(b);
-    const secretPrefix = secret ? '🌑 <b>Chefe Secreto do Eclipse!</b> — ' : '';
+    const secretPrefix = secret ? L('🌑 <b>Chefe Secreto do Eclipse!</b> — ', '🌑 <b>Secret Eclipse Boss!</b> — ') : '';
     b.innerHTML = mech
       ? `${secretPrefix}${this.iconImgHtml(`img/bosses/${mech.id}.jpg`, mech.icon, 'ev-icon')} <b>${mech.name}</b> — ${mech.desc}`
-      : `${secretPrefix}o vazio trouxe um inimigo inesperado.`;
+      : `${secretPrefix}${L('o vazio trouxe um inimigo inesperado.', 'the void brought an unexpected enemy.')}`;
     clearTimeout(this._bannerT);
     this._bannerT = setTimeout(() => b.classList.add('hidden'), 7000);
     Sound.play('event');

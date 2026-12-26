@@ -7,35 +7,35 @@
 
 // As abas ficam em 5 grupos, para o menu nunca mostrar mais de 4 opções por vez.
 const TAB_GROUPS = [
-  { id: 'reino',    name: 'Reino',    icon: 'base' },
-  { id: 'batalha',  name: 'Batalha',  icon: 'heroes' },
-  { id: 'saber',    name: 'Saber',    icon: 'talents' },
-  { id: 'renascer', name: 'Renascer', icon: 'prestige' },
-  { id: 'mais',     name: 'Mais',     icon: 'config' },
+  { id: 'reino',    name: L('Reino', 'Realm'),    icon: 'base' },
+  { id: 'batalha',  name: L('Batalha', 'Battle'),  icon: 'heroes' },
+  { id: 'saber',    name: L('Saber', 'Lore'),    icon: 'talents' },
+  { id: 'renascer', name: L('Renascer', 'Rebirth'), icon: 'prestige' },
+  { id: 'mais',     name: L('Mais', 'More'),     icon: 'config' },
 ];
 
 const TABS = [
-  { id: 'prod', group: 'reino', name: 'Produção', unlocked: () => true, render: 'renderProd', update: 'updateProd' },
-  { id: 'heroes', group: 'batalha', name: 'Heróis', unlocked: () => S.unlocked.heroes, render: 'renderHeroes', update: 'updateHeroes',
+  { id: 'prod', group: 'reino', name: L('Produção', 'Production'), unlocked: () => true, render: 'renderProd', update: 'updateProd' },
+  { id: 'heroes', group: 'batalha', name: L('Heróis', 'Heroes'), unlocked: () => S.unlocked.heroes, render: 'renderHeroes', update: 'updateHeroes',
     alert: () => Game.expCandidates().length > 0 && Game.firstFreeFieldSlot() !== null },
-  { id: 'forge', group: 'batalha', name: 'Forja', unlocked: () => S.unlocked.heroes && Game.forgeUnlocked(), render: 'renderForge', update: 'updateForge' },
-  { id: 'pets', group: 'batalha', name: 'Mascotes', unlocked: () => Game.petsUnlocked(), render: 'renderPets', update: 'updatePets' },
-  { id: 'base', group: 'reino', name: 'Base', unlocked: () => S.unlocked.base, render: 'renderBase', update: 'updateBase' },
-  { id: 'talents', group: 'saber', name: 'Talentos', unlocked: () => S.unlocked.talents, render: 'renderTalents', update: 'updateTalents',
+  { id: 'forge', group: 'batalha', name: L('Forja', 'Forge'), unlocked: () => S.unlocked.heroes && Game.forgeUnlocked(), render: 'renderForge', update: 'updateForge' },
+  { id: 'pets', group: 'batalha', name: L('Mascotes', 'Pets'), unlocked: () => Game.petsUnlocked(), render: 'renderPets', update: 'updatePets' },
+  { id: 'base', group: 'reino', name: L('Base', 'Base'), unlocked: () => S.unlocked.base, render: 'renderBase', update: 'updateBase' },
+  { id: 'talents', group: 'saber', name: L('Talentos', 'Talents'), unlocked: () => S.unlocked.talents, render: 'renderTalents', update: 'updateTalents',
     alert: () => TALENTS.some(t => Game.canBuyTalent(t.id)) },
-  { id: 'research', group: 'saber', name: 'Pesquisa', unlocked: () => S.unlocked.talents, render: 'renderResearch', update: 'updateResearch',
+  { id: 'research', group: 'saber', name: L('Pesquisa', 'Research'), unlocked: () => S.unlocked.talents, render: 'renderResearch', update: 'updateResearch',
     alert: () => !S.research.queue.length && RESEARCH.some(r => Game.canStartResearch(r.id)) },
-  { id: 'market', group: 'reino', name: 'Mercado', unlocked: () => Game.marketUnlocked(), render: 'renderMarket', update: 'updateMarket' },
-  { id: 'city', group: 'reino', name: 'Cidade', unlocked: () => Game.npcsUnlocked(), render: 'renderCity', update: 'updateCity',
+  { id: 'market', group: 'reino', name: L('Mercado', 'Market'), unlocked: () => Game.marketUnlocked(), render: 'renderMarket', update: 'updateMarket' },
+  { id: 'city', group: 'reino', name: L('Cidade', 'City'), unlocked: () => Game.npcsUnlocked(), render: 'renderCity', update: 'updateCity',
     alert: () => NPCS.some(n => Game.npcWaiting(n.id)) },
-  { id: 'guild', group: 'batalha', name: 'Guilda', unlocked: () => Game.guildUnlocked(), render: 'renderGuild', update: 'updateGuild',
+  { id: 'guild', group: 'batalha', name: L('Guilda', 'Guild'), unlocked: () => Game.guildUnlocked(), render: 'renderGuild', update: 'updateGuild',
     alert: () => !S.guild.banner || S.guild.exps.some(e => Game.expDone(e)) },
-  { id: 'prestige', group: 'renascer', name: 'Prestígio', unlocked: () => S.unlocked.prestige, render: 'renderPrestige', refresh: true,
+  { id: 'prestige', group: 'renascer', name: L('Prestígio', 'Prestige'), unlocked: () => S.unlocked.prestige, render: 'renderPrestige', refresh: true,
     alert: () => Game.essenceGain() >= Math.max(1, S.essence) },
-  { id: 'worldtree', group: 'renascer', name: 'Árvore do Mundo', unlocked: () => Game.worldTreeUnlocked(), render: 'renderWorldTree', refresh: true,
+  { id: 'worldtree', group: 'renascer', name: L('Árvore do Mundo', 'World Tree'), unlocked: () => Game.worldTreeUnlocked(), render: 'renderWorldTree', refresh: true,
     alert: () => Game.canGrowWorldTree() },
-  { id: 'ach', group: 'mais', name: 'Conquistas', unlocked: () => true, render: 'renderAch' },
-  { id: 'config', group: 'mais', name: 'Ajustes', unlocked: () => true, render: 'renderConfig' },
+  { id: 'ach', group: 'mais', name: L('Conquistas', 'Achievements'), unlocked: () => true, render: 'renderAch' },
+  { id: 'config', group: 'mais', name: L('Ajustes', 'Settings'), unlocked: () => true, render: 'renderConfig' },
 ];
 const TABS_BY_ID = byId(TABS);
 for (const t of TABS) UI.dirty[t.id] = true;
@@ -65,12 +65,12 @@ Object.assign(UI, {
       if (open.length) {
         b.dataset.group = g.id;
         b.setAttribute('aria-current', g.id === current ? 'true' : 'false');
-        b.insertAdjacentHTML('beforeend', '<span class="tab-dot hidden" role="img" aria-label="há algo para fazer aqui"></span>');
+        b.insertAdjacentHTML('beforeend', `<span class="tab-dot hidden" role="img" aria-label="${L('há algo para fazer aqui', 'something to do here')}"></span>`);
         b.onclick = () => this.openTab(open.some(t => t.id === this._groupTab[g.id]) ? this._groupTab[g.id] : open[0].id);
       } else {
-        b.setAttribute('aria-label', 'Bloqueado: continue jogando para desbloquear');
+        b.setAttribute('aria-label', L('Bloqueado: continue jogando para desbloquear', 'Locked: keep playing to unlock'));
         b.setAttribute('aria-disabled', 'true');
-        b.title = 'Continue crescendo para desbloquear';
+        b.title = L('Continue crescendo para desbloquear', 'Keep growing to unlock');
       }
       groups.appendChild(b);
     }
@@ -81,7 +81,7 @@ Object.assign(UI, {
       const b = this.el('button', 'tab-btn' + (active ? ' active' : ''), t.name);
       b.dataset.tab = t.id;
       b.setAttribute('aria-current', active ? 'page' : 'false');
-      if (t.alert) b.insertAdjacentHTML('beforeend', '<span class="tab-dot hidden" role="img" aria-label="há algo para fazer aqui"></span>');
+      if (t.alert) b.insertAdjacentHTML('beforeend', `<span class="tab-dot hidden" role="img" aria-label="${L('há algo para fazer aqui', 'something to do here')}"></span>`);
       b.onclick = () => this.openTab(t.id);
       nav.appendChild(b);
     }

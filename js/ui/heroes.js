@@ -10,7 +10,7 @@ Object.assign(UI, {
     this.R.heroesVisible = HEROES.filter(d => Game.heroVisible(d)).length;
     // sem ninguém contratado, a única coisa a fazer é contratar
     if (!Object.keys(S.heroes).length) {
-      this.renderRecruit(c, HEROES.filter(d => Game.heroVisible(d)), 'Contrate seu primeiro herói');
+      this.renderRecruit(c, HEROES.filter(d => Game.heroVisible(d)), L('Contrate seu primeiro herói', 'Hire your first hero'));
       return;
     }
     this.renderFieldGrid(c);
@@ -25,7 +25,7 @@ Object.assign(UI, {
   },
 
   renderArena(c) {
-    const a = this.el('section', 'arena', `
+    const a = this.el('section', 'arena', L(`
       <div class="arena-who"><div class="arena-horde"></div><div class="arena-name"></div><div class="arena-note"></div></div>
       <button class="enemy-box" aria-label="Atacar o inimigo"><img class="enemy-img" alt="" draggable="false"></button>
       <dl class="arena-stats">
@@ -35,16 +35,26 @@ Object.assign(UI, {
       </dl>
       <div class="hp-bar"><div class="hp-fill"></div><span class="hp-text"></span></div>
       <div class="horde-track" aria-hidden="true">${'<i></i>'.repeat(9)}<i class="ht-boss">💀</i></div>
-      <div class="arena-boss"></div>`);
+      <div class="arena-boss"></div>`, `
+<div class="arena-who"><div class="arena-horde"></div><div class="arena-name"></div><div class="arena-note"></div></div>
+<button class="enemy-box" aria-label="Attack the enemy"><img class="enemy-img" alt="" draggable="false"></button>
+<dl class="arena-stats">
+<div><dt>Team damage</dt><dd class="as-dps"></dd></div>
+<div><dt class="as-time-label"></dt><dd class="as-time"></dd></div>
+<div><dt>Reward</dt><dd class="as-gold"></dd></div>
+</dl>
+<div class="hp-bar"><div class="hp-fill"></div><span class="hp-text"></span></div>
+<div class="horde-track" aria-hidden="true">${'<i></i>'.repeat(9)}<i class="ht-boss">💀</i></div>
+<div class="arena-boss"></div>`));
     const q = (sel) => a.querySelector(sel), enemy = q('.enemy-box');
-    enemy.title = 'Toque para atacar';
+    enemy.title = L('Toque para atacar', 'Tap to attack');
     enemy.onclick = (ev) => {
       const r = Game.clickAttack();
       Sound.play('click');
       const o = this.floatOrigin(ev, enemy);
       // Crítico e ataque duplo merecem um número próprio (são o evento raro); o dano comum acumula,
       // pelo mesmo motivo do clique na moeda.
-      if (r.crit) this.floatText(o.x, o.y, '★ CRÍTICO! -' + fmt(r.dmg), '#ffd700');
+      if (r.crit) this.floatText(o.x, o.y, L('★ CRÍTICO! -', '★ CRITICAL! -') + fmt(r.dmg), '#ffd700');
       else if (r.dbl) this.floatText(o.x, o.y, '⚔️×2 -' + fmt(r.dmg), '#ff9d5e');
       else this.floatAccum('atk', o.x, o.y, r.dmg, '#ff6b5e', (v) => '-' + fmt(v));
       this.shakeEnemy();
@@ -58,9 +68,9 @@ Object.assign(UI, {
   // vagas do campo (só heróis aqui lutam)
   renderFieldGrid(c) {
     const n = Game.fieldHeroes().length;
-    const head = this.el('div', 'field-head', `<h2>Seu time <span class="bag-count">${n}/${Game.fieldSlots()}</span></h2>`);
-    head.appendChild(this.buyAmountBar('Níveis:', 'buyAmount', 'heroes',
-      amt => amt === 'max' ? 'Subir o máximo de níveis possível' : `Subir ${amt} ${amt > 1 ? 'níveis' : 'nível'} por vez`));
+    const head = this.el('div', 'field-head', L(`<h2>Seu time <span class="bag-count">${n}/${Game.fieldSlots()}</span></h2>`, `<h2>Your team <span class="bag-count">${n}/${Game.fieldSlots()}</span></h2>`));
+    head.appendChild(this.buyAmountBar(L('Níveis:', 'Levels:'), 'buyAmount', 'heroes',
+      amt => amt === 'max' ? L('Subir o máximo de níveis possível', 'Gain as many levels as possible') : L(`Subir ${amt} ${amt > 1 ? L('níveis', 'levels') : L('nível', 'level')} por vez`, `Gain ${amt} ${amt > 1 ? L('níveis', 'levels') : L('nível', 'level')} at a time`)));
     c.appendChild(head);
     const grid = this.el('div', 'field-grid');
     const bySlot = {};
@@ -73,7 +83,7 @@ Object.assign(UI, {
         slot.classList.add('filled');
         slot.appendChild(this.heroMini(occ));
       } else {
-        const b = this.el('button', 'fs-empty', '<b>+</b><span>Vaga livre</span>');
+        const b = this.el('button', 'fs-empty', L('<b>+</b><span>Vaga livre</span>', '<b>+</b><span>Free slot</span>'));
         // sem herói escolhido, a vaga leva para onde se escolhe um
         b.onclick = () => {
           const picked = this._selected && this._selected.type === 'hero';
@@ -97,7 +107,7 @@ Object.assign(UI, {
     if (sel.type === 'card') {
       const item = Game.findForgeItem(sel.id);
       if (!item) return;
-      this.R.fieldGrid.before(this.el('div', 'pick-hint', `${this.gearIconHtml(item)} <span>Toque no herói que vai receber: <b>${RARITIES[item.rarity].name}, +${Math.round(item.mult * 100)}% de dano</b></span>`));
+      this.R.fieldGrid.before(this.el('div', 'pick-hint', L(`${this.gearIconHtml(item)} <span>Toque no herói que vai receber: <b>${RARITIES[item.rarity].name}, +${Math.round(item.mult * 100)}% de dano</b></span>`, `${this.gearIconHtml(item)} <span>Tap the hero who gets it: <b>${RARITIES[item.rarity].name}, +${Math.round(item.mult * 100)}% damage</b></span>`)));
       return;
     }
     const id = sel.id, h = S.heroes[id];
@@ -105,22 +115,27 @@ Object.assign(UI, {
     const def = HEROES_BY_ID[id], cd = HERO_CLASSES[def.class], role = Game.heroRole(id), arch = Game.heroArchetype(id);
     const inField = h.fieldSlot !== null && h.fieldSlot !== undefined;
     const list = (perks) => `<ul>${perks.map(p => `<li>${p}</li>`).join('')}</ul>`;
-    const box = this.el('section', 'hero-detail', `
+    const box = this.el('section', 'hero-detail', L(`
       <header><h3>${def.name}</h3><span class="hero-title">${def.title}</span>${role && role.name === cd.name ? '' : `<span style="color:${cd.color}">${cd.icon} ${cd.name}</span>`}</header>
       ${role ? `<div class="hd-col"><h4 style="color:${role.color}">${role.icon} ${role.name}</h4><p>${role.tagline}</p>${list(role.perks)}</div>` : ''}
       ${arch ? `<div class="hd-col"><h4>${arch.icon} ${arch.name}</h4>
-        <p>${Game.heroMatched(id) ? '<b class="sec-ok">Arma ideal equipada.</b> Bônus ativos:' : `Com ${WEAPON_TYPES_BY_ID[arch.weapon].icon} <b>${WEAPON_TYPES_BY_ID[arch.weapon].name}</b>, ganha:`}</p>${list(arch.perks)}</div>` : ''}
-      <div class="hd-col hd-gear"><h4>Equipamento</h4></div>`);
+        <p>${Game.heroMatched(id) ? L('<b class="sec-ok">Arma ideal equipada.</b> Bônus ativos:', '<b class="sec-ok">Ideal weapon equipped.</b> Active bonuses:') : L(`Com ${WEAPON_TYPES_BY_ID[arch.weapon].icon} <b>${WEAPON_TYPES_BY_ID[arch.weapon].name}</b>, ganha:`, `With ${WEAPON_TYPES_BY_ID[arch.weapon].icon} <b>${WEAPON_TYPES_BY_ID[arch.weapon].name}</b>, gains:`)}</p>${list(arch.perks)}</div>` : ''}
+      <div class="hd-col hd-gear"><h4>Equipamento</h4></div>`, `
+<header><h3>${def.name}</h3><span class="hero-title">${def.title}</span>${role && role.name === cd.name ? '' : `<span style="color:${cd.color}">${cd.icon} ${cd.name}</span>`}</header>
+${role ? `<div class="hd-col"><h4 style="color:${role.color}">${role.icon} ${role.name}</h4><p>${role.tagline}</p>${list(role.perks)}</div>` : ''}
+${arch ? `<div class="hd-col"><h4>${arch.icon} ${arch.name}</h4>
+        <p>${Game.heroMatched(id) ? L('<b class="sec-ok">Arma ideal equipada.</b> Bônus ativos:', '<b class="sec-ok">Ideal weapon equipped.</b> Active bonuses:') : L(`Com ${WEAPON_TYPES_BY_ID[arch.weapon].icon} <b>${WEAPON_TYPES_BY_ID[arch.weapon].name}</b>, ganha:`, `With ${WEAPON_TYPES_BY_ID[arch.weapon].icon} <b>${WEAPON_TYPES_BY_ID[arch.weapon].name}</b>, gains:`)}</p>${list(arch.perks)}</div>` : ''}
+<div class="hd-col hd-gear"><h4>Equipment</h4></div>`));
     const gear = box.querySelector('.hd-gear');
     for (const slot of GEAR_SLOTS) {
       const item = h.gear[slot.id];
       const row = this.el('div', 'hd-item', item
         ? `<span style="color:${RARITIES[item.rarity].color}">${this.gearIconHtml(item)} <b>${RARITIES[item.rarity].name} +${Math.round(item.mult * 100)}%</b></span><small>${(item.affixes || []).map(x => this.affixLabel(x)).join('<br>')}</small>`
-        : `<span class="dim">${slot.name}: vazio</span>`);
+        : `<span class="dim">${slot.name}: ${L('vazio', 'empty')}</span>`);
       if (item) {
-        const off = this.el('button', 'cfg-btn', 'Tirar');
+        const off = this.el('button', 'cfg-btn', L('Tirar', 'Remove'));
         off.onclick = () => {
-          if (!Game.unequipItem(id, slot.id)) { this.toast('🎒 Bolsa cheia!', '#ff6b5e'); return; }
+          if (!Game.unequipItem(id, slot.id)) { this.toast(L('🎒 Bolsa cheia!', '🎒 Bag full!'), '#ff6b5e'); return; }
           this.dirty.heroes = true;
           this.renderActive();
         };
@@ -128,8 +143,8 @@ Object.assign(UI, {
       }
       gear.appendChild(row);
     }
-    const foot = this.el('footer', '', `<span>Para trocar de lugar, toque em outro herói.</span>`);
-    const move = this.el('button', 'cfg-btn', inField ? 'Mandar para a reserva' : 'Colocar em campo');
+    const foot = this.el('footer', '', L(`<span>Para trocar de lugar, toque em outro herói.</span>`, `<span>To swap places, tap another hero.</span>`));
+    const move = this.el('button', 'cfg-btn', inField ? L('Mandar para a reserva', 'Send to reserve') : L('Colocar em campo', 'Put on the field'));
     const free = Game.firstFreeFieldSlot();
     move.disabled = !inField && (free === null || Game.heroAway(id));
     move.onclick = () => {
@@ -141,7 +156,7 @@ Object.assign(UI, {
     foot.appendChild(move);
     box.appendChild(foot);
     const x = this.el('button', 'modal-close', '✕');
-    x.setAttribute('aria-label', 'Fechar');
+    x.setAttribute('aria-label', L('Fechar', 'Close'));
     x.onclick = () => this.selectableClicked('hero', id);
     box.appendChild(x);
     c.appendChild(box);
@@ -156,22 +171,22 @@ Object.assign(UI, {
     const canPlace = Game.expCandidates().length > 0 && Game.firstFreeFieldSlot() !== null;
     const body = this.section(c, {
       id: 'heroes.bench',
-      title: 'Reserva',
-      summary: canPlace ? '<b class="sec-strong sec-ok">há vaga</b>'
-        : affordable ? `<b class="sec-strong sec-ok">contratar ${affordable}</b>`
-        : `${bench.length} ${bench.length === 1 ? 'herói' : 'heróis'}`,
+      title: L('Reserva', 'Reserve'),
+      summary: canPlace ? L('<b class="sec-strong sec-ok">há vaga</b>', '<b class="sec-strong sec-ok">slot open</b>')
+        : affordable ? `<b class="sec-strong sec-ok">${L('contratar', 'hire')} ${affordable}</b>`
+        : `${bench.length} ${bench.length === 1 ? L('herói', 'hero') : L('heróis', 'heroes')}`,
       open: canPlace || affordable > 0,
     });
     const grid = this.el('div', 'bench-grid');
     this.attachBenchDrop(grid);
     for (const id of bench) grid.appendChild(this.heroMini(id));
-    if (!bench.length) grid.appendChild(this.el('div', 'empty-hint', 'Todos os heróis contratados estão em campo.'));
+    if (!bench.length) grid.appendChild(this.el('div', 'empty-hint', L('Todos os heróis contratados estão em campo.', 'All hired heroes are on the field.')));
     body.appendChild(grid);
     if (hire.length) this.renderRecruit(body, hire);
   },
 
   // heróis ainda não contratados
-  renderRecruit(body, hire, title = 'Para contratar') {
+  renderRecruit(body, hire, title = L('Para contratar', 'To hire')) {
     body.appendChild(this.el('h3', 'section-title', `${title} <span class="bag-count">${Object.keys(S.heroes).length}/${HEROES.length}</span>`));
     const list = this.el('div', 'hero-list');
     for (const def of hire) {
@@ -183,7 +198,7 @@ Object.assign(UI, {
           ${rd ? `<div class="hero-role"><b style="color:${rd.color}">${rd.icon} ${rd.name}</b> ${rd.tagline}</div>` : ''}
         </div>`);
       row.title = def.story;
-      const btn = this.el('button', 'buy-btn hire-btn', `Contratar<br><span class="btn-cost">${fmt(def.baseCost)} ouro</span>`);
+      const btn = this.el('button', 'buy-btn hire-btn', L(`Contratar<br><span class="btn-cost">${fmt(def.baseCost)} ouro</span>`, `Hire<br><span class="btn-cost">${fmt(def.baseCost)} gold</span>`));
       btn.onclick = () => { if (Game.hireHero(def.id)) { this.dirty.heroes = true; this.renderActive(); } };
       row.appendChild(btn);
       this.R.recruit.push({ id: def.id, btn, cost: def.baseCost });
@@ -202,7 +217,7 @@ Object.assign(UI, {
         <span class="hm-lvl"></span>${cardSel ? `<span class="hm-delta">${this.fmtScore(delta)}</span>` : ''}
         <span class="hm-plate"><b>${def.name}</b>${role ? `<span style="color:${role.color}">${role.icon} ${role.name}</span>` : ''}</span>
       </button>
-      ${Game.heroAway(heroId) ? '<div class="hm-away">🧭 Em expedição</div>' : ''}
+      ${Game.heroAway(heroId) ? L('<div class="hm-away">🧭 Em expedição</div>', '<div class="hm-away">🧭 On expedition</div>') : ''}
       <div class="hm-stats"></div>
       <div class="hm-gear"></div>
       <button class="buy-btn hm-level"></button>`);
@@ -232,11 +247,11 @@ Object.assign(UI, {
         const r = RARITIES[item.rarity];
         chip.style.borderColor = chip.style.color = r.color;
         chip.innerHTML = `${this.gearIconHtml(item)} +${Math.round(item.mult * 100)}%${weapon && matched ? ' ✦' : ''}`;
-        chip.title = `${slot.name} ${r.name}` + (weapon && matched ? ' (arma ideal)' : '');
+        chip.title = `${slot.name} ${r.name}` + (weapon && matched ? L(' (arma ideal)', ' (ideal weapon)') : '');
       } else {
         const wt = weapon && arch ? WEAPON_TYPES_BY_ID[arch.weapon] : null;
         chip.innerHTML = wt ? wt.icon : weapon ? '🗡️' : '📿';
-        chip.title = `${slot.name}: vazio` + (wt ? `. Ideal: ${wt.name}` : '');
+        chip.title = `${slot.name}: ${L('vazio', 'empty')}` + (wt ? `. Ideal: ${wt.name}` : '');
       }
       if (cardItem && cardItem.slot === slot.id) chip.classList.add('droptarget');
       gearEl.appendChild(chip);
@@ -263,13 +278,13 @@ Object.assign(UI, {
     const mech = cb.bossMech ? BOSS_MECHANICS_BY_ID[cb.bossMech] : null;
     const horde = Math.ceil(cb.wave / 10), step = (cb.wave - 1) % 10;
 
-    this.put(R.horde, `Horda ${horde}, onda ${cb.wave}`);
-    this.put(R.name, cb.boss ? (mech ? mech.name : cb.secretBoss ? 'Chefe Secreto' : `Chefe da Horda ${horde}`)
+    this.put(R.horde, L(`Horda ${horde}, onda ${cb.wave}`, `Horde ${horde}, wave ${cb.wave}`));
+    this.put(R.name, cb.boss ? (mech ? mech.name : cb.secretBoss ? L('Chefe Secreto', 'Secret Boss') : L(`Chefe da Horda ${horde}`, `Horde ${horde} Boss`))
       : special ? special.name : ENEMY_NAMES[cb.wave % 8]);
-    this.put(R.note, cb.boss && mech ? (mech.shifting ? `Vulnerável a dano <b>${cb.bossShiftPhys ? 'mágico' : 'físico'}</b> agora` : mech.desc)
+    this.put(R.note, cb.boss && mech ? (mech.shifting ? L(`Vulnerável a dano <b>${cb.bossShiftPhys ? L('mágico', 'magic') : L('físico', 'physical')}</b> agora`, `Vulnerable to <b>${cb.bossShiftPhys ? L('mágico', 'magic') : L('físico', 'physical')}</b> damage now`) : mech.desc)
       : special ? special.desc
-      : cb.bossCooldown > 0 ? `O chefe resistiu. Vença mais <b>${cb.bossCooldown}</b> para tentar de novo.`
-      : cb.maxWave < 12 ? 'Toque no inimigo para ajudar seu time.' : '');
+      : cb.bossCooldown > 0 ? L(`O chefe resistiu. Vença mais <b>${cb.bossCooldown}</b> para tentar de novo.`, `The boss held out. Win <b>${cb.bossCooldown}</b> more to try again.`)
+      : cb.maxWave < 12 ? L('Toque no inimigo para ajudar seu time.', 'Tap the enemy to help your team.') : '');
 
     const file = `img/enemies/${cb.boss ? 'boss' : 'e' + (cb.wave % 8 + 1)}.webp`;
     if (R.file !== file) { R.file = file; R.img.src = file; }
@@ -289,23 +304,23 @@ Object.assign(UI, {
     R.hpText.textContent = fmt(Math.max(0, cb.hp)) + ' / ' + fmt(cb.maxHp);
 
     const dps = Game._teamDpsCache;
-    this.put(R.dps, fmt(dps) + '<small>/s</small>');
-    this.put(R.timeLabel, cb.boss ? 'Tempo restante' : 'Cai em');
-    this.put(R.time, cb.boss ? fmtTime(cb.bossT) : dps <= 0 ? '—' : cb.maxHp / dps < 1 ? 'menos de 1s' : fmtTime(cb.maxHp / dps));
-    this.put(R.gold, fmt(Game.enemyGold(cb.wave, cb.boss)) + '<small> ouro</small>');
+    this.put(R.dps, fmt(dps) + L('<small>/s</small>', '<small>/s</small>'));
+    this.put(R.timeLabel, cb.boss ? L('Tempo restante', 'Time left') : L('Cai em', 'Falls in'));
+    this.put(R.time, cb.boss ? fmtTime(cb.bossT) : dps <= 0 ? '—' : cb.maxHp / dps < 1 ? L('menos de 1s', 'less than 1s') : fmtTime(cb.maxHp / dps));
+    this.put(R.gold, fmt(Game.enemyGold(cb.wave, cb.boss)) + L('<small> ouro</small>', '<small> gold</small>'));
     this.put(R.boss, this.bossLine());
   },
 
   // uma linha sobre o chefe: vou passar? preciso de quê?
   bossLine() {
     const cb = S.combat;
-    if (cb.boss) return 'Derrube o chefe antes de o tempo acabar.';
-    if (!Game.fieldHeroes().length) return 'A luta começa quando houver um herói em campo.';
+    if (cb.boss) return L('Derrube o chefe antes de o tempo acabar.', 'Bring down the boss before time runs out.');
+    if (!Game.fieldHeroes().length) return L('A luta começa quando houver um herói em campo.', 'The fight starts when there\'s a hero on the field.');
     const f = Game.bossForecast(), next = cb.upcomingBossMech ? BOSS_MECHANICS_BY_ID[cb.upcomingBossMech] : null;
     const role = next && next.req && next.req.role ? HERO_ROLES[next.req.role] : null;
-    return `Chefe na onda ${f.wave}${next ? `, <b>${next.name}</b>` : ''}: `
-      + (role ? `leve um <b>${role.name}</b>. ` : next && next.armor ? 'leve dano <b>mágico</b>. ' : '')
-      + (f.need <= 1 ? '<b class="sec-ok">seu dano dá conta</b>' : `<b class="need">precisa de ${fmtMult(Math.max(1.1, f.need))} o dano atual</b>`);
+    return L(`Chefe na onda ${f.wave}${next ? `, <b>${next.name}</b>` : ''}: `, `Boss on wave ${f.wave}${next ? `, <b>${next.name}</b>` : ''}: `)
+      + (role ? L(`leve um <b>${role.name}</b>. `, `bring a <b>${role.name}</b>. `) : next && next.armor ? L('leve dano <b>mágico</b>. ', 'takes <b>magic</b> damage. ') : '')
+      + (f.need <= 1 ? L('<b class="sec-ok">seu dano dá conta</b>', '<b class="sec-ok">your damage is enough</b>') : L(`<b class="need">precisa de ${fmtMult(Math.max(1.1, f.need))} o dano atual</b>`, `<b class="need">needs ${fmtMult(Math.max(1.1, f.need))} your current damage</b>`));
   },
 
   // mini-cards em campo e na reserva: botão de nível, nível e DPS
@@ -315,11 +330,11 @@ Object.assign(UI, {
       if (!h) continue;
       const n = this.buyAmount === 'max' ? Game.heroMaxLevels(ref.id) : this.buyAmount;
       const cost = Game.heroLvlCost(ref.id, Math.max(1, n));
-      this.put(ref.levelBtn, `Subir ${n > 1 ? n + ' níveis' : 'nível'}<br><span class="btn-cost">${fmt(cost)} ouro</span>`);
+      this.put(ref.levelBtn, L(`Subir ${n > 1 ? n + L(' níveis', ' levels') : L('nível', 'level')}<br><span class="btn-cost">${fmt(cost)} ouro</span>`, `Level up ${n > 1 ? n + L(' níveis', ' levels') : L('nível', 'level')}<br><span class="btn-cost">${fmt(cost)} gold</span>`));
       const afford = n > 0 && S.gold >= cost;
       this.setAfford(ref.levelBtn, afford);
-      this.put(ref.lvlEl, `Nv ${h.lvl}`);
-      this.put(ref.statsEl, `<b>${fmt(Game.heroDps(ref.id))}</b> de dano`);
+      this.put(ref.lvlEl, L(`Nv ${h.lvl}`, `Lv ${h.lvl}`));
+      this.put(ref.statsEl, `<b>${fmt(Game.heroDps(ref.id))}</b> ${L('de dano', 'damage')}`);
     }
   },
 });

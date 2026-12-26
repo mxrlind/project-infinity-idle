@@ -2,12 +2,13 @@
 const byId = (list) => Object.fromEntries(list.map(x => [x.id, x]));
 
 // ===== Formatação de números gigantes =====
-// Casas decimais com vírgula. Todo decimal que o jogador lê passa por aqui; toFixed() puro só em CSS.
-const dec = (n, casas) => n.toFixed(casas).replace('.', ',');
+// Casas decimais com vírgula em português, ponto em inglês. Todo decimal que o jogador lê passa por aqui; toFixed() puro só em CSS.
+const dec = (n, casas) => n.toFixed(casas).replace('.', L(',', '.'));
 // Número curto vindo dos dados (0.5, 1.5), sem arredondar.
-const num = (n) => String(n).replace('.', ',');
+const num = (n) => String(n).replace('.', L(',', '.'));
 
-const NUM_SUFFIXES = ['', ' mil', ' Mi', ' Bi', ' Tri', ' Qa', ' Qi', ' Sx', ' Sp', ' Oc', ' No', ' Dc', ' UDc', ' DDc', ' TDc', ' QaDc', ' QiDc'];
+const NUM_SUFFIXES = L(['', ' mil', ' Mi', ' Bi', ' Tri', ' Qa', ' Qi', ' Sx', ' Sp', ' Oc', ' No', ' Dc', ' UDc', ' DDc', ' TDc', ' QaDc', ' QiDc'],
+  ['', 'K', 'M', 'B', 'T', ' Qa', ' Qi', ' Sx', ' Sp', ' Oc', ' No', ' Dc', ' UDc', ' DDc', ' TDc', ' QaDc', ' QiDc']);
 
 function fmt(n) {
   if (!isFinite(n)) return '∞';
@@ -17,14 +18,14 @@ function fmt(n) {
   }
   let tier = Math.floor(Math.log10(n) / 3);
   if (tier >= NUM_SUFFIXES.length) {
-    return n.toExponential(2).replace('+', '').replace('.', ',');
+    return n.toExponential(2).replace('+', '').replace('.', L(',', '.'));
   }
   let scaled = n / Math.pow(10, tier * 3);
   let digits = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
   if (parseFloat(scaled.toFixed(digits)) >= 1000) {
     tier++;
     if (tier >= NUM_SUFFIXES.length) {
-      return n.toExponential(2).replace('+', '').replace('.', ',');
+      return n.toExponential(2).replace('+', '').replace('.', L(',', '.'));
     }
     scaled = n / Math.pow(10, tier * 3);
     digits = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;

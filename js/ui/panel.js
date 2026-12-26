@@ -10,12 +10,12 @@ Object.assign(UI, {
     // recursos visíveis
     const rb = document.getElementById('resources-box');
     const defs = [
-      { k: 'madeira', icon: '🪵', name: 'Madeira' },
-      { k: 'pedra', icon: '🪨', name: 'Pedra' },
-      { k: 'ferro', icon: '⛓️', name: 'Ferro' },
-      { k: 'energia', icon: '⚡', name: 'Energia' },
-      { k: 'cristal', icon: '💠', name: 'Cristais' },
-      { k: 'conhecimento', icon: '📘', name: 'Conhecimento' },
+      { k: 'madeira', icon: '🪵', name: L('Madeira', 'Wood') },
+      { k: 'pedra', icon: '🪨', name: L('Pedra', 'Stone') },
+      { k: 'ferro', icon: '⛓️', name: L('Ferro', 'Iron') },
+      { k: 'energia', icon: '⚡', name: L('Energia', 'Energy') },
+      { k: 'cristal', icon: '💠', name: L('Cristais', 'Crystals') },
+      { k: 'conhecimento', icon: '📘', name: L('Conhecimento', 'Knowledge') },
     ];
     rb.innerHTML = '';
     this.resEls = {};
@@ -43,7 +43,7 @@ Object.assign(UI, {
     }
     this._buffsWereEmpty = false;
     let html = active.map(b => `<div class="buff-chip">${this.esc(b.icon)} ${this.esc(b.name)} <span class="buff-t">${fmtTime((b.until - now) / 1000)}</span></div>`).join('');
-    if (S.invasion > 0) html += `<div class="buff-chip">👹 Invasão <span class="buff-t">${S.invasion} restantes</span></div>`;
+    if (S.invasion > 0) html += L(`<div class="buff-chip">👹 Invasão <span class="buff-t">${S.invasion} restantes</span></div>`, `<div class="buff-chip">👹 Invasion <span class="buff-t">${S.invasion} left</span></div>`);
     this.dyn.buffsBox.innerHTML = html;
   },
 
@@ -62,8 +62,8 @@ Object.assign(UI, {
     const hidden = ach.secret;
     const name = hidden ? '???' : ach.name;
     const icon = hidden ? '❓' : ach.icon;
-    const desc = hidden ? 'Conquista secreta' : ach.desc;
-    box.innerHTML = `
+    const desc = hidden ? L('Conquista secreta', 'Secret achievement') : ach.desc;
+    box.innerHTML = L(`
       <div class="closest-ach-title">Mais perto de desbloquear</div>
       <div class="closest-ach-card${hidden ? ' secret' : ''}">
         <div class="closest-ach-icon">${icon}</div>
@@ -72,7 +72,16 @@ Object.assign(UI, {
           <div class="closest-ach-desc">${desc}</div>
           <div class="closest-ach-bar"><div class="closest-ach-fill" style="width:${(pct * 100).toFixed(1)}%"></div></div>
         </div>
-      </div>`;
+      </div>`, `
+<div class="closest-ach-title">Closest to unlocking</div>
+<div class="closest-ach-card${hidden ? ' secret' : ''}">
+<div class="closest-ach-icon">${icon}</div>
+<div class="closest-ach-info">
+<div class="closest-ach-name">${name}</div>
+<div class="closest-ach-desc">${desc}</div>
+<div class="closest-ach-bar"><div class="closest-ach-fill" style="width:${(pct * 100).toFixed(1)}%"></div></div>
+</div>
+</div>`);
   },
 
   // AUDIT D8: badge de % no botão do Códex — lê o cache de `Game._codexPctCache` (2s, mesmo motivo
@@ -91,30 +100,30 @@ Object.assign(UI, {
     const dyn = this.dyn;
     dyn.goldAmount.textContent = fmt(S.gold);
     dyn.goldRate.textContent = fmtRate(Game.goldPerSec());
-    dyn.clickPowerLabel.textContent = '+' + fmt(Game.clickPower()) + ' por clique';
+    dyn.clickPowerLabel.textContent = '+' + fmt(Game.clickPower()) + L(' por clique', ' per click');
 
     // O ouro não pode ser uma região viva (mudaria 10×/s e afogaria o leitor de tela), então o valor
     // atual vive no rótulo da moeda — que é onde o jogador cego tem o foco. Trocar aria-label não
     // dispara anúncio: só é lido quando ele consulta, que é exatamente o comportamento desejado.
-    dyn.coin.setAttribute('aria-label', `Minerar ouro. Você tem ${fmt(S.gold)} de ouro, ganhando ${fmtRate(Game.goldPerSec())}. Cada clique rende ${fmt(Game.clickPower())}.`);
+    dyn.coin.setAttribute('aria-label', L(`Minerar ouro. Você tem ${fmt(S.gold)} de ouro, ganhando ${fmtRate(Game.goldPerSec())}. Cada clique rende ${fmt(Game.clickPower())}.`, `Mine gold. You have ${fmt(S.gold)} gold, earning ${fmtRate(Game.goldPerSec())}. Each click yields ${fmt(Game.clickPower())}.`));
 
     const phase = Game.currentPhase();
     const roman = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][phase.id] || phase.id;
-    dyn.phaseBadge.textContent = `Fase ${roman} — ${phase.name}`;
+    dyn.phaseBadge.textContent = L(`Fase ${roman} — ${phase.name}`, `Phase ${roman} — ${phase.name}`);
 
     const progFill = dyn.phaseProgressFill;
     const np = Game.nextPhaseProgress();
     if (np) {
       progFill.style.width = (np.pct * 100) + '%';
-      const desc = `Rumo à Fase ${np.next.id} — ${np.next.name}: ${fmt(S.earned)} / ${fmt(np.next.at)} ouro (nesta jornada)`;
+      const desc = L(`Rumo à Fase ${np.next.id} — ${np.next.name}: ${fmt(S.earned)} / ${fmt(np.next.at)} ouro (nesta jornada)`, `Toward Phase ${np.next.id} — ${np.next.name}: ${fmt(S.earned)} / ${fmt(np.next.at)} gold (this journey)`);
       progFill.parentElement.title = desc;
       progFill.parentElement.setAttribute('aria-valuenow', Math.round(np.pct * 100));
       progFill.parentElement.setAttribute('aria-valuetext', desc);
     } else {
       progFill.style.width = '100%';
-      progFill.parentElement.title = 'Todas as fases conhecidas foram alcançadas!';
+      progFill.parentElement.title = L('Todas as fases conhecidas foram alcançadas!', 'All known phases have been reached!');
       progFill.parentElement.setAttribute('aria-valuenow', 100);
-      progFill.parentElement.setAttribute('aria-valuetext', 'Todas as fases conhecidas foram alcançadas');
+      progFill.parentElement.setAttribute('aria-valuetext', L('Todas as fases conhecidas foram alcançadas', 'All known phases have been reached'));
     }
 
     // P3 (AUDIT.md PARTE 12): só muda com prestígio/essência, mas era escrito no documentElement

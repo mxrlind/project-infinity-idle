@@ -117,7 +117,7 @@ Object.assign(Game, {
     if (wasBoss && c.wave >= 20 && Math.random() < 0.5) {
       const amt = 1 + Math.floor(c.wave / 25);
       S.res.cristal += amt;
-      UI.log(`💠 O chefe soltou <b>${amt} Cristal${amt > 1 ? 'is' : ''}</b>!`);
+      UI.log(L(`💠 O chefe soltou <b>${amt} Cristal${amt > 1 ? 'is' : ''}</b>!`, `💠 The boss dropped <b>${amt} Crystal${amt > 1 ? 'is' : ''}</b>!`));
     }
 
     this.onKillExt(wasBoss);                    // expansão: XP de mascote, missões, segredos
@@ -125,7 +125,7 @@ Object.assign(Game, {
 
     if (wasBoss) {
       c.bossKills++;
-      UI.log(`👑 Chefe da onda <b>${c.wave}</b> derrotado! <b>+${fmt(reward)}</b> ouro`);
+      UI.log(L(`👑 Chefe da onda <b>${c.wave}</b> derrotado! <b>+${fmt(reward)}</b> ouro`, `👑 Wave <b>${c.wave}</b> boss defeated! <b>+${fmt(reward)}</b> gold`));
       // Equipamentos 2.0 (#3): loot temático — o chefe derrotado ainda está em c.bossMech aqui
       const mech = this.bossMechDef();
       if (Math.random() < this.dropChance()) this.awardGear(mech && mech.dropSet);
@@ -136,7 +136,7 @@ Object.assign(Game, {
     } else {
       if (c.bossCooldown > 0) {
         c.bossCooldown--;
-        if (c.bossCooldown === 0) UI.log('⚔️ O time se reagrupou. Desafiando o chefe novamente!');
+        if (c.bossCooldown === 0) UI.log(L('⚔️ O time se reagrupou. Desafiando o chefe novamente!', '⚔️ The team regrouped. Challenging the boss again!'));
       } else {
         c.wave++;
         c.maxWave = Math.max(c.maxWave, c.wave);
@@ -153,12 +153,12 @@ Object.assign(Game, {
     const need = c.maxHp / Math.max(1, this.bossTimeLimit());
     const have = Math.max(1, this.teamDps());
     const short = need / have;
-    UI.log(`⏳ O chefe da onda <b>${c.wave}</b> resistiu! O time recua para treinar (5 abates).`);
-    UI.log(`📊 Faltou <b>×${short < 10 ? dec(short, 1) : fmt(short)}</b> de dano — suba níveis de herói, forje armas ou melhore o Quartel.`);
+    UI.log(L(`⏳ O chefe da onda <b>${c.wave}</b> resistiu! O time recua para treinar (5 abates).`, `⏳ The wave <b>${c.wave}</b> boss held out! The team falls back to train (5 kills).`));
+    UI.log(L(`📊 Faltou <b>×${short < 10 ? dec(short, 1) : fmt(short)}</b> de dano — suba níveis de herói, forje armas ou melhore o Quartel.`, `📊 You were short <b>×${short < 10 ? dec(short, 1) : fmt(short)}</b> damage — level up heroes, forge weapons or upgrade the Barracks.`));
     c.bossTries = (c.bossTries || 0) + 1;
     const study = Math.min(BOSS_STUDY_MAX, 1 + BOSS_STUDY_PER_TRY * c.bossTries);
     if (study < BOSS_STUDY_MAX) {
-      UI.log(`🔍 <b>Estudo do Inimigo</b>: o time decorou mais um padrão — <b>+${Math.round((study - 1) * 100)}%</b> de dano contra este chefe.`);
+      UI.log(L(`🔍 <b>Estudo do Inimigo</b>: o time decorou mais um padrão — <b>+${Math.round((study - 1) * 100)}%</b> de dano contra este chefe.`, `🔍 <b>Enemy Study</b>: the team learned another pattern — <b>+${Math.round((study - 1) * 100)}%</b> damage against this boss.`));
     }
     c.bossCooldown = 5;
     this.spawnEnemy();
@@ -213,8 +213,8 @@ Object.assign(Game, {
       if (w.weather && w.weather.id === 'luacheia') S.secrets.moonBoss = true;
       if (w.weather && w.weather.id === 'eclipse' && this.hasResearch('portais')) {
         S.essence += 1;
-        UI.log(`🌀 O portal estelar drenou o chefe: <b>+1 ✦ Essência</b>!`);
-        UI.toast('🌀 +1 ✦ Essência (eclipse)!', '#b06fd8', true);
+        UI.log(L(`🌀 O portal estelar drenou o chefe: <b>+1 ✦ Essência</b>!`, `🌀 The stellar portal drained the boss: <b>+1 ✦ Essence</b>!`));
+        UI.toast(L('🌀 +1 ✦ Essência (eclipse)!', '🌀 +1 ✦ Essence (eclipse)!'), '#b06fd8', true);
       }
       // Relíquias (#6): drop raro de chefe a partir de onda 40 (chance pequena). AUDIT D6: a 1ª
       // relíquia agora é GARANTIDA no primeiro chefe da onda 20+ — antes dependia só da sorte a

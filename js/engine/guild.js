@@ -24,8 +24,8 @@ Object.assign(Game, {
     if (!this.pay(this.bannerCost())) return false;
     S.guild.banner = id;
     UI.log(founding
-      ? `🚩 <b>A Guilda está fundada</b> sob o estandarte do <b>${b.name}</b> ${b.icon}!`
-      : `🚩 A Guilda agora marcha sob o <b>${b.name}</b> ${b.icon}.`);
+      ? L(`🚩 <b>A Guilda está fundada</b> sob o estandarte do <b>${b.name}</b> ${b.icon}!`, `🚩 <b>The Guild is founded</b> under the banner of the <b>${b.name}</b> ${b.icon}!`)
+      : L(`🚩 A Guilda agora marcha sob o <b>${b.name}</b> ${b.icon}.`, `🚩 The Guild now marches under the <b>${b.name}</b> ${b.icon}.`));
     Sound.play('unlock');
     UI.dirty.guild = true;
     return true;
@@ -37,8 +37,8 @@ Object.assign(Game, {
     while (g.xp >= this.guildXpNeed()) {
       g.xp -= this.guildXpNeed();
       g.lvl++;
-      UI.log(`🚩 A Guilda alcançou o nível <b>${g.lvl}</b>!`);
-      UI.toast(`🚩 Guilda nível ${g.lvl}!`, '#e8a33d', true);
+      UI.log(L(`🚩 A Guilda alcançou o nível <b>${g.lvl}</b>!`, `🚩 The Guild reached level <b>${g.lvl}</b>!`));
+      UI.toast(L(`🚩 Guilda nível ${g.lvl}!`, `🚩 Guild level ${g.lvl}!`), '#e8a33d', true);
     }
   },
 
@@ -99,7 +99,7 @@ Object.assign(Game, {
     };
     this.pay(this.expCost(def));
     S.guild.exps.push(exp);
-    UI.log(`${def.icon} <b>${heroes.map(id => HEROES_BY_ID[id].name).join(', ')}</b> partiu para <b>${def.name}</b> (${fmtTime(def.min * 60)}).`);
+    UI.log(L(`${def.icon} <b>${heroes.map(id => HEROES_BY_ID[id].name).join(', ')}</b> partiu para <b>${def.name}</b> (${fmtTime(def.min * 60)}).`, `${def.icon} <b>${heroes.map(id => HEROES_BY_ID[id].name).join(', ')}</b> left for <b>${def.name}</b> (${fmtTime(def.min * 60)}).`));
     Sound.play('upgrade');
     UI.dirty.guild = UI.dirty.heroes = true;
     return true;
@@ -115,7 +115,7 @@ Object.assign(Game, {
     S.guild.done++;
     for (const k in e.loot) S.res[k] += e.loot[k];
     if (def.buff) this.addBuff('guilda_' + def.id, def.buff.name, def.icon, def.buff.dur, { prod: def.buff.prod });
-    UI.log(`${def.icon} <b>${def.name}</b> concluída: ${UI.lootHtml(e.loot)} · <b>+${fmt(e.renown)}</b> renome.`);
+    UI.log(L(`${def.icon} <b>${def.name}</b> concluída: ${UI.lootHtml(e.loot)} · <b>+${fmt(e.renown)}</b> renome.`, `${def.icon} <b>${def.name}</b> complete: ${UI.lootHtml(e.loot)} · <b>+${fmt(e.renown)}</b> renown.`));
     Sound.play('golden');
     if (Math.random() < e.relic) this.grantRelic();
     this.addRenown(e.renown);
@@ -143,7 +143,7 @@ Object.assign(Game, {
       e.told = true;
       back++;
       const def = EXPEDITIONS_BY_ID[e.id];
-      UI.toast(`${def.icon} ${def.name}: o grupo voltou!`, '#5fbf6b', true);
+      UI.toast(L(`${def.icon} ${def.name}: o grupo voltou!`, `${def.icon} ${def.name}: the party is back!`), '#5fbf6b', true);
       UI.dirty.guild = true;
     }
     return back;

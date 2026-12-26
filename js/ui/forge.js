@@ -27,7 +27,7 @@ Object.assign(UI, {
     const bestPct = (tier.weights[bestIdx] / sum) * 100;
     const best = RARITIES[bestIdx];
     return `<div class="ft-bar">${segs}</div>` +
-      `<div class="ft-best">até <b style="color:${best.color}">${best.name}</b>` +
+      L(`<div class="ft-best">até <b style="color:${best.color}">${best.name}</b>`, `<div class="ft-best">up to <b style="color:${best.color}">${best.name}</b>`) +
       `<span class="ft-best-pct">${bestPct < 1 ? dec(bestPct, 1) : Math.round(bestPct)}%</span></div>`;
   },
 
@@ -37,8 +37,10 @@ Object.assign(UI, {
     for (const w of tier.weights) sum += w;
     const lines = tier.weights.map((w, i) =>
       w > 0 ? `${RARITIES[i].name}: ${Math.round((w / sum) * 100)}%` : null).filter(Boolean);
-    return `Chances de ${tier.name}\n` + lines.join('\n') +
-      (tier.affixMax ? `\nAté ${tier.affixMax} afixo(s) por carta.` : '');
+    return L(`Chances de ${tier.name}\n`, `${tier.name} odds
+`) + lines.join('\n') +
+      (tier.affixMax ? L(`\nAté ${tier.affixMax} afixo(s) por carta.`, `
+Up to ${tier.affixMax} affix(es) per card.`) : '');
   },
 
   renderForge(c) {
@@ -47,8 +49,8 @@ Object.assign(UI, {
     const bag = this.el('button', 'cfg-btn', '');
     bag.onclick = () => { this._panel.heroes = 'heroes.bag'; this.openTab('heroes'); };
     this.tabHeader(c, {
-      title: 'Forja', line: 'Troque recursos por uma carta de arma ou amuleto.', side: bag,
-      more: 'A cor da barra mostra a chance de cada raridade: quanto mais à direita, mais rara. As cartas vão para a <b>Bolsa</b>, na aba Heróis, onde você equipa ou desmancha.',
+      title: L('Forja', 'Forge'), line: L('Troque recursos por uma carta de arma ou amuleto.', 'Trade resources for a weapon or amulet card.'), side: bag,
+      more: L('A cor da barra mostra a chance de cada raridade: quanto mais à direita, mais rara. As cartas vão para a <b>Bolsa</b>, na aba Heróis, onde você equipa ou desmancha.', 'The bar color shows the chance of each rarity: the further right, the rarer. Cards go to the <b>Bag</b>, in the Heroes tab, where you equip or dismantle them.'),
     });
     const panel = this.el('div', 'forge-panel');
     this.R.forge = { tiers: [], panel, bag };
@@ -59,8 +61,8 @@ Object.assign(UI, {
       const btn = this.el('button', 'forge-tier' + (unlocked ? '' : ' locked'));
       const npcName = t.unlockAt ? NPCS_BY_ID[t.unlockAt.npc].name : '';
       btn.innerHTML = `<div class="ft-head">${this.iconImgHtml(`img/forge-tiers/${t.id}.jpg`, t.icon, 'ft-ico')} ${t.name}</div>
-        <div class="ft-odds">${unlocked ? this.forgeOddsHtml(t) : `<span class="ft-lock">🔒 amizade nv ${t.unlockAt.lvl} com ${npcName}</span>`}</div>
-        <div class="ft-cost"></div>${unlocked ? '<span class="ft-go">Forjar</span>' : ''}`;
+        <div class="ft-odds">${unlocked ? this.forgeOddsHtml(t) : L(`<span class="ft-lock">🔒 amizade nv ${t.unlockAt.lvl} com ${npcName}</span>`, `<span class="ft-lock">🔒 friendship lv ${t.unlockAt.lvl} with ${npcName}</span>`)}</div>
+        <div class="ft-cost"></div>${unlocked ? L('<span class="ft-go">Forjar</span>', '<span class="ft-go">Forge</span>') : ''}`;
       if (unlocked) btn.title = this.forgeOddsTip(t);
       btn.onclick = () => { if (Game.forgeItem(t.id)) this.updateDynamic(); };
       tiers.appendChild(btn);
@@ -85,14 +87,21 @@ Object.assign(UI, {
     const r = RARITIES[item.rarity];
     const slotName = GEAR_SLOTS_BY_ID[item.slot].name;
     const affHtml = (item.affixes || []).map(a => this.affixLabel(a)).join('<br>');
-    this.R.forge.cardArea.innerHTML = `<div class="forge-card">
+    this.R.forge.cardArea.innerHTML = L(`<div class="forge-card">
       <div class="bc-icon" style="color:${r.color};font-size:34px">${this.gearIconHtml(item)}</div>
       <div>
         <div class="bc-rar" style="color:${r.color}">${r.name} · ${item.slot === 'arma' ? this.weaponTypeName(item) : slotName}</div>
         <div class="bc-mult">+${Math.round(item.mult * 100)}% de dano</div>
         <div class="bc-aff">${affHtml}</div>
       </div>
-    </div>`;
+    </div>`, `<div class="forge-card">
+<div class="bc-icon" style="color:${r.color};font-size:34px">${this.gearIconHtml(item)}</div>
+<div>
+<div class="bc-rar" style="color:${r.color}">${r.name} · ${item.slot === 'arma' ? this.weaponTypeName(item) : slotName}</div>
+<div class="bc-mult">+${Math.round(item.mult * 100)}% damage</div>
+<div class="bc-aff">${affHtml}</div>
+</div>
+</div>`);
     this.R.forge.cardArea.querySelector('.forge-card').classList.add('reveal');
   },
 
@@ -109,11 +118,11 @@ Object.assign(UI, {
       if (costHtml !== ref._costHtml) { ref._costHtml = costHtml; ref.costEl.innerHTML = costHtml; }
       const ok = Game.canForge(ref.id);
       this.setAfford(ref.btn, ok);
-      ref.btn.title = full ? 'Bolsa cheia — equipe ou desmanche cartas na aba Heróis' : '';
+      ref.btn.title = full ? L('Bolsa cheia — equipe ou desmanche cartas na aba Heróis', 'Bag full — equip or dismantle cards in the Heroes tab') : '';
     }
-    this.put(this.R.forge.bag, `Abrir a Bolsa <b>${S.forge.inventory.length}/${FORGE_INVENTORY_CAP}</b>`);
-    const statHtml = `<span>Forjados: <b>${S.forge.forged}</b></span>` +
-      (full ? '<span class="forge-wait">⚠️ bolsa cheia — equipe ou desmanche na aba Heróis</span>' : '');
+    this.put(this.R.forge.bag, L(`Abrir a Bolsa <b>${S.forge.inventory.length}/${FORGE_INVENTORY_CAP}</b>`, `Open the Bag <b>${S.forge.inventory.length}/${FORGE_INVENTORY_CAP}</b>`));
+    const statHtml = L(`<span>Forjados: <b>${S.forge.forged}</b></span>`, `<span>Forged: <b>${S.forge.forged}</b></span>`) +
+      (full ? L('<span class="forge-wait">⚠️ bolsa cheia — equipe ou desmanche na aba Heróis</span>', '<span class="forge-wait">⚠️ bag full — equip or dismantle in the Heroes tab</span>') : '');
     if (statHtml !== this.R.forge._statHtml) { this.R.forge._statHtml = statHtml; this.R.forge.stat.innerHTML = statHtml; }
   },
 });

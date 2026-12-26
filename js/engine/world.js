@@ -40,14 +40,14 @@ Object.assign(Game, {
     // registra estações vistas (conquista/consciência do mundo) e anuncia a troca uma vez por virada
     if (!S.world.seenSeasons[w1.season.id]) S.world.seenSeasons[w1.season.id] = true;
     if (w0.season.id !== w1.season.id) {
-      UI.log(`${w1.season.icon} A estação mudou: <b>${w1.season.name}</b> — ${w1.season.desc}.`);
-      UI.toast(`${w1.season.icon} ${w1.season.name} chegou!`, '#e8a33d');
+      UI.log(L(`${w1.season.icon} A estação mudou: <b>${w1.season.name}</b> — ${w1.season.desc}.`, `${w1.season.icon} The season changed: <b>${w1.season.name}</b> — ${w1.season.desc}.`));
+      UI.toast(L(`${w1.season.icon} ${w1.season.name} chegou!`, `${w1.season.icon} ${w1.season.name} has arrived!`), '#e8a33d');
     }
 
     // clima expirou?
     if (S.world.weather && S.world.weather.until <= S.world.min) {
       const old = WEATHERS_BY_ID[S.world.weather.id];
-      if (old) UI.log(`${old.icon} ${old.name} passou. O céu limpa.`);
+      if (old) UI.log(L(`${old.icon} ${old.name} passou. O céu limpa.`, `${old.icon} ${old.name} has passed. The sky clears.`));
       S.world.weather = null;
     }
 

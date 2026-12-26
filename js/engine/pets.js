@@ -39,8 +39,8 @@ Object.assign(Game, {
     S.pets.owned[petId] = { lvl: 1, xp: 0 };
     if (S.pets.active.length < this.petSlots()) S.pets.active.push(petId);
     if (!silent) {
-      UI.log(`${def.icon} <b>${def.name}</b> se juntou a você! <i>${def.desc}</i>`);
-      UI.toast(`${def.icon} Novo mascote: ${def.name}!`, RARITIES[def.rarity].color, true);
+      UI.log(L(`${def.icon} <b>${def.name}</b> se juntou a você! <i>${def.desc}</i>`, `${def.icon} <b>${def.name}</b> joined you! <i>${def.desc}</i>`));
+      UI.toast(L(`${def.icon} Novo mascote: ${def.name}!`, `${def.icon} New pet: ${def.name}!`), RARITIES[def.rarity].color, true);
       Sound.play('petlvl');
     }
     UI.dirty.pets = true;
@@ -60,12 +60,12 @@ Object.assign(Game, {
       const def = PETS_BY_ID[petId];
       if (PET_EVO_LEVELS.includes(p.lvl)) {
         const stage = this.petStage(p.lvl);
-        UI.log(`${def.icon} <b>${def.evo[stage]}</b>! Seu mascote evoluiu (bônus ${fmtMult(PET_EVO_MULTS[stage])})!`);
-        UI.toast(`${def.icon} Evoluiu: ${def.evo[stage]}!`, '#b06fd8', true);
+        UI.log(L(`${def.icon} <b>${def.evo[stage]}</b>! Seu mascote evoluiu (bônus ${fmtMult(PET_EVO_MULTS[stage])})!`, `${def.icon} <b>${def.evo[stage]}</b>! Your pet evolved (bonus ${fmtMult(PET_EVO_MULTS[stage])})!`));
+        UI.toast(L(`${def.icon} Evoluiu: ${def.evo[stage]}!`, `${def.icon} Evolved: ${def.evo[stage]}!`), '#b06fd8', true);
         UI.legendaryFlash('#b06fd8', true);
         Sound.play('evolve');
       } else if (p.lvl % 10 === 0) {
-        UI.log(`${def.icon} ${def.name} alcançou o nível <b>${p.lvl}</b>!`);
+        UI.log(L(`${def.icon} ${def.name} alcançou o nível <b>${p.lvl}</b>!`, `${def.icon} ${def.name} reached level <b>${p.lvl}</b>!`));
         Sound.play('petlvl');
       }
       UI.dirty.pets = true;

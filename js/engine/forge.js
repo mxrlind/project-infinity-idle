@@ -81,7 +81,7 @@ Object.assign(Game, {
     const isRare = rarityIdx >= 3;
     Sound.play('drop');
     if (isRare) UI.legendaryFlash(rar.color, rarityIdx === 4);   // partículas extra (#14) só no Lendário
-    UI.log(`${tier.icon} Forja (${tier.name}) revelou <span style="color:${rar.color}">${rar.name}</span> ${item.icon}! (na Bolsa)`);
+    UI.log(L(`${tier.icon} Forja (${tier.name}) revelou <span style="color:${rar.color}">${rar.name}</span> ${item.icon}! (na Bolsa)`, `${tier.icon} Forge (${tier.name}) revealed <span style="color:${rar.color}">${rar.name}</span> ${item.icon}! (in the Bag)`));
     UI.toast(`${item.icon} ${rar.name}!`, rar.color, isRare);
     UI.showForgeReveal(S.forge.inventory[S.forge.inventory.length - 1]);
     UI.dirty.heroes = true;    // a bolsa vive na aba Heróis — atualiza quando o jogador for até lá
@@ -114,7 +114,7 @@ Object.assign(Game, {
     if (old) S.forge.inventory.push(old);   // item antigo volta pra bolsa
     this._gearDirty = true; this._fieldDirty = true;
     const slotName = GEAR_SLOTS_BY_ID[item.slot].name;
-    UI.log(`${item.icon} <b>${def.name}</b> equipou ${slotName} <span style="color:${rar.color}">${rar.name}</span>!`);
+    UI.log(L(`${item.icon} <b>${def.name}</b> equipou ${slotName} <span style="color:${rar.color}">${rar.name}</span>!`, `${item.icon} <b>${def.name}</b> equipped ${slotName} <span style="color:${rar.color}">${rar.name}</span>!`));
     UI.toast(`${item.icon} ${rar.name} → ${def.name}`, rar.color, item.rarity >= 3);
     Sound.play('hire');
     UI.dirty.heroes = true;
@@ -143,7 +143,7 @@ Object.assign(Game, {
     S.res.ferro += ferroBack;
     this.refundGold(goldBack);   // devolução do item, não geração — ver Game.refundGold
     S.forge.inventory.splice(idx, 1);
-    UI.log(`♻️ Carta desmanchada: <b>+${fmt(ferroBack)}</b> ⛓️ ferro e <b>+${fmt(goldBack)}</b> ouro.`);
+    UI.log(L(`♻️ Carta desmanchada: <b>+${fmt(ferroBack)}</b> ⛓️ ferro e <b>+${fmt(goldBack)}</b> ouro.`, `♻️ Card dismantled: <b>+${fmt(ferroBack)}</b> ⛓️ iron and <b>+${fmt(goldBack)}</b> gold.`));
     Sound.play('buy');
     UI.dirty.heroes = true;
     return true;

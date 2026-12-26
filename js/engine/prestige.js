@@ -46,8 +46,8 @@ Object.assign(Game, {
     this._gearDirty = true; this._fieldDirty = true;   // gear zerado + heróis resetados → recalcula ambos os caches
     this.onPrestigeExt(prevEarned);            // Fênix (ninho de ouro) + Memória Persistente
     this.spawnEnemy();
-    UI.log(`🌅 <b>PRESTÍGIO ${S.prestiges}!</b> Você renasce com <b>+${gain} ✦ Essência</b> (agora ${S.essence} — produção global ×${dec(this.essenceMult(), 2)})`);
-    UI.toast(`✦ +${gain} Essência!`, '#e8a33d');
+    UI.log(L(`🌅 <b>PRESTÍGIO ${S.prestiges}!</b> Você renasce com <b>+${gain} ✦ Essência</b> (agora ${S.essence} — produção global ×${dec(this.essenceMult(), 2)})`, `🌅 <b>PRESTIGE ${S.prestiges}!</b> You are reborn with <b>+${gain} ✦ Essence</b> (now ${S.essence} — global production ×${dec(this.essenceMult(), 2)})`));
+    UI.toast(L(`✦ +${gain} Essência!`, `✦ +${gain} Essence!`), '#e8a33d');
     Sound.play('prestige');
     UI.dirtyAll();
     return true;
@@ -62,14 +62,14 @@ Object.assign(Game, {
       const nest = prevEarned * frac;
       if (nest >= 1) {
         this.gainGold(nest);
-        UI.log(`🔥 A Fênix protegeu um <b>ninho de ouro</b>: +${fmt(nest)} (${Math.round(frac * 100)}% da jornada anterior)!`);
+        UI.log(L(`🔥 A Fênix protegeu um <b>ninho de ouro</b>: +${fmt(nest)} (${Math.round(frac * 100)}% da jornada anterior)!`, `🔥 The Phoenix protected a <b>golden nest</b>: +${fmt(nest)} (${Math.round(frac * 100)}% of the previous journey)!`));
       }
     }
     if (this.hasResearch('memoria')) {
       S.gens.aprendiz = Math.max(S.gens.aprendiz || 0, 10);
       S.gens.mina = Math.max(S.gens.mina || 0, 10);
       S.gens.mercado = Math.max(S.gens.mercado || 0, 10);
-      UI.log(`🧬 <b>Memória Persistente:</b> 10 Aprendizes, Minas e Mercados lembraram de você.`);
+      UI.log(L(`🧬 <b>Memória Persistente:</b> 10 Aprendizes, Minas e Mercados lembraram de você.`, `🧬 <b>Persistent Memory:</b> 10 Apprentices, Mines and Markets remembered you.`));
     }
   },
 });

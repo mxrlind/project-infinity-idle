@@ -11,8 +11,8 @@ Object.assign(UI, {
     const conn = this.baseSel !== null ? Game.roomConnections(this.baseSel) : null;
 
     this.tabHeader(c, {
-      title: 'Base', line: 'Cada sala produz um recurso ou um bônus. Salas vizinhas se fortalecem.',
-      more: 'Só contam salas construídas lado a lado, nunca na diagonal, e o bônus segue o <b>menor nível</b> entre elas. Para mudar uma sala de lugar, arraste ou use <b>Mover</b>.',
+      title: L('Base', 'Base'), line: L('Cada sala produz um recurso ou um bônus. Salas vizinhas se fortalecem.', 'Each room produces a resource or a bonus. Neighboring rooms empower each other.'),
+      more: L('Só contam salas construídas lado a lado, nunca na diagonal, e o bônus segue o <b>menor nível</b> entre elas. Para mudar uma sala de lugar, arraste ou use <b>Mover</b>.', 'Only rooms built side by side count, never diagonally, and the bonus follows the <b>lowest level</b> among them. To move a room, drag it or use <b>Move</b>.'),
     });
     this.renderBaseScene(c);
     c.appendChild(this.baseSynergyBar(syns, complexes));
@@ -38,14 +38,14 @@ Object.assign(UI, {
     const sbar = this.el('div', 'syn-bar');
     if (anyBonus) {
       const nViz = Game.adjacencyPairs().length;
-      const counts = `<span class="syn-count sd-v" title="Pares de salas vizinhas">🟢 ${nViz}</span>` +
-        `<span class="syn-count sd-c" title="Combinações específicas ativas">🔵 ${syns.length}</span>` +
-        `<span class="syn-count sd-x" title="Complexos completos">🟣 ${complexes.length}</span>`;
+      const counts = `<span class="syn-count sd-v" title="${L('Pares de salas vizinhas', 'Pairs of neighboring rooms')}">🟢 ${nViz}</span>` +
+        `<span class="syn-count sd-c" title="${L('Combinações específicas ativas', 'Active specific combos')}">🔵 ${syns.length}</span>` +
+        `<span class="syn-count sd-x" title="${L('Complexos completos', 'Complete complexes')}">🟣 ${complexes.length}</span>`;
       const tags = [];
       for (const k in bonus) if (bonus[k] > 0) tags.push(`<span class="syn-tag syn-${k}">+${Math.round(bonus[k] * 100)}% ${SYNERGY_LABELS[k]}</span>`);
       sbar.innerHTML = `${counts}<span class="syn-sep"></span>${tags.join('')}`;
     } else {
-      sbar.innerHTML = `<span class="syn-bar-title">⚡ Sinergias</span> <span class="syn-empty">Construa salas e deixe-as vizinhas — toque numa sala para ver com quem ela se conecta.</span>`;
+      sbar.innerHTML = L(`<span class="syn-bar-title">⚡ Sinergias</span> <span class="syn-empty">Construa salas e deixe-as vizinhas — toque numa sala para ver com quem ela se conecta.</span>`, `<span class="syn-bar-title">⚡ Synergies</span> <span class="syn-empty">Build rooms and make them neighbors — tap a room to see what it connects to.</span>`);
     }
     return sbar;
   },
@@ -126,7 +126,7 @@ Object.assign(UI, {
       // sem número e sem texto. Diz "tem algo aqui" sem virar informação na tela — o detalhe só
       // aparece ao selecionar. Substituiu o antigo selo "⚡3", que exibia contagem permanentemente.
       const badge = tiers
-        ? `<span class="syn-dots" title="Clique para ver as ligações desta sala">` +
+        ? `<span class="syn-dots" title="${L('Clique para ver as ligações desta sala', 'Click to see the links of this room')}">` +
           tiers.split('').map(t => `<i class="syn-dot sd-${t}"></i>`).join('') + `</span>`
         : '';
       const decor = this.roomDecor(tier);
@@ -134,7 +134,7 @@ Object.assign(UI, {
         badge + this.iconImgHtml(`img/rooms/${id}.jpg`, r.icon, 'base-icon', 'span', 'base-art') +
         decor +
         `<span class="base-name">${r.name}</span>` +
-        `<span class="room-lvl">Nv ${lvl}</span>`;
+        L(`<span class="room-lvl">Nv ${lvl}</span>`, `<span class="room-lvl">Lv ${lvl}</span>`);
       tile.title = r.desc;
       const btn = this.el('button', 'buy-btn base-build');
       btn.onclick = (e) => {
@@ -156,18 +156,18 @@ Object.assign(UI, {
     // o manual mora na coluna lateral, junto do painel de ligações: é a área de LEITURA da aba
     const legendBody = this.section(sideCol, {
       id: 'base.affinities',
-      title: '🧭 Manual de Adjacência',
-      summary: `<b class="sec-strong${activeCx.size ? ' sec-ok' : ''}">${activeCx.size}</b>/${ROOM_COMPLEXES.length} complexos` +
-        `<span class="sec-next">${activeKeys.size}/${ROOM_SYNERGIES.length} combinações</span>`,
+      title: L('🧭 Manual de Adjacência', '🧭 Adjacency Manual'),
+      summary: L(`<b class="sec-strong${activeCx.size ? ' sec-ok' : ''}">${activeCx.size}</b>/${ROOM_COMPLEXES.length} complexos`, `<b class="sec-strong${activeCx.size ? ' sec-ok' : ''}">${activeCx.size}</b>/${ROOM_COMPLEXES.length} complexes`) +
+        L(`<span class="sec-next">${activeKeys.size}/${ROOM_SYNERGIES.length} combinações</span>`, `<span class="sec-next">${activeKeys.size}/${ROOM_SYNERGIES.length} combos</span>`),
       open: false,
     });
     // 🟣 Complexos primeiro: são o topo do sistema e o que dá o objetivo de arranjo.
-    legendBody.appendChild(this.el('div', 'syn-legend-title', '🟣 Complexos — 3 salas conectadas entre si'));
+    legendBody.appendChild(this.el('div', 'syn-legend-title', L('🟣 Complexos — 3 salas conectadas entre si', '🟣 Complexes — 3 rooms connected together')));
     const cxList = this.el('div', 'syn-legend');
     for (const d of ROOM_COMPLEXES) {
       const on = activeCx.has(d.id);
       const rooms = d.rooms.map(rid => { const r = ROOMS_BY_ID[rid]; return `${r.icon} ${r.name}`; }).join(' + ');
-      const effs = Object.keys(d.per).map(k => `+${Math.round(d.per[k] * 100)}%/nv ${SYNERGY_LABELS[k]}`).join(' · ');
+      const effs = Object.keys(d.per).map(k => L(`+${Math.round(d.per[k] * 100)}%/nv ${SYNERGY_LABELS[k]}`, `+${Math.round(d.per[k] * 100)}%/lv ${SYNERGY_LABELS[k]}`)).join(' · ');
       const row = this.el('div', 'syn-legend-row cx-row' + (on ? ' on' : ''));
       row.innerHTML = `<b>${d.icon} ${d.name}</b><span class="syn-legend-rooms">${rooms}</span>` +
         `<span class="syn-legend-eff">${effs}</span><span class="cx-desc">${d.desc}</span>`;
@@ -176,7 +176,7 @@ Object.assign(UI, {
     legendBody.appendChild(cxList);
 
     // 🔵 Combinações
-    legendBody.appendChild(this.el('div', 'syn-legend-title', '🔵 Combinações — 2 salas específicas lado a lado'));
+    legendBody.appendChild(this.el('div', 'syn-legend-title', L('🔵 Combinações — 2 salas específicas lado a lado', '🔵 Combos — 2 specific rooms side by side')));
     const legend = this.el('div', 'syn-legend');
     for (const d of ROOM_SYNERGIES) {
       const ra = ROOMS_BY_ID[d.a], rb = ROOMS_BY_ID[d.b];
@@ -188,10 +188,10 @@ Object.assign(UI, {
     legendBody.appendChild(legend);
 
     // 🟢 Vizinhança
-    legendBody.appendChild(this.el('div', 'syn-legend-title', '🟢 Vizinhança — qualquer par de salas construídas'));
+    legendBody.appendChild(this.el('div', 'syn-legend-title', L('🟢 Vizinhança — qualquer par de salas construídas', '🟢 Neighborhood — any pair of built rooms')));
     legendBody.appendChild(this.el('div', 'syn-legend-row on',
-      `<span class="syn-legend-pair">▪️▪️</span> <b>Adjacência</b> ` +
-      `<span class="syn-legend-eff">+${dec((ADJACENCY_BONUS * 100), 1)}%/nv de ouro por par — vale a pena não deixar buracos na grade</span>`));
+      L(`<span class="syn-legend-pair">▪️▪️</span> <b>Adjacência</b> `, `<span class="syn-legend-pair">▪️▪️</span> <b>Adjacency</b> `) +
+      L(`<span class="syn-legend-eff">+${dec((ADJACENCY_BONUS * 100), 1)}%/nv de ouro por par — vale a pena não deixar buracos na grade</span>`, `<span class="syn-legend-eff">+${dec((ADJACENCY_BONUS * 100), 1)}%/lv gold per pair — worth leaving no gaps in the grid</span>`)));
   },
 
   // faixa visual de um edifício pelo nível (1..4) — dirige tamanho/decorações
@@ -218,14 +218,14 @@ Object.assign(UI, {
     const skyline = this.el('div', 'bs-skyline');
     const built = ROOMS.filter(r => Game.roomLvl(r.id) > 0);
     if (!built.length) {
-      skyline.appendChild(this.el('div', 'bs-empty', '🏕️ Terreno vazio — construa salas para erguer sua sede.'));
+      skyline.appendChild(this.el('div', 'bs-empty', L('🏕️ Terreno vazio — construa salas para erguer sua sede.', '🏕️ Empty land — build rooms to raise your headquarters.')));
     } else {
       for (const r of built) {
         const lvl = Game.roomLvl(r.id);
         const h = Math.min(100, 30 + lvl * 7);
         const b = this.el('div', 'bs-building');
         b.style.height = h + '%';
-        b.title = `${r.name} — Nv ${lvl}`;
+        b.title = L(`${r.name} — Nv ${lvl}`, `${r.name} — Lv ${lvl}`);
         b.innerHTML = `${this.iconImgHtml(`img/rooms/${r.id}.jpg`, r.icon, 'bsb-ico')}<span class="bsb-lvl">${lvl}</span>`;
         skyline.appendChild(b);
       }
@@ -265,17 +265,17 @@ Object.assign(UI, {
     scene.appendChild(parts);
 
     // rótulo de crescimento
-    const stages = ['Terreno', 'Acampamento', 'Vilarejo', 'Fortaleza', 'Cidadela Real'];
-    scene.appendChild(this.el('div', 'bs-stage', `${['🏕️','🏕️','🏘️','🏰','🏯'][devTier]} ${stages[devTier]} · ${totalLvl} níveis`));
+    const stages = [L('Terreno', 'Land'), L('Acampamento', 'Camp'), L('Vilarejo', 'Village'), L('Fortaleza', 'Fortress'), L('Cidadela Real', 'Royal Citadel')];
+    scene.appendChild(this.el('div', 'bs-stage', L(`${['🏕️','🏕️','🏘️','🏰','🏯'][devTier]} ${stages[devTier]} · ${totalLvl} níveis`, `${['🏕️','🏕️','🏘️','🏰','🏯'][devTier]} ${stages[devTier]} · ${totalLvl} levels`)));
 
     c.appendChild(scene);
   },
 
   // Cores dos três níveis de sinergia da Base (usadas no SVG, nos pontos e no painel).
   SYN_TIER: {
-    v: { key: 'v', icon: '🟢', name: 'Vizinhança', color: '#5fbf6b' },
-    c: { key: 'c', icon: '🔵', name: 'Combinação', color: '#4fa8d8' },
-    x: { key: 'x', icon: '🟣', name: 'Complexo',   color: '#a97ce8' },
+    v: { key: 'v', icon: '🟢', name: L('Vizinhança', 'Neighborhood'), color: '#5fbf6b' },
+    c: { key: 'c', icon: '🔵', name: L('Combinação', 'Combo'), color: '#4fa8d8' },
+    x: { key: 'x', icon: '🟣', name: L('Complexo', 'Complex'),   color: '#a97ce8' },
   },
 
   // Desenha as ligações da sala selecionada por cima da grade. Só a selecionada — a Base fica limpa
@@ -354,7 +354,7 @@ Object.assign(UI, {
   renderBaseConnections(c, conn) {
     if (!conn) {
       c.appendChild(this.el('div', 'base-conn base-conn-empty',
-        '👆 Toque numa sala para ver <b>com quem ela se conecta</b> — e toque em outra célula para trocá-las de lugar.'));
+        L('👆 Toque numa sala para ver <b>com quem ela se conecta</b> — e toque em outra célula para trocá-las de lugar.', '👆 Tap a room to see <b>what it connects to</b> — and tap another cell to swap them.')));
       return;
     }
     const g = Game.ensureBaseGrid();
@@ -362,43 +362,43 @@ Object.assign(UI, {
     const panel = this.el('div', 'base-conn');
     const roomName = (idx) => { const r = ROOMS_BY_ID[g[idx]]; return r ? `${r.icon} ${r.name}` : '—'; };
 
-    let html = `<div class="bc-head">${selDef.icon} <b>${selDef.name}</b> <span class="bc-lvl">Nv ${Game.roomLvl(selDef.id)}</span>` +
-      `<button class="bc-move${this.baseMove ? ' armed' : ''}">${this.baseMove ? '⇄ toque no destino…' : '⇄ Mover'}</button></div>`;
+    let html = L(`<div class="bc-head">${selDef.icon} <b>${selDef.name}</b> <span class="bc-lvl">Nv ${Game.roomLvl(selDef.id)}</span>`, `<div class="bc-head">${selDef.icon} <b>${selDef.name}</b> <span class="bc-lvl">Lv ${Game.roomLvl(selDef.id)}</span>`) +
+      `<button class="bc-move${this.baseMove ? ' armed' : ''}">${this.baseMove ? L('⇄ toque no destino…', '⇄ tap the destination…') : L('⇄ Mover', '⇄ Move')}</button></div>`;
 
     if (conn.complexos.length) {
       html += conn.complexos.map(cx => {
         const effs = Object.keys(cx.def.per)
           .map(k => `<span class="bc-eff">+${Math.round(cx.def.per[k] * cx.lvl * cx.mul * 100)}% ${SYNERGY_LABELS[k]}</span>`).join('');
-        return `<div class="bc-row bc-x"><span class="bc-tier">🟣 Complexo</span>` +
+        return L(`<div class="bc-row bc-x"><span class="bc-tier">🟣 Complexo</span>`, `<div class="bc-row bc-x"><span class="bc-tier">🟣 Complex</span>`) +
           `<span class="bc-name">${cx.def.icon} ${cx.def.name}</span>` +
           `<span class="bc-with">${cx.cells.map(roomName).join(' ─ ')}</span>${effs}</div>`;
       }).join('');
     }
     if (conn.combinacoes.length) {
       html += conn.combinacoes.map(cb =>
-        `<div class="bc-row bc-c"><span class="bc-tier">🔵 Combinação</span>` +
+        L(`<div class="bc-row bc-c"><span class="bc-tier">🔵 Combinação</span>`, `<div class="bc-row bc-c"><span class="bc-tier">🔵 Combo</span>`) +
         `<span class="bc-name">${cb.def.icon} ${cb.def.name}</span>` +
         `<span class="bc-with">${roomName(cb.other)}</span>` +
         `<span class="bc-eff">+${Math.round(cb.value * 100)}% ${SYNERGY_LABELS[cb.def.type]}</span></div>`).join('');
     }
     if (conn.vizinhanca.length) {
       const total = conn.vizinhanca.reduce((a, v) => a + v.value, 0);
-      html += `<div class="bc-row bc-v"><span class="bc-tier">🟢 Vizinhança</span>` +
+      html += L(`<div class="bc-row bc-v"><span class="bc-tier">🟢 Vizinhança</span>`, `<div class="bc-row bc-v"><span class="bc-tier">🟢 Neighbor</span>`) +
         `<span class="bc-name">${conn.vizinhanca.length} sala${conn.vizinhanca.length > 1 ? 's' : ''} ao lado</span>` +
         `<span class="bc-with">${conn.vizinhanca.map(v => roomName(v.other)).join(' · ')}</span>` +
-        `<span class="bc-eff">+${dec((total * 100), 1)}% ouro</span></div>`;
+        L(`<span class="bc-eff">+${dec((total * 100), 1)}% ouro</span></div>`, `<span class="bc-eff">+${dec((total * 100), 1)}% gold</span></div>`);
     }
     if (!conn.complexos.length && !conn.combinacoes.length && !conn.vizinhanca.length) {
-      html += `<div class="bc-row bc-none">Nenhuma ligação — esta sala está isolada. Arraste-a para junto de outra.</div>`;
+      html += L(`<div class="bc-row bc-none">Nenhuma ligação — esta sala está isolada. Arraste-a para junto de outra.</div>`, `<div class="bc-row bc-none">No links — this room is isolated. Drag it next to another.</div>`);
     }
     // o que FALTA: o gancho de puzzle. Diz quais complexos esta sala poderia formar e com quem.
     const potential = ROOM_COMPLEXES.filter(d => d.rooms.includes(selDef.id) && !conn.complexos.some(cx => cx.def.id === d.id));
     if (potential.length) {
       html += potential.map(d => {
         const faltam = d.rooms.filter(rid => rid !== selDef.id).map(rid => { const r = ROOMS_BY_ID[rid]; return `${r.icon} ${r.name}`; });
-        return `<div class="bc-row bc-todo"><span class="bc-tier">🟣 Possível</span>` +
+        return L(`<div class="bc-row bc-todo"><span class="bc-tier">🟣 Possível</span>`, `<div class="bc-row bc-todo"><span class="bc-tier">🟣 Possible</span>`) +
           `<span class="bc-name">${d.icon} ${d.name}</span>` +
-          `<span class="bc-with">junte com ${faltam.join(' + ')}</span></div>`;
+          L(`<span class="bc-with">junte com ${faltam.join(' + ')}</span></div>`, `<span class="bc-with">join with ${faltam.join(' + ')}</span></div>`);
       }).join('');
     }
     panel.innerHTML = html;
@@ -444,10 +444,10 @@ Object.assign(UI, {
       const costHtml = this.roomCostHtml(ref.id);
       if (costHtml !== ref._costHtml) {
         ref._costHtml = costHtml;
-        ref.btn.innerHTML = `${Game.roomLvl(ref.id) ? 'Melhorar' : 'Construir'}<br><span class="btn-cost">${costHtml}</span>`;
+        ref.btn.innerHTML = `${Game.roomLvl(ref.id) ? L('Melhorar', 'Upgrade') : L('Construir', 'Build')}<br><span class="btn-cost">${costHtml}</span>`;
       }
       this.setAfford(ref.btn, Game.canAffordRoom(ref.id));
-      if (ref.lvlEl) ref.lvlEl.textContent = 'Nv ' + Game.roomLvl(ref.id);
+      if (ref.lvlEl) ref.lvlEl.textContent = L('Nv ', 'Lv ') + Game.roomLvl(ref.id);
     }
   },
 });

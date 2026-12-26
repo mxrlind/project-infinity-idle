@@ -47,7 +47,7 @@ Object.assign(UI, {
 
     const layer = document.getElementById('modal-layer');
     layer.dataset.loreOpen = '1';
-    const cta = this.el('button', 'scene-cta', o.cta || 'Continuar');
+    const cta = this.el('button', 'scene-cta', o.cta || L('Continuar', 'Continue'));
     cta.onclick = () => { this._closeLoreModal(); if (o.onCta) o.onCta(); };
     box.querySelector('.scene-actions').appendChild(cta);
     box.querySelector('.modal-close').onclick = () => this._closeLoreModal();
@@ -63,15 +63,15 @@ Object.assign(UI, {
 
   welcomeBack(off) {
     const extra = [];
-    if (off.know > 0.5) extra.push(`<b>+${fmt(off.know)}</b> 📘 conhecimento`);
-    if (off.research && off.research.length) extra.push(`🔬 Pesquisa concluída: <b>${off.research.map(id => Game.researchDef(id).name).join(', ')}</b>`);
-    if (off.expeditions) extra.push(`🧭 <b>${off.expeditions}</b> ${off.expeditions > 1 ? 'expedições voltaram' : 'expedição voltou'}: colete na aba Guilda`);
+    if (off.know > 0.5) extra.push(L(`<b>+${fmt(off.know)}</b> 📘 conhecimento`, `<b>+${fmt(off.know)}</b> 📘 knowledge`));
+    if (off.research && off.research.length) extra.push(L(`🔬 Pesquisa concluída: <b>${off.research.map(id => Game.researchDef(id).name).join(', ')}</b>`, `🔬 Research complete: <b>${off.research.map(id => Game.researchDef(id).name).join(', ')}</b>`));
+    if (off.expeditions) extra.push(L(`🧭 <b>${off.expeditions}</b> ${off.expeditions > 1 ? L('expedições voltaram', 'expeditions came back') : L('expedição voltou', 'expedition came back')}: colete na aba Guilda`, `🧭 <b>${off.expeditions}</b> ${off.expeditions > 1 ? L('expedições voltaram', 'expeditions came back') : L('expedição voltou', 'expedition came back')}: collect in the Guild tab`));
     this.showScene({
-      kicker: `Você ficou fora por ${fmtTime(off.seconds)}`,
-      title: `+${fmt(off.gold)} ouro`,
-      lines: ['Seu império não parou enquanto você descansava.', ...extra],
+      kicker: L(`Você ficou fora por ${fmtTime(off.seconds)}`, `You were away for ${fmtTime(off.seconds)}`),
+      title: L(`+${fmt(off.gold)} ouro`, `+${fmt(off.gold)} gold`),
+      lines: [L('Seu império não parou enquanto você descansava.', 'Your empire didn\'t stop while you rested.'), ...extra],
       art: ['img/gold-coins.jpg'],
-      cta: 'Coletar',
+      cta: L('Coletar', 'Collect'),
       onCta: () => Sound.play('golden'),
     });
   },

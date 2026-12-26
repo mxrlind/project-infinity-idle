@@ -18,17 +18,17 @@ const DAMAGE_ENEMY_MAX_CHAIN = 200;
 // `armor` → reduz o DPS FÍSICO (heróis sem armorPen) contra este chefe; heróis com armorPen (Mago) ignoram.
 // `shifting` → alterna resistência física/mágica a cada N segundos (rei_demonio).
 const BOSS_MECHANICS = [
-  { id: 'dragao',      name: 'Dragão Alado',   icon: '🐉', minWave: 10,
-    desc: 'Voa alto — só Duelistas (alvo único ágil) o alcançam bem.',
+  { id: 'dragao',      name: L('Dragão Alado', 'Winged Dragon'),   icon: '🐉', minWave: 10,
+    desc: L('Voa alto — só Duelistas (alvo único ágil) o alcançam bem.', 'Flies high — only Duelists (agile single target) reach it well.'),
     req: { role: 'duelista' }, penalty: 0.15, dropSet: 'dragao' },
-  { id: 'golem',       name: 'Golem de Pedra', icon: '🗿', minWave: 20,
-    desc: 'Blindado: só dano MÁGICO fere de verdade.',
+  { id: 'golem',       name: L('Golem de Pedra', 'Stone Golem'), icon: '🗿', minWave: 20,
+    desc: L('Blindado: só dano MÁGICO fere de verdade.', 'Armored: only MAGIC damage really hurts it.'),
     armor: 0.85, dropSet: 'golem' },
-  { id: 'necro',       name: 'Necromante',     icon: '💀', minWave: 40,
-    desc: 'Invoca esqueletos que roubam o tempo de chefe (drena 50% mais rápido).',
+  { id: 'necro',       name: L('Necromante', 'Necromancer'),     icon: '💀', minWave: 40,
+    desc: L('Invoca esqueletos que roubam o tempo de chefe (drena 50% mais rápido).', 'Raises skeletons that steal boss time (it drains 50% faster).'),
     summonEnemies: true, drainMult: 1.5 },
-  { id: 'rei_demonio', name: 'Rei Demônio',    icon: '😈', minWave: 60,
-    desc: 'Troca de resistência (física ↔ mágica) a cada 8s.',
+  { id: 'rei_demonio', name: L('Rei Demônio', 'Demon King'),    icon: '😈', minWave: 60,
+    desc: L('Troca de resistência (física ↔ mágica) a cada 8s.', 'Swaps resistance (physical ↔ magic) every 8s.'),
     shifting: true, shiftEvery: 8, dropSet: 'sombrio' },
 ];
 const BOSS_MECHANICS_BY_ID = byId(BOSS_MECHANICS);
@@ -36,4 +36,4 @@ const BOSS_MECHANICS_BY_ID = byId(BOSS_MECHANICS);
 const BOSS_MECH_SHIFT_ARMOR = 0.6; // armadura aplicada durante a fase "física" do Rei Demônio
 
 // nomes dos inimigos comuns: a posição é a do arquivo img/enemies/e1..e8 (onda % 8)
-const ENEMY_NAMES = ['Goblin', 'Morto-vivo', 'Javali', 'Escorpião', 'Serpente', 'Espectro', 'Aranha', 'Lobo'];
+const ENEMY_NAMES = ['Goblin', L('Morto-vivo', 'Undead'), L('Javali', 'Boar'), L('Escorpião', 'Scorpion'), L('Serpente', 'Serpent'), L('Espectro', 'Wraith'), L('Aranha', 'Spider'), L('Lobo', 'Wolf')];

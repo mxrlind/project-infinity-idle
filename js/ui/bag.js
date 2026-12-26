@@ -17,15 +17,15 @@ Object.assign(UI, {
     ).length;
     const body = this.section(c, {
       id: 'heroes.bag',
-      title: 'Bolsa',
-      summary: !n ? 'vazia'
+      title: L('Bolsa', 'Bag'),
+      summary: !n ? L('vazia', 'empty')
         : upgrades
-          ? `<b class="sec-strong sec-ok">${upgrades} melhor${upgrades > 1 ? 'es' : ''}</b>`
+          ? `<b class="sec-strong sec-ok">${upgrades} ${L(`melhor${upgrades > 1 ? 'es' : ''}`, 'better')}</b>`
           : `${n}/${FORGE_INVENTORY_CAP}`,
       open: upgrades > 0,
     });
     if (!n) {
-      body.appendChild(this.el('div', 'empty-hint', 'Vazia. As cartas feitas na aba Forja aparecem aqui para você equipar.'));
+      body.appendChild(this.el('div', 'empty-hint', L('Vazia. As cartas feitas na aba Forja aparecem aqui para você equipar.', 'Empty. Cards made in the Forge tab show up here for you to equip.')));
       this.renderGearSets(body);   // gearsets.js
       return;
     }
@@ -39,7 +39,7 @@ Object.assign(UI, {
     }
     const grid = this.el('div', 'bag-grid');
     for (const item of S.forge.inventory) grid.appendChild(this.bagCard(item));
-    body.appendChild(this.el('p', 'panel-line', 'Toque em uma carta e depois em um herói.'));
+    body.appendChild(this.el('p', 'panel-line', L('Toque em uma carta e depois em um herói.', 'Tap a card and then a hero.')));
     body.appendChild(grid);
     this.renderGearSets(body);   // gearsets.js
   },
@@ -58,18 +58,26 @@ Object.assign(UI, {
     const setDef = Game.itemSetDef ? Game.itemSetDef(item) : null;
     const elDef = Game.itemElementDef ? Game.itemElementDef(item) : null;
     if (elDef) card.style.boxShadow = `0 0 10px ${elDef.color}`;
-    card.innerHTML = `
+    card.innerHTML = L(`
       <div class="bc-icon" style="color:${r.color}">${this.gearIconHtml(item)}${setDef ? ` <span class="chip-set">${setDef.icon}</span>` : ''}</div>
       <div class="bc-rar" style="color:${r.color}">${r.name}</div>
       <div class="bc-slot">${item.slot === 'arma' ? this.weaponTypeName(item) : slotName}</div>
       <div class="bc-mult">+${Math.round(item.mult * 100)}% de dano</div>
       <div class="bc-aff">${affIcons || '—'}</div>
-      <button class="bc-scrap" title="Desmanchar por materiais">♻️</button>`;
-    card.title = `${r.name} ${slotName}: +${Math.round(item.mult * 100)}% de dano`
+      <button class="bc-scrap" title="Desmanchar por materiais">♻️</button>`, `
+<div class="bc-icon" style="color:${r.color}">${this.gearIconHtml(item)}${setDef ? ` <span class="chip-set">${setDef.icon}</span>` : ''}</div>
+<div class="bc-rar" style="color:${r.color}">${r.name}</div>
+<div class="bc-slot">${item.slot === 'arma' ? this.weaponTypeName(item) : slotName}</div>
+<div class="bc-mult">+${Math.round(item.mult * 100)}% damage</div>
+<div class="bc-aff">${affIcons || '—'}</div>
+<button class="bc-scrap" title="Dismantle for materials">♻️</button>`);
+    card.title = L(`${r.name} ${slotName}: +${Math.round(item.mult * 100)}% de dano`, `${r.name} ${slotName}: +${Math.round(item.mult * 100)}% damage`)
       + ((item.affixes && item.affixes.length) ? '\n' + item.affixes.map(a => this.affixLabel(a)).join('\n') : '')
-      + (setDef ? `\n${setDef.icon} Conjunto: ${setDef.name}` : '')
-      + (elDef ? `\n${elDef.icon} Elemento: ${elDef.name}` : '')
-      + '\nClique para selecionar · arraste até um herói para equipar';
+      + (setDef ? L(`\n${setDef.icon} Conjunto: ${setDef.name}`, `
+${setDef.icon} Set: ${setDef.name}`) : '')
+      + (elDef ? L(`\n${elDef.icon} Elemento: ${elDef.name}`, `
+${elDef.icon} Element: ${elDef.name}`) : '')
+      + L('\nClique para selecionar · arraste até um herói para equipar', '\nClick to select · drag onto a hero to equip');
     card.onclick = () => this.selectableClicked('card', item.uid);
     card.querySelector('.bc-scrap').onclick = (e) => {
       e.stopPropagation();

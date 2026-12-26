@@ -241,7 +241,7 @@ Object.assign(Game, {
     S.gold -= def.baseCost;
     S.heroes[heroId] = { lvl: 1, gear: { arma: null, amuleto: null }, fieldSlot: this.firstFreeFieldSlot() };
     this._fieldDirty = true;
-    UI.log(`${def.icon} <b>${def.name}</b>, ${def.title}, entrou para o time!`);
+    UI.log(L(`${def.icon} <b>${def.name}</b>, ${def.title}, entrou para o time!`, `${def.icon} <b>${def.name}</b>, ${def.title}, joined the team!`));
     UI.log(`${def.icon} <b>${def.name}:</b> <i>"${def.lines[0]}"</i>`);
     Sound.play('hire');
     UI.dirty.heroes = true;
@@ -261,7 +261,7 @@ Object.assign(Game, {
     h.lvl += count;
     if (Math.floor(h.lvl / HERO_MILESTONE) > Math.floor(before / HERO_MILESTONE)) {
       const def = HEROES_BY_ID[heroId];
-      UI.log(`${def.icon} <b>${def.name}</b> nível ${h.lvl} — dano <b>×2</b>!`);
+      UI.log(L(`${def.icon} <b>${def.name}</b> nível ${h.lvl} — dano <b>×2</b>!`, `${def.icon} <b>${def.name}</b> level ${h.lvl} — damage <b>×2</b>!`));
       const line = def.lines[Math.floor(Math.random() * def.lines.length)];
       UI.log(`${def.icon} <b>${def.name}:</b> <i>"${line}"</i>`);
     }

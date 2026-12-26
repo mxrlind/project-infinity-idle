@@ -122,13 +122,13 @@ Object.assign(Game, {
       h.gear[item.slot] = item;
       this._gearDirty = true; this._fieldDirty = true;
       const isRare = item.rarity >= 3; // Épico ou Lendário
-      UI.log(`${item.icon} <b>${def.name}</b> equipou <span style="color:${rar.color}">${rar.name}</span> (+${Math.round(item.mult * 100)}% de dano)!`);
-      UI.toast(`${item.icon} ${rar.name} para ${def.name}!`, rar.color, isRare);
+      UI.log(L(`${item.icon} <b>${def.name}</b> equipou <span style="color:${rar.color}">${rar.name}</span> (+${Math.round(item.mult * 100)}% de dano)!`, `${item.icon} <b>${def.name}</b> equipped <span style="color:${rar.color}">${rar.name}</span> (+${Math.round(item.mult * 100)}% damage)!`));
+      UI.toast(L(`${item.icon} ${rar.name} para ${def.name}!`, `${item.icon} ${rar.name} to ${def.name}!`), rar.color, isRare);
       if (isRare) UI.legendaryFlash(rar.color, item.rarity === 4);   // partículas extra (#14) só no Lendário
       Sound.play('drop');
       UI.dirty.heroes = true;
     } else {
-      UI.log(`${item.icon} Item <span style="color:${rar.color}">${rar.name}</span> vendido (inferior ao atual). +${fmt(this.enemyGold(S.combat.wave, false) * 5)} ouro`);
+      UI.log(L(`${item.icon} Item <span style="color:${rar.color}">${rar.name}</span> vendido (inferior ao atual). +${fmt(this.enemyGold(S.combat.wave, false) * 5)} ouro`, `${item.icon} Item <span style="color:${rar.color}">${rar.name}</span> sold (weaker than current). +${fmt(this.enemyGold(S.combat.wave, false) * 5)} gold`));
       this.gainGold(this.enemyGold(S.combat.wave, false) * 5);
     }
   },
