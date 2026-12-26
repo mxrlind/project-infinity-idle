@@ -49,8 +49,8 @@ Object.assign(UI, {
       b.onclick = () => { S.hand = val; this.applyHand(); this.dirty.config = true; this.renderActive(); };
       return b;
     };
-    seg.appendChild(mkHand('left', '👈 Canhoto (esquerda)'));
-    seg.appendChild(mkHand('right', 'Destro (direita) 👉'));
+    seg.appendChild(mkHand('left', 'Canhoto (esquerda)'));
+    seg.appendChild(mkHand('right', 'Destro (direita)'));
     handWrap.appendChild(seg);
     box.appendChild(handWrap);
 
@@ -70,7 +70,7 @@ Object.assign(UI, {
       m.querySelector('#imp-go').onclick = () => {
         const ok = importSave(m.querySelector('textarea').value);
         if (ok) location.reload();
-        else this.toast('❌ Save inválido', '#ff6b5e');
+        else this.toast('Save inválido', '#ff6b5e');
       };
     };
     box.appendChild(impBtn);
@@ -85,7 +85,16 @@ Object.assign(UI, {
     box.appendChild(resetBtn);
 
     box.appendChild(this.statsBox());
+    box.appendChild(this.aboutBox());
     c.appendChild(box);
+  },
+
+  aboutBox() {
+    return this.el('div', 'stats-box', `<h3 class="section-title">Sobre</h3>
+      <div>Project Infinity Idle <b>${GAME_VERSION}</b></div>
+      <div>Criado por <a href="https://mxrlind.github.io/" target="_blank" rel="noopener">Márcio Josué</a>.</div>
+      <div>Achou um problema? <a href="https://github.com/mxrlind/project-infinity-idle/issues" target="_blank" rel="noopener">Conte aqui</a>.</div>
+      <div>Seu progresso fica só neste aparelho: não há cadastro nem coleta de dados. Exporte o save de vez em quando.</div>`);
   },
 
   statsBox() {

@@ -52,6 +52,7 @@ e `tests/sim.html` roda o simulador de balanceamento — use-o antes de mexer em
 |---|---|
 | [docs/FEATURES.md](docs/FEATURES.md) | Todas as funcionalidades e sistemas do jogo, com números e fórmulas exatas |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Estrutura dos arquivos, fluxo de dados, como estender o conteúdo |
+| [docs/LANCAMENTO.md](docs/LANCAMENTO.md) | O que falta para lançar, em ordem de prioridade |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | Histórico de mudanças e correções |
 
 ## Visão geral rápida
@@ -72,7 +73,7 @@ Detalhes completos de cada sistema — geradores, heróis, salas, talentos, conq
 
 ```
 index.html      — esqueleto da página e a ÚNICA lista de arquivos, na ordem de carregamento
-css/            — base, panel, prod, heroes, base-room, progress, feedback, responsive, forge, world
+css/            — base, panel, prod, heroes, base-room, progress, feedback, responsive, forge, world, icons
 js/core/        — format (fmt…), state (S + save/load/import), sound (Web Audio)
 js/data/        — o conteúdo do jogo por assunto (economy, heroes, gear, guild…), sem regra de jogo
 js/engine/      — objeto Game: um arquivo por sistema; core.js cria o objeto, modifiers.js junta os
@@ -80,7 +81,7 @@ js/engine/      — objeto Game: um arquivo por sistema; core.js cria o objeto, 
 js/ui/          — objeto UI: core.js (utilitários e init), tabs.js (registro das abas) e uma tela por arquivo
 js/main.js      — boot() e o único setInterval
 img/            — artes estáticas (ver "Assets visuais")
-tools/          — scripts rodados à mão (manifesto de arte, versão do cache)
+tools/          — scripts rodados à mão (folha de ícones, manifesto de arte, versão do cache)
 tests/          — fórmulas puras e simulador; load-engine.js lê a lista de motor do próprio index.html
 ```
 

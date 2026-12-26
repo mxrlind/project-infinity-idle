@@ -38,7 +38,7 @@
 .ft-best { margin-top: 5px; font-size: 11px; color: var(--text-dim); display: flex; gap: 5px; align-items: baseline; }
 .ft-best-pct { margin-left: auto; color: var(--text); }
 .ft-lock { font-size: 11px; }
-.ft-cost { font-family: var(--font-num); font-size: 11.5px; color: var(--gold); }
+.ft-cost { font-family: var(--font-num); font-size: 12px; color: var(--gold); }
 .ft-cost .cost-missing { color: var(--ember); }
 
 .forge-card-area:empty { display: none; }
@@ -58,14 +58,14 @@
 }
 .fc-icon { font-size: 46px; flex: none; filter: drop-shadow(0 0 10px currentColor); }
 .fc-body { flex: 1; }
-.fc-rar { font-family: var(--font-display); font-size: 19px; letter-spacing: 0.5px; }
+.fc-rar { font-family: var(--font-display); font-size: 18px; letter-spacing: 0.5px; }
 .fc-mult { font-family: var(--font-num); font-size: 13px; color: var(--text); margin: 2px 0 6px; }
-.aff-line { font-size: 12.5px; color: var(--text-dim); line-height: 1.6; }
+.aff-line { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
 .aff-line b { color: var(--green); }
 .aff-none { font-style: italic; opacity: 0.7; }
 
 .forge-equip { margin-top: 12px; }
-.fe-label { font-size: 12.5px; color: var(--text-dim); margin-bottom: 6px; }
+.fe-label { font-size: 13px; color: var(--text-dim); margin-bottom: 6px; }
 .fe-heroes { display: flex; flex-wrap: wrap; gap: 8px; }
 .fe-hero {
   display: flex; align-items: center; gap: 6px;
@@ -81,7 +81,7 @@
 .fe-hero:hover { transform: translateY(-1px); }
 .fe-hero.up { border-color: var(--green); }
 .fe-hero.down { border-color: #6a3d3d; opacity: 0.85; }
-.feh-icon { font-size: 17px; }
+.feh-icon { font-size: 16px; }
 .feh-name { font-size: 13px; }
 .feh-delta { font-family: var(--font-num); font-size: 11px; }
 .fe-hero.up .feh-delta { color: var(--green); }
@@ -108,5 +108,5 @@
 .forge-stat b { color: var(--text); }
 .forge-wait { color: var(--gold); }
 
-.chip-aff { font-size: 10px; margin-left: 2px; opacity: 0.9; }
+.chip-aff { font-size: 11px; margin-left: 2px; opacity: 0.9; }
 

@@ -1030,4 +1030,29 @@ test('Guilda: save adulterado é normalizado em vez de quebrar a aba', () => {
   assertEqual(JSON.stringify(Game.sanitizeGuild(undefined)), JSON.stringify(defaultState().guild), 'save antigo, sem guilda');
 });
 
+test('Save danificado volta para a última cópia boa em vez de zerar o jogo', () => {
+  S = defaultState(); S.gold = 777;
+  localStorage.setItem(SAVE_KEY, JSON.stringify(S));   // direto: um teste anterior deixou saveGame() desligado
+  assertTrue(!!loadGame(), 'carga normal guarda a cópia');
+  localStorage.setItem(SAVE_KEY, '{"gold": 9');
+  assertTrue(!!loadGame());
+  assertEqual(S.gold, 777);
+  assertTrue(S._recovered);
+  hardReset();
+  assertEqual(loadGame(), null, 'resetar apaga a cópia também');
+});
+
+test('Ícones: todo nome do mapa existe na folha de arte', () => {
+  for (const name in ICONS) assertTrue(ICON_ATLAS.includes(name), `"${name}" não está em img/icons.webp — rode tools/gen-icons.py`);
+});
+
+// só no Node: precisa ler o código-fonte
+if (typeof SOURCES !== 'undefined') test('Ícones: nenhum emoji no código sem arte pintada', () => {
+  for (const [file, code] of SOURCES) {
+    for (const e of code.replace(/(^|\s)\/\/.*$/gm, '').match(EMOJI_RE) || []) {
+      assertTrue(GLYPHS.has(e) || ICON_BY_EMOJI[iconKey(e)] || ICON_DOTS[iconKey(e)], `${e} em ${file}: ligue a uma arte em js/data/icons.js`);
+    }
+  }
+});
+
 runTests();

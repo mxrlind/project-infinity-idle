@@ -4,20 +4,33 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Project Infinity Idle</title>
-<link rel="icon" type="image/jpeg" href="img/gold-coins.jpg">
+<meta name="description" content="Comece com uma moeda e construa um império: geradores, heróis que lutam sozinhos, uma base, mascotes e uma guilda. Grátis, no navegador.">
+<meta name="theme-color" content="#0b0a10">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Project Infinity Idle">
+<meta property="og:description" content="Comece com uma moeda e construa um império: geradores, heróis que lutam sozinhos, uma base, mascotes e uma guilda. Grátis, no navegador.">
+<meta property="og:url" content="https://mxrlind.github.io/project-infinity-idle/">
+<meta property="og:image" content="https://mxrlind.github.io/project-infinity-idle/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://mxrlind.github.io/project-infinity-idle/">
+<link rel="icon" type="image/png" href="img/app-192.png">
+<link rel="apple-touch-icon" href="img/app-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@400;600;800&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=2">
-<link rel="stylesheet" href="css/panel.css?v=2">
-<link rel="stylesheet" href="css/prod.css?v=2">
-<link rel="stylesheet" href="css/heroes.css?v=2">
-<link rel="stylesheet" href="css/base-room.css?v=2">
-<link rel="stylesheet" href="css/progress.css?v=2">
-<link rel="stylesheet" href="css/feedback.css?v=2">
-<link rel="stylesheet" href="css/responsive.css?v=2">
-<link rel="stylesheet" href="css/forge.css?v=2">
-<link rel="stylesheet" href="css/world.css?v=2">
+<link rel="stylesheet" href="css/base.css?v=3">
+<link rel="stylesheet" href="css/panel.css?v=3">
+<link rel="stylesheet" href="css/prod.css?v=3">
+<link rel="stylesheet" href="css/heroes.css?v=3">
+<link rel="stylesheet" href="css/base-room.css?v=3">
+<link rel="stylesheet" href="css/progress.css?v=3">
+<link rel="stylesheet" href="css/feedback.css?v=3">
+<link rel="stylesheet" href="css/responsive.css?v=3">
+<link rel="stylesheet" href="css/forge.css?v=3">
+<link rel="stylesheet" href="css/world.css?v=3">
+<link rel="stylesheet" href="css/icons.css?v=3">
 </head>
 <body>
 <div id="grain"></div>
@@ -88,85 +101,88 @@
 <div id="modal-layer" class="hidden"></div>
 
 <!-- ÚNICA lista de arquivos do jogo: os testes e o simulador leem daqui (tests/load-engine.js). -->
-<script src="js/core/format.js?v=2"></script>
+<script src="js/core/format.js?v=3"></script>
 
-<script src="js/data/art-manifest.js?v=2"></script>
-<script src="js/data/economy.js?v=2"></script>
-<script src="js/data/heroes.js?v=2"></script>
-<script src="js/data/combat.js?v=2"></script>
-<script src="js/data/base.js?v=2"></script>
-<script src="js/data/talents.js?v=2"></script>
-<script src="js/data/gear.js?v=2"></script>
-<script src="js/data/progression.js?v=2"></script>
-<script src="js/data/achievements.js?v=2"></script>
-<script src="js/data/world.js?v=2"></script>
-<script src="js/data/audio.js?v=2"></script>
-<script src="js/data/pets.js?v=2"></script>
-<script src="js/data/research.js?v=2"></script>
-<script src="js/data/city.js?v=2"></script>
-<script src="js/data/story.js?v=2"></script>
-<script src="js/data/daily.js?v=2"></script>
-<script src="js/data/guild.js?v=2"></script>
+<script src="js/data/art-manifest.js?v=3"></script>
+<script src="js/data/icon-atlas.js?v=3"></script>
+<script src="js/data/icons.js?v=3"></script>
+<script src="js/data/economy.js?v=3"></script>
+<script src="js/data/heroes.js?v=3"></script>
+<script src="js/data/combat.js?v=3"></script>
+<script src="js/data/base.js?v=3"></script>
+<script src="js/data/talents.js?v=3"></script>
+<script src="js/data/gear.js?v=3"></script>
+<script src="js/data/progression.js?v=3"></script>
+<script src="js/data/achievements.js?v=3"></script>
+<script src="js/data/world.js?v=3"></script>
+<script src="js/data/audio.js?v=3"></script>
+<script src="js/data/pets.js?v=3"></script>
+<script src="js/data/research.js?v=3"></script>
+<script src="js/data/city.js?v=3"></script>
+<script src="js/data/story.js?v=3"></script>
+<script src="js/data/daily.js?v=3"></script>
+<script src="js/data/guild.js?v=3"></script>
 
-<script src="js/core/state.js?v=2"></script>
-<script src="js/core/sound.js?v=2"></script>
+<script src="js/core/state.js?v=3"></script>
+<script src="js/core/sound.js?v=3"></script>
 
-<script src="js/engine/core.js?v=2"></script>
-<script src="js/engine/economy.js?v=2"></script>
-<script src="js/engine/heroes.js?v=2"></script>
-<script src="js/engine/synergy.js?v=2"></script>
-<script src="js/engine/gear.js?v=2"></script>
-<script src="js/engine/gearsets.js?v=2"></script>
-<script src="js/engine/forge.js?v=2"></script>
-<script src="js/engine/combat.js?v=2"></script>
-<script src="js/engine/bosses.js?v=2"></script>
-<script src="js/engine/relics.js?v=2"></script>
-<script src="js/engine/base.js?v=2"></script>
-<script src="js/engine/talents.js?v=2"></script>
-<script src="js/engine/prestige.js?v=2"></script>
-<script src="js/engine/layers.js?v=2"></script>
-<script src="js/engine/worldtree.js?v=2"></script>
-<script src="js/engine/progress.js?v=2"></script>
-<script src="js/engine/events.js?v=2"></script>
-<script src="js/engine/world.js?v=2"></script>
-<script src="js/engine/pets.js?v=2"></script>
-<script src="js/engine/research.js?v=2"></script>
-<script src="js/engine/market.js?v=2"></script>
-<script src="js/engine/npcs.js?v=2"></script>
-<script src="js/engine/codex.js?v=2"></script>
-<script src="js/engine/daily.js?v=2"></script>
-<script src="js/engine/guild.js?v=2"></script>
-<script src="js/engine/modifiers.js?v=2"></script>
-<script src="js/engine/loop.js?v=2"></script>
+<script src="js/engine/core.js?v=3"></script>
+<script src="js/engine/economy.js?v=3"></script>
+<script src="js/engine/heroes.js?v=3"></script>
+<script src="js/engine/synergy.js?v=3"></script>
+<script src="js/engine/gear.js?v=3"></script>
+<script src="js/engine/gearsets.js?v=3"></script>
+<script src="js/engine/forge.js?v=3"></script>
+<script src="js/engine/combat.js?v=3"></script>
+<script src="js/engine/bosses.js?v=3"></script>
+<script src="js/engine/relics.js?v=3"></script>
+<script src="js/engine/base.js?v=3"></script>
+<script src="js/engine/talents.js?v=3"></script>
+<script src="js/engine/prestige.js?v=3"></script>
+<script src="js/engine/layers.js?v=3"></script>
+<script src="js/engine/worldtree.js?v=3"></script>
+<script src="js/engine/progress.js?v=3"></script>
+<script src="js/engine/events.js?v=3"></script>
+<script src="js/engine/world.js?v=3"></script>
+<script src="js/engine/pets.js?v=3"></script>
+<script src="js/engine/research.js?v=3"></script>
+<script src="js/engine/market.js?v=3"></script>
+<script src="js/engine/npcs.js?v=3"></script>
+<script src="js/engine/codex.js?v=3"></script>
+<script src="js/engine/daily.js?v=3"></script>
+<script src="js/engine/guild.js?v=3"></script>
+<script src="js/engine/modifiers.js?v=3"></script>
+<script src="js/engine/loop.js?v=3"></script>
 
-<script src="js/ui/core.js?v=2"></script>
-<script src="js/ui/tabs.js?v=2"></script>
-<script src="js/ui/feedback.js?v=2"></script>
-<script src="js/ui/modals.js?v=2"></script>
-<script src="js/ui/panel.js?v=2"></script>
-<script src="js/ui/daily.js?v=2"></script>
-<script src="js/ui/prod.js?v=2"></script>
-<script src="js/ui/heroes.js?v=2"></script>
-<script src="js/ui/synergy.js?v=2"></script>
-<script src="js/ui/bag.js?v=2"></script>
-<script src="js/ui/gearsets.js?v=2"></script>
-<script src="js/ui/relics.js?v=2"></script>
-<script src="js/ui/bosses.js?v=2"></script>
-<script src="js/ui/forge.js?v=2"></script>
-<script src="js/ui/base.js?v=2"></script>
-<script src="js/ui/talents.js?v=2"></script>
-<script src="js/ui/prestige.js?v=2"></script>
-<script src="js/ui/layers.js?v=2"></script>
-<script src="js/ui/worldtree.js?v=2"></script>
-<script src="js/ui/achievements.js?v=2"></script>
-<script src="js/ui/config.js?v=2"></script>
-<script src="js/ui/pets.js?v=2"></script>
-<script src="js/ui/research.js?v=2"></script>
-<script src="js/ui/market.js?v=2"></script>
-<script src="js/ui/city.js?v=2"></script>
-<script src="js/ui/guild.js?v=2"></script>
-<script src="js/ui/world.js?v=2"></script>
+<script src="js/ui/core.js?v=3"></script>
+<script src="js/ui/icons.js?v=3"></script>
+<script src="js/ui/tabs.js?v=3"></script>
+<script src="js/ui/feedback.js?v=3"></script>
+<script src="js/ui/modals.js?v=3"></script>
+<script src="js/ui/panel.js?v=3"></script>
+<script src="js/ui/daily.js?v=3"></script>
+<script src="js/ui/prod.js?v=3"></script>
+<script src="js/ui/heroes.js?v=3"></script>
+<script src="js/ui/synergy.js?v=3"></script>
+<script src="js/ui/bag.js?v=3"></script>
+<script src="js/ui/gearsets.js?v=3"></script>
+<script src="js/ui/relics.js?v=3"></script>
+<script src="js/ui/bosses.js?v=3"></script>
+<script src="js/ui/forge.js?v=3"></script>
+<script src="js/ui/base.js?v=3"></script>
+<script src="js/ui/talents.js?v=3"></script>
+<script src="js/ui/prestige.js?v=3"></script>
+<script src="js/ui/layers.js?v=3"></script>
+<script src="js/ui/worldtree.js?v=3"></script>
+<script src="js/ui/achievements.js?v=3"></script>
+<script src="js/ui/config.js?v=3"></script>
+<script src="js/ui/pets.js?v=3"></script>
+<script src="js/ui/research.js?v=3"></script>
+<script src="js/ui/market.js?v=3"></script>
+<script src="js/ui/city.js?v=3"></script>
+<script src="js/ui/guild.js?v=3"></script>
+<script src="js/ui/world.js?v=3"></script>
 
-<script src="js/main.js?v=2"></script>
+<script src="js/main.js?v=3"></script>
 </body>
 </html>

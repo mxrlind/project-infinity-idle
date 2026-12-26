@@ -1,0 +1,26 @@
+/* ===== Ícones pintados (img/icons.webp, montado por tools/gen-icons.py) ===== */
+/* O tamanho acompanha a fonte: a classe que já definia o tamanho do emoji define o do ícone. */
+.ico {
+  display: inline-block; flex: none;
+  width: max(1.45em, 20px); height: max(1.45em, 20px);
+  vertical-align: middle; margin: -0.2em 0.18em 0 0;
+  background: url('../img/icons.webp?v=1') no-repeat; background-size: 1200% auto;
+}
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: middle; margin-top: -2px; }
+.dot-v { background: #5fbf6b; box-shadow: 0 0 6px #5fbf6b88; }
+.dot-c { background: #4fa8d8; box-shadow: 0 0 6px #4fa8d888; }
+.dot-x { background: #b06fd8; box-shadow: 0 0 6px #b06fd888; }
+
+.ach-icon .ico { width: 52px; height: 52px; margin: 0; }
+.cost { white-space: nowrap; }   /* número e ícone nunca se separam */
+/* botão de sala é estreito: um custo por linha, em coluna */
+.base-build .cost { display: block; }
+.base-build .ico { width: 16px; height: 16px; margin-right: 0; }
+.base-build .cost-sep { display: none; }
+.stats-box a { color: var(--gold, #e8a33d); }
+
+@media (max-width: 760px) {
+  /* cartão de herói estreito: a arma ideal continua na dica e no espaço de equipamento logo abaixo */
+  .hm-ideal { display: none; }
+  .hm-tag { padding: 1px 5px; letter-spacing: 0; max-width: 100%; overflow: hidden; }
+}

@@ -76,6 +76,8 @@ function load(rel) {
 
 for (const f of ENGINE) load(f);
 vm.runInContext(SILENCE_SOUND, sandbox);
+sandbox.SOURCES = ['index.html', ...[...fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script src="(js\/[^"?]+)/g)].map(m => m[1])]
+  .filter(f => !f.includes('icon')).map(f => [f, fs.readFileSync(path.join(ROOT, f), 'utf8')]);   // para o teste de emoji sem arte
 load('tests/framework.js');
 // argumento opcional: outro arquivo de teste (caminho relativo à raiz do projeto ou absoluto),
 // útil pra rodar um subconjunto durante desenvolvimento

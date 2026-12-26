@@ -22,10 +22,11 @@ Object.assign(UI, {
     for (const d of defs) {
       if (!this.resourceVisible(d.k)) continue;
       const row = this.el('div', 'res-row');
-      row.innerHTML = `${this.iconImgHtml(`img/materials/${d.k}.jpg`, d.icon, 'res-icon')}<span class="res-name">${d.name}</span><span class="res-val">${fmt(S.res[d.k])}</span>`;
+      row.innerHTML = `<span class="res-icon">${d.icon}</span><span class="res-name">${d.name}</span><span class="res-val">${fmt(S.res[d.k])}</span>`;
       rb.appendChild(row);
       this.resEls[d.k] = row.querySelector('.res-val');
     }
+    document.getElementById('lbl-recursos').classList.toggle('hidden', !rb.children.length);
     this.dirty.left = false;
   },
 

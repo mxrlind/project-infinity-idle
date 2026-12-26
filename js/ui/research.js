@@ -86,7 +86,7 @@ Object.assign(UI, {
       // 4) o que já foi feito
       for (const def of done) {
         const row = this.el('div', 'rrow rrow-done',
-          `<span class="rrow-ico">✔</span><span class="rrow-name">${def.name}</span>`);
+          `<span class="rrow-ico">✓</span><span class="rrow-name">${def.name}</span>`);
         row.title = def.desc;
         body.appendChild(row);
       }

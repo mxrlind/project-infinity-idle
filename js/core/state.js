@@ -1,5 +1,6 @@
 // ===== Estado do jogo + persistência =====
 const SAVE_KEY = 'project-infinity-idle-save';
+const GAME_VERSION = '1.2.0';   // a que o jogador vê em Ajustes; mudar junto com o CHANGELOG
 const SAVE_VERSION = 3;   // v3: loadGame() passou a usar deepMerge() genérico (ver comentário lá)
 
 function isPlainObject(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
@@ -164,10 +165,23 @@ function saveGame() {
   } catch (e) { /* armazenamento cheio ou bloqueado */ }
 }
 
+// Save ilegível não pode virar jogo novo: o autosave gravaria por cima do progresso. Cada carga que dá
+// certo guarda uma cópia, e a próxima que falhar volta para ela.
+const BACKUP_KEY = SAVE_KEY + '_backup';
+
 function loadGame() {
-  let raw = null;
-  try { raw = localStorage.getItem(SAVE_KEY); } catch (e) {} // storage bloqueado (privado/permissão): trata como "sem save"
-  if (!raw) return null;
+  for (const key of [SAVE_KEY, BACKUP_KEY]) {
+    let raw = null;
+    try { raw = localStorage.getItem(key); } catch (e) {} // storage bloqueado (privado/permissão): trata como "sem save"
+    if (!raw || !readSave(raw)) continue;
+    if (key === SAVE_KEY) { try { localStorage.setItem(BACKUP_KEY, raw); } catch (e) {} }
+    else S._recovered = true;   // flag transitória — main.js avisa o jogador
+    return S;
+  }
+  return null;
+}
+
+function readSave(raw) {
   try {
     const data = JSON.parse(raw);
     // AUDIT B11: `data.v` nunca era de fato lido — SAVE_VERSION existia só como comentário, e sem
@@ -243,6 +257,7 @@ function loadGame() {
     }
     return S;
   } catch (e) {
+    S = defaultState();   // a mescla pode ter parado no meio
     return null;
   }
 }
@@ -281,6 +296,6 @@ function importSave(str) {
 
 function hardReset() {
   _skipNextSave = true; // ver comentário na declaração — sem isso, o reload que segue o reset reescreve o save antigo por cima
-  try { localStorage.removeItem(SAVE_KEY); } catch (e) {} // storage bloqueado: S = defaultState() abaixo já reseta o jogo em memória
+  try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(BACKUP_KEY); } catch (e) {} // storage bloqueado: S = defaultState() abaixo já reseta o jogo em memória
   S = defaultState();
 }

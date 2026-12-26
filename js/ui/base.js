@@ -434,8 +434,7 @@ Object.assign(UI, {
 
   roomCostHtml(roomId) {
     const cost = Game.roomCost(roomId);
-    const names = { gold: 'ouro', madeira: '🪵', pedra: '🪨', ferro: '⛓️' };
-    return this.costHtml(cost, names, new Set(Object.keys(cost)));
+    return this.costHtml(cost, { ...COST_ICONS, gold: '🪙' }, new Set(Object.keys(cost)));
   },
 
   updateBase() {
@@ -446,7 +445,7 @@ Object.assign(UI, {
       const costHtml = this.roomCostHtml(ref.id);
       if (costHtml !== ref._costHtml) {
         ref._costHtml = costHtml;
-        ref.btn.innerHTML = `Construir<br><span class="btn-cost">${costHtml}</span>`;
+        ref.btn.innerHTML = `${Game.roomLvl(ref.id) ? 'Melhorar' : 'Construir'}<br><span class="btn-cost">${costHtml}</span>`;
       }
       this.setAfford(ref.btn, Game.canAffordRoom(ref.id));
       if (ref.lvlEl) ref.lvlEl.textContent = 'Nv ' + Game.roomLvl(ref.id);

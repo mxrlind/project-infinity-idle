@@ -63,9 +63,9 @@ const UI = {
     for (const k in cost) {
       if (!cost[k] && !(alwaysKeys && alwaysKeys.has(k))) continue;
       const ok = Game.have(k) >= cost[k];
-      parts.push(`<span class="${ok ? '' : 'cost-missing'}">${fmt(cost[k])} ${names[k] || k}</span>`);
+      parts.push(`<span class="cost${ok ? '' : ' cost-missing'}">${fmt(cost[k])} ${names[k] || k}</span>`);
     }
-    return parts.join(' · ');
+    return parts.join('<span class="cost-sep"> · </span>');
   },
 
   // AUDIT O3: padrão "botão com afford" (classe visual + disabled em função de poder pagar ou não)
@@ -82,7 +82,7 @@ const UI = {
   },
 
   // `src` ("img/talents/furia.jpg") tem arte de verdade no disco? Consulta o manifesto gerado
-  // (js/art-manifest.js). Sem esta checagem, cada ícone de uma área ainda SEM arte — conquistas,
+  // (js/data/art-manifest.js). Sem esta checagem, cada ícone de uma área ainda SEM arte — conquistas,
   // talentos, tiers da Forja, eventos, energia/conhecimento — disparava uma requisição 404: eram ~90
   // por carregamento, com o console cheio de erro vermelho escondendo qualquer erro real.
   hasArt(src) {
@@ -163,7 +163,7 @@ const UI = {
   // Atualiza o texto-resumo de uma seção já renderizada (chamado do updateDynamic).
   setSectionSummary(id, html) {
     const s = this.R.sections && this.R.sections[id];
-    if (s && s.summaryEl.innerHTML !== html) s.summaryEl.innerHTML = html;
+    if (s && s.html !== html) { s.html = html; s.summaryEl.innerHTML = html; }
   },
 
   // ---------- Atualização dinâmica (todo tick) ----------
@@ -171,6 +171,7 @@ const UI = {
   // ---------- Inicialização ----------
 
   init() {
+    this.initIcons();
     // Cache dos elementos fixos lidos em TODO tick (P9, AUDIT.md PARTE 12) — nunca são recriados
     // (ao contrário das listas de geradores/salas/heróis, que renderActive() reconstrói do zero),
     // então um único getElementById aqui substitui ~16 buscas repetidas por tick espalhadas por

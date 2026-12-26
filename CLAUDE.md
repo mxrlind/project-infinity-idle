@@ -1,6 +1,6 @@
 # Project Infinity Idle — instruções para o Claude
 
-Idle game em JS puro, 100% client-side, publicado no GitHub Pages a partir da branch **`master`** (push = produção). Docs: `README.md`, `docs/ARCHITECTURE.md`, `docs/FEATURES.md`, `docs/AUDIT.md`.
+Idle game em JS puro, 100% client-side, publicado no GitHub Pages a partir da branch **`master`** (push = produção). Docs: `README.md`, `docs/ARCHITECTURE.md`, `docs/FEATURES.md`, `docs/AUDIT.md`, `docs/LANCAMENTO.md` (o que falta para lançar).
 
 ## Rodar
 - Preview: entrada `infinity-idle` em `.claude/launch.json`. Sem HMR: CSS só atualiza com `window.location.reload()`.
@@ -17,6 +17,8 @@ Idle game em JS puro, 100% client-side, publicado no GitHub Pages a partir da br
 - `UI.R` é zerado a cada render de aba: não guardar nele nada do painel esquerdo ou do topo.
 - Scripts clássicos, nunca módulos ES: o .exe portátil abre o jogo por `file://`.
 - `js/monetization.js` não está carregado e **não** deve ir para produção como está.
+- Emoji no código é só o nome do ícone: emoji novo = uma linha em `js/data/icons.js` (arte nova: `python tools/gen-icons.py`). Detalhes em ARCHITECTURE, "Ícones".
+- Versão que o jogador vê: `GAME_VERSION` em `js/core/state.js`, junto com o CHANGELOG.
 - Strings vindas de save/import passam por `UI.esc()`.
 
 ## Git

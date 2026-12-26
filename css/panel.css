@@ -126,11 +126,11 @@
   background: rgba(232, 163, 61, 0.04);
 }
 .closest-ach-card.secret { border-style: dashed; background: rgba(143, 111, 216, 0.05); }
-.closest-ach-icon { font-size: 22px; }
+.closest-ach-icon { font-size: 20px; }
 .closest-ach-info { flex: 1; min-width: 0; }
 .closest-ach-name { font-size: 13px; font-weight: 700; }
 .closest-ach-desc { font-size: 11px; color: var(--text-dim); margin-bottom: 4px; }
-.closest-ach-bar { height: 5px; border-radius: 3px; background: var(--panel2); overflow: hidden; }
+.closest-ach-bar { height: 5px; border-radius: 4px; background: var(--panel2); overflow: hidden; }
 .closest-ach-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-hi)); transition: width 0.4s ease; }
 
 #log-box {
@@ -140,10 +140,10 @@
   min-height: 180px;
 }
 #log-title {
-  font-family: var(--font-display); font-size: 17px;
+  font-family: var(--font-display); font-size: 16px;
   color: var(--text-dim); margin-bottom: 6px;
 }
-#log-feed { max-height: 220px; overflow-y: auto; font-size: 12.5px; line-height: 1.45; }
+#log-feed { max-height: 220px; overflow-y: auto; font-size: 13px; line-height: 1.45; }
 .log-entry {
   padding: 4px 6px; border-left: 2px solid var(--border);
   margin-bottom: 4px; color: var(--text-dim);
@@ -165,7 +165,7 @@
 }
 .tab-btn {
   font-family: var(--font-display);
-  font-size: 17px; letter-spacing: 0.5px;
+  font-size: 16px; letter-spacing: 0.5px;
   background: transparent;
   color: var(--text-dim);
   border: 1px solid transparent;
@@ -195,7 +195,7 @@
 
 .section-title {
   font-family: var(--font-display);
-  font-size: 21px; color: var(--gold);
+  font-size: 20px; color: var(--gold);
   margin: 18px 0 10px;
 }
 .tab-intro { color: var(--text-dim); margin-bottom: 14px; font-style: italic; }

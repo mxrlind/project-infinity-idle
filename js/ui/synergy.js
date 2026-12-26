@@ -114,7 +114,7 @@ Object.assign(UI, {
       for (const t of s.teamSynergies) {
         const row = this.el('div', 'syn-comp-row' + (t.active ? ' on' : ''));
         row.title = t.desc;
-        row.innerHTML = `<span class="scr-ico">${t.icon}</span><span class="scr-name">${t.name}</span><span class="scr-prog">${t.have}/${t.need}</span><span class="scr-mark">${t.active ? '✔' : '✖'}</span>`;
+        row.innerHTML = `<span class="scr-ico">${t.icon}</span><span class="scr-name">${t.name}</span><span class="scr-prog">${t.have}/${t.need}</span><span class="scr-mark">${t.active ? '✓' : '✕'}</span>`;
         R.compList.appendChild(row);
       }
     }

@@ -8,7 +8,7 @@ Sem framework, sem build step, sem dependências externas além de fontes do Goo
 
 ```
 index.html      — esqueleto da página e a ÚNICA lista de arquivos, na ordem de carregamento
-css/            — base, panel, prod, heroes, base-room, progress, feedback, responsive, forge, world
+css/            — base, panel, prod, heroes, base-room, progress, feedback, responsive, forge, world, icons
 js/core/        — format (fmt…), state (S + save/load/import), sound (Web Audio)
 js/data/        — o conteúdo do jogo por assunto (economy, heroes, gear, guild…), sem regra de jogo
 js/engine/      — objeto Game: um arquivo por sistema; core.js cria o objeto, modifiers.js junta os
@@ -16,7 +16,7 @@ js/engine/      — objeto Game: um arquivo por sistema; core.js cria o objeto, 
 js/ui/          — objeto UI: core.js (utilitários e init), tabs.js (registro das abas) e uma tela por arquivo
 js/main.js      — boot() e o único setInterval
 img/            — artes estáticas (ver "Assets visuais")
-tools/          — scripts rodados à mão (manifesto de arte, versão do cache)
+tools/          — scripts rodados à mão (folha de ícones, manifesto de arte, versão do cache)
 tests/          — fórmulas puras e simulador; load-engine.js lê a lista de motor do próprio index.html
 ```
 
@@ -92,18 +92,34 @@ Ou seja: geradores, upgrades, heróis e conquistas são **100% plug-and-play**. 
 
 ```
 img/bg-texture.jpg     — textura de fundo, aplicada em background do body (css/base.css)
-img/gold-coins.jpg     — favicon (index.html <link rel="icon">) e imagem do #click-coin (css/panel.css)
+img/gold-coins.jpg     — imagem do #click-coin (css/panel.css)
+img/app-192/512.png    — favicon, ícone de tela inicial (manifest.webmanifest)
+img/share.jpg          — imagem que aparece ao compartilhar o link
+img/icons.webp         — folha única com os ícones pintados (gerada; não editar)
+img/_staging/          — artes-fonte da folha; o jogo não carrega
 img/heroes/{id}.jpg    — retrato de cada herói (mesmo id de HEROES em data/heroes.js), 7 arquivos
 img/enemies/e1.png…e8.png — 8 inimigos comuns que se alternam por onda (cb.wave % 8)
 img/enemies/boss.png   — inimigo exibido quando cb.boss === true
 ```
+
+### Ícones: o emoji é só o nome
+
+No código, um ícone se escreve como emoji (`icon: '⚔️'`). Na tela ele nunca aparece: `UI.initIcons`
+(`js/ui/icons.js`) observa a página e troca cada emoji pela arte da folha antes de o navegador pintar.
+Também limpa os emojis das dicas (`title`), onde imagem não cabe.
+
+- `js/data/icons.js` liga cada arte aos emojis que ela representa.
+- `python tools/gen-icons.py` monta `img/icons.webp` e `js/data/icon-atlas.js`.
+- **Emoji novo no código** = uma linha em `js/data/icons.js`. Sem ela, `node tests/run.js` falha.
+- **Arte nova** = JPG quadrado de fundo escuro em `img/_staging/<pasta>/`, rodar o script e subir o
+  `?v=` de `icons.webp` em `css/icons.css` (o `bump-version.js` não mexe nele).
 
 - **Retratos de herói**: `UI.renderRecruit()` (`js/ui/heroes.js`) cria uma `<div class="hero-portrait">` por linha de herói com `background-image` apontando para `img/heroes/${def.id}.jpg`; o CSS aplica `filter: grayscale` enquanto o herói não foi contratado (`.hero-locked .hero-portrait`).
 - **Inimigos**: o botão `.enemy-box` (painel de combate) contém um `<img class="enemy-img">` cujo `src` é atualizado a cada tick em `UI.updateCombat()` com base em `cb.boss` e `cb.wave % 8`, mapeando para `e1..e8` ou `boss`. Como os PNGs têm fundo transparente, o `drop-shadow` do `.enemy-box` continua funcionando por cima da arte.
 - **Convenção de nomes**: ao adicionar um novo herói em `HEROES` (data/heroes.js), o arquivo `img/heroes/{id}.jpg` precisa existir com esse exato `id` — não há fallback automático se faltar.
 - **Manifesto de arte** (`js/data/art-manifest.js`): mapeia pasta de `img/` → nomes de arquivo existentes.
   `UI.iconImgHtml()` consulta o manifesto antes de emitir um `<img>`; se não há arte, emite direto o
-  emoji, sem requisição. Sem isso, cada ícone de uma área ainda sem arte (conquistas, talentos, tiers
+  emoji (que vira ícone da folha), sem requisição. Sem isso, cada ícone de uma área ainda sem arte (conquistas, talentos, tiers
   da Forja, eventos...) disparava um 404 — eram ~90 por carregamento, com o console vermelho de erro.
   **Ao adicionar ou remover arte, regere o manifesto**: `python tools/gen-art-manifest.py`.
 - Nenhum asset é gerado ou buscado em runtime; todos são arquivos estáticos versionados no repo, então funcionam offline e não dependem de nenhuma API de terceiros.

@@ -265,7 +265,7 @@ Object.assign(UI, {
     t += arch.perks.map(p => '• ' + p).join('\n');
     t += matched
       ? `\n✦ ESPECIALIZAÇÃO ATIVA (força ×${Game.specScale(S.heroes[heroId].gear.arma).toFixed(1)} pela raridade da arma)`
-      : `\n⚠️ Equipe uma ${wt.name} para ativar estes bônus.`;
+      : `\n⚠️ Equipe a arma ideal (${wt.name}) para ativar estes bônus.`;
     return t;
   },
 

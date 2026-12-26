@@ -44,7 +44,7 @@ Object.assign(UI, {
         const mt = NPC_MISSIONS[def.id].text.replace('{n}', m.need);
         if (m.claimed) mBox.innerHTML = `📜 <s>${mt}</s> <span class="mkt-up">✓ concluída</span>`;
         else if (m.done) {
-          mBox.innerHTML = `📜 ${mt} — `;
+          mBox.innerHTML = `📜 ${mt} `;
           const claim = this.el('button', 'buy-btn afford npc-claim', 'Coletar recompensa');
           claim.onclick = () => { if (Game.claimMission(def.id)) { this.dirty.city = true; this.renderActive(); } };
           mBox.appendChild(claim);
@@ -62,7 +62,7 @@ Object.assign(UI, {
         const rt = `Quero <b>${fmt(req.need)}</b> ${g ? g.icon + ' ' + g.name : req.res}`;
         if (req.claimed) rBox.innerHTML = `🗒️ <s>${rt}</s> <span class="mkt-up">✓ entregue</span>`;
         else {
-          rBox.innerHTML = `🗒️ ${rt} <span class="npc-prog">(${fmt(Math.min(have, req.need))}/${fmt(req.need)})</span> — `;
+          rBox.innerHTML = `🗒️ ${rt} <span class="npc-prog">(${fmt(Math.min(have, req.need))}/${fmt(req.need)})</span> `;
           const deliver = this.el('button', 'buy-btn npc-claim', 'Entregar');
           this.setAfford(deliver, have >= req.need);
           deliver.onclick = () => { if (Game.claimRequest(def.id)) { this.dirty.city = true; this.renderActive(); } };

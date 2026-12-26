@@ -34,7 +34,7 @@ Object.assign(UI, {
       const pct = Math.min(100, (g.prog / g.need) * 100);
       const estado = g.claimed ? ' claimed' : (pronto ? ' ready' : '');
       const acao = g.claimed
-        ? '<span class="daily-check" role="img" aria-label="prêmio coletado">✔</span>'
+        ? '<span class="daily-check" role="img" aria-label="prêmio coletado">✓</span>'
         : (pronto
           ? `<button class="daily-claim" data-daily="${this.esc(g.id)}" aria-label="Coletar prêmio de: ${this.esc(def.label(g.need))}">Coletar</button>`
           : `<span class="daily-prog" aria-hidden="true">${fmt(g.prog)}/${fmt(g.need)}</span>`);
@@ -60,7 +60,7 @@ Object.assign(UI, {
 
     const bonus = podeBonus
       ? `<button class="daily-bonus" data-daily-bonus="1">🎯 Coletar bônus do dia (+${fmt(Game.dailyBonusReward())} ouro)</button>`
-      : (S.daily.bonusClaimed ? `<div class="daily-doneline">✔ Dia completo — volte amanhã para manter a sequência</div>` : '');
+      : (S.daily.bonusClaimed ? `<div class="daily-doneline">✓ Dia completo — volte amanhã para manter a sequência</div>` : '');
 
     box.innerHTML = `
       <div class="daily-title" id="daily-title">Metas do dia ${selo}</div>

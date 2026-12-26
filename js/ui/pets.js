@@ -11,7 +11,6 @@ Object.assign(UI, {
 
     const grid = this.el('div', 'pet-grid');
     this.R.pets = [];
-    const resIcons = { madeira: '🪵', pedra: '🪨', ferro: '⛓️', cristal: '💠' };
     for (const def of PETS) {
       const p = S.pets.owned[def.id];
       if (!p) {
@@ -54,7 +53,7 @@ Object.assign(UI, {
       };
       grid.appendChild(card);
       this.R.pets.push({
-        id: def.id, resIcons,
+        id: def.id,
         lvlEl: card.querySelector('.pl-num'),
         fillEl: card.querySelector('.pet-xp-fill'),
         feedBtn: card.querySelector('.pet-feed'),
@@ -72,7 +71,7 @@ Object.assign(UI, {
       ref.fillEl.style.width = (p.lvl >= PET_MAX_LVL ? 100 : Math.min(100, (p.xp / need) * 100)) + '%';
       const cost = Game.petFeedCost(ref.id);
       const ok = p.lvl < PET_MAX_LVL && (S.res[cost.res] || 0) >= cost.amount;
-      ref.feedBtn.innerHTML = p.lvl >= PET_MAX_LVL ? 'MÁXIMO' : `🍖 Alimentar<br><span class="btn-cost">${fmt(cost.amount)} ${ref.resIcons[cost.res] || cost.res}</span>`;
+      ref.feedBtn.innerHTML = p.lvl >= PET_MAX_LVL ? 'MÁXIMO' : `🍖 Alimentar<br><span class="btn-cost">${fmt(cost.amount)} ${COST_ICONS[cost.res] || cost.res}</span>`;
       this.setAfford(ref.feedBtn, ok);
     }
   },

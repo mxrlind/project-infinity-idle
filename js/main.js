@@ -4,6 +4,8 @@
   const loaded = loadGame();
   const showFieldMigrationNotice = !!S._fieldSlotMigrated;
   delete S._fieldSlotMigrated;
+  const recovered = !!S._recovered;
+  delete S._recovered;
   let offline = null;
   if (loaded) {
     offline = Game.computeOffline();
@@ -21,6 +23,7 @@
     UI.showLoreModal('phase1');
   }
   if (offline && offline.gold >= 1) UI.welcomeBack(offline);
+  if (recovered) UI.toast('Seu save estava danificado. Recuperamos a última cópia boa.', '#e8a33d', true);
   if (showFieldMigrationNotice) {
     UI.log(`${ADVISOR.icon} <b>${ADVISOR.name}:</b> <i>"${ADVISOR_TIPS.fieldMigration}"</i>`);
     UI.toast('⚔️ Novo: Campo de Batalha!', '#4fa8d8', true);

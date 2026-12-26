@@ -2,6 +2,20 @@
 
 ## Não lançado
 
+### 1.2.0: ícones pintados e polimento para o lançamento (2026-12-26)
+
+- **Os emojis saíram da tela.** Uma folha única com 163 artes pintadas cobre os 237 emojis do código.
+  Como funciona: ARCHITECTURE, "Ícones".
+- **Correção: save ilegível apagava o progresso.** `loadGame` devolvia "sem save" e o autosave gravava
+  um jogo novo por cima. Agora há uma cópia da última carga boa, e o jogador é avisado.
+- Tamanhos de letra de 28 para 13 (mínimo 11px) e cantos de 12 para 6.
+- Base: sala construída diz "Melhorar"; um custo por linha, sem quebrar.
+- Ajustes ganhou "Sobre". O título "Recursos" some enquanto não há recurso.
+- Página com descrição, imagem de compartilhamento, ícone e manifesto.
+- Novo [LANCAMENTO.md](LANCAMENTO.md): o que falta para lançar.
+
+Testes 84→**87**.
+
 ### Refatoração em módulos, Guilda e fim da explosão da economia (2026-12-26)
 
 **Organização.** `game.js`, `expansion.js`, `data.js`, `ui.js`, `ui-ext.js` e `style.css` viraram
